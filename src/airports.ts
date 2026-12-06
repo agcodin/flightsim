@@ -46,14 +46,14 @@ export async function runwayStart(icao: string, runway: string): Promise<RunwayS
 export async function runwayEnds(icao: string) {
   const a = (await loadRunways())[icao];
   if (!a) return [];
-  const out: { ident: string; lat: number; lon: number; heading: number; lengthM: number; widthM: number }[] = [];
+  const out: { ident: string; lat: number; lon: number; heading: number; lengthM: number; widthM: number; elevFt: number }[] = [];
   for (const r of a.rwy) {
-    const ends = [[r[0], r[1], r[2], r[4], r[6], r[7]], [r[5], r[6], r[7], r[9], r[1], r[2]]] as [string, number, number, number, number, number][];
-    for (const [ident, lat, lon, disp, olat, olon] of ends) {
+    const ends = [[r[0], r[1], r[2], r[4], r[6], r[7], r[3]], [r[5], r[6], r[7], r[9], r[1], r[2], r[8]]] as [string, number, number, number, number, number, number][];
+    for (const [ident, lat, lon, disp, olat, olon, elevFt] of ends) {
       const hdg = bearing(lat, lon, olat, olon);
       // Threshold past any displaced section; length is what remains for landing.
       const [tl, to] = offset(lat, lon, hdg, disp * 0.3048);
-      out.push({ ident, lat: tl, lon: to, heading: hdg, lengthM: r[10] * 0.3048 - disp * 0.3048, widthM: r[11] * 0.3048 });
+      out.push({ ident, lat: tl, lon: to, heading: hdg, lengthM: r[10] * 0.3048 - disp * 0.3048, widthM: r[11] * 0.3048, elevFt: elevFt ?? 0 });
     }
   }
   return out;

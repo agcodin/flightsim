@@ -9,6 +9,8 @@ export class Controls {
   elevator = 0; aileron = 0; rudder = 0; throttle = 0; trim = 0;
   flapIndex = 0; gearDown = true; parkingBrake = true; speedbrake = 0; reverse = false;
   private keys = new Set<string>();
+  /** The pilot moved the stick or the throttle this frame (disconnects the autopilot or autothrottle). */
+  pilotInput = false; throttleInput = false;
   onAction: (a: string) => void = () => {};
 
   constructor(public ac: AircraftDef) {
@@ -39,6 +41,8 @@ export class Controls {
       case 'v': this.flapIndex = clamp(this.flapIndex - 1, 0, this.ac.flaps.length - 1); break;
       case 'b': if (shift) this.parkingBrake = !this.parkingBrake; break;
       case 'e': this.onAction(shift ? 'cutoff' : 'start'); break;
+      case 'a': this.onAction(shift ? 'athr' : 'ap'); break;
+      case 'n': this.onAction('app'); break;
       case '/': this.speedbrake = this.speedbrake > 0 ? 0 : 1; break;
       case 'r': if (shift) this.onAction('reset'); else if (this.ac.kind === 'jet') this.reverse = !this.reverse; break;
       default: this.onAction(k);
@@ -53,6 +57,8 @@ export class Controls {
     const pitchKey = (K.has('ArrowDown') ? -1 : 0) + (K.has('ArrowUp') ? 1 : 0);
     const rollKey = (K.has('ArrowRight') ? 1 : 0) + (K.has('ArrowLeft') ? -1 : 0);
     const yawKey = (K.has('x') ? 1 : 0) + (K.has('z') ? -1 : 0);
+    this.pilotInput = !!(pitchKey || rollKey);
+    this.throttleInput = K.has('PageUp') || K.has('=') || K.has('+') || K.has('PageDown') || K.has('-');
     this.elevator = approach(this.elevator, pitchKey * 0.6, dt * (pitchKey ? 1.2 : 2.5));
     this.aileron = approach(this.aileron, rollKey * 0.7, dt * (rollKey ? 1.5 : 3));
     this.rudder = approach(this.rudder, yawKey, dt * (yawKey ? 1.5 : 3));
@@ -67,7 +73,7 @@ export class Controls {
     if (pad) {
       const dz = (v: number) => (Math.abs(v) < 0.06 ? 0 : v);
       const [lx, ly, rx, ry] = pad.axes.map(dz);
-      if (lx || ly) { this.aileron = lx; this.elevator = ly; }
+      if (lx || ly) { this.aileron = lx; this.elevator = ly; this.pilotInput = true; }
       if (rx) this.rudder = rx;
       if (ry) this.throttle = clamp(this.throttle - ry * dt * 0.5, 0, 1);
     }
@@ -104,6 +110,9 @@ Shift+B       parking brake
 R             reversers
 E             start engines (one at a time)
 Shift+E       fuel cutoff, all engines
+A             autopilot on / off
+Shift+A       autothrottle on / off
+N             arm ILS approach (LOC + G/S)
 D             passenger and cargo doors open / closed
 Shift+R       reset to runway
 C             camera (chase / cockpit)

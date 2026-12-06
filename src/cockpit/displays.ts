@@ -12,6 +12,11 @@ export interface FlightData {
   traffic: { brg: number; distNm: number; relAltFt: number; vs: number }[];
   airports: { brg: number; distNm: number; id: string }[];
   ndRangeNm: number;
+  /** Autopilot annunciations (empty strings when off) and selected values. */
+  fma: { athr: string; lat: string; latArmed: string; vert: string; vertArmed: string; ap: string };
+  sel: { spd: number; hdg: number; alt: number };
+  /** Tuned ILS, with needle deflections in dots (+ = fly right / fly up), or null. */
+  ils: { ident: string; course: number; distNm: number; loc: number | null; gs: number | null } | null;
 }
 
 const GREEN = '#3cff6e', MAG = '#ff5cf4', CYAN = '#33e7ff', WHITE = '#f4f6f8', AMBER = '#ffbf2e', RED = '#ff3b30';
@@ -100,8 +105,34 @@ export function drawPFD(g: CanvasRenderingContext2D, d: FlightData) {
   g.font = FONT(13); g.fillStyle = GREEN; g.fillText('MAG', cx + 60, 397);
   // ---- mode annunciations and ground speed ----
   g.font = FONT(15, true); g.textAlign = 'center';
-  const modes = d.onGround ? ['THR REF', 'TO/GA', 'TO/GA'] : [d.throttle > 0.95 ? 'THR' : 'SPD', 'HDG HOLD', d.vs > 300 ? 'FLCH SPD' : d.vs < -300 ? 'V/S' : 'ALT'];
-  modes.forEach((m, i) => { g.fillStyle = GREEN; g.fillText(m, 160 + i * 95, 22); });
+  // Flight mode annunciator: active modes in green, armed modes in white below.
+  const f = d.fma;
+  const latName: Record<string, string> = { HDG: 'HDG SEL', LOC: 'LOC', ROLLOUT: 'ROLLOUT' };
+  const vertName: Record<string, string> = { ALT: 'ALT', 'ALT*': 'ALT*', VS: 'V/S', GS: 'G/S', FLARE: 'FLARE', ROLLOUT: 'ROLLOUT' };
+  [f.athr, latName[f.lat] ?? '', vertName[f.vert] ?? ''].forEach((m, i) => { g.fillStyle = GREEN; g.fillText(m, 160 + i * 95, 18); });
+  g.font = FONT(12); g.fillStyle = WHITE;
+  [ '', f.latArmed, f.vertArmed].forEach((m, i) => g.fillText(m, 160 + i * 95, 34));
+  if (f.ap) { g.font = FONT(16, true); g.fillStyle = GREEN; g.fillText('A/P', cx, 58); }
+  // Selected speed and altitude above the tapes, in magenta.
+  g.font = FONT(15, true); g.fillStyle = MAG;
+  if (f.athr || f.ap) { g.textAlign = 'center'; g.fillText(String(d.sel.spd), 55, 58); g.fillText(String(d.sel.alt), 445, 58); }
+  // ILS deviation: localizer diamond under the attitude, glideslope beside it.
+  if (d.ils) {
+    g.font = FONT(13, true); g.fillStyle = MAG; g.textAlign = 'left';
+    g.fillText(d.ils.ident, 112, 82);
+    g.fillStyle = WHITE; g.fillText(`DME ${d.ils.distNm.toFixed(1)}`, 112, 98);
+    const dots = (x: number, y: number, horiz: boolean) => {
+      g.strokeStyle = WHITE; g.lineWidth = 2;
+      for (const k of [-2, -1, 1, 2]) { g.beginPath(); g.arc(horiz ? x + k * 30 : x, horiz ? y : y + k * 30, 4, 0, Math.PI * 2); g.stroke(); }
+    };
+    const diamond = (x: number, y: number) => {
+      g.fillStyle = MAG; g.beginPath(); g.moveTo(x, y - 9); g.lineTo(x + 7, y); g.lineTo(x, y + 9); g.lineTo(x - 7, y); g.closePath(); g.fill();
+    };
+    dots(cx, 360, true);
+    if (d.ils.loc !== null) diamond(cx + d.ils.loc * 30, 360);
+    dots(382, cy, false);
+    if (d.ils.gs !== null) diamond(382, cy - d.ils.gs * 30);
+  }
   g.strokeStyle = '#666'; g.lineWidth = 1; g.beginPath(); g.moveTo(208, 8); g.lineTo(208, 36); g.moveTo(303, 8); g.lineTo(303, 36); g.stroke();
   g.fillStyle = WHITE; g.font = FONT(14); g.textAlign = 'left';
   g.fillText(`GS ${Math.round(d.gs)}`, 20, 400);

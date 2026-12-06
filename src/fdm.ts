@@ -12,6 +12,7 @@ export interface JSBSim {
   step(n: number): boolean;
 }
 
+const TICK_STEPS = 4;
 export const PHYSICS_HZ = 120;
 const MAX_STEPS_PER_FRAME = PHYSICS_HZ / 4; // never try to catch up more than 250 ms
 
@@ -98,7 +99,11 @@ export class FDM {
   }
 
   /** Advances the sim by real elapsed seconds. Returns the number of steps taken. */
-  advance(dt: number, beforeStep?: () => void) {
+  /**
+   * Advances by real elapsed seconds. `tick`, if given, runs every 4 physics steps (30 Hz) with its
+   * own fixed dt, so controllers such as the autopilot stay stable whatever the frame rate.
+   */
+  advance(dt: number, beforeStep?: () => void, tick?: (dt: number) => void) {
     this.acc += Math.min(dt, 0.25);
     let n = Math.floor(this.acc * PHYSICS_HZ);
     if (n > MAX_STEPS_PER_FRAME) n = MAX_STEPS_PER_FRAME;
@@ -106,7 +111,13 @@ export class FDM {
     this.acc -= n / PHYSICS_HZ;
     const t0 = performance.now();
     beforeStep?.();
-    this.sim.step(n);
+    if (tick) {
+      for (let left = n; left > 0; left -= TICK_STEPS) {
+        const k = Math.min(TICK_STEPS, left);
+        tick(k / PHYSICS_HZ);
+        this.sim.step(k);
+      }
+    } else this.sim.step(n);
     this.lastStepMs = performance.now() - t0;
     return n;
   }

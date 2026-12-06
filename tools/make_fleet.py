@@ -18,7 +18,10 @@ M = 39.3701
 # Wheel contact points measured in the converted glTF (x left, y up, z forward, metres).
 FLEET = {
     '737-800': dict(fdm='737', nose=(15.50, -2.86), main=(-0.29, -3.07, 2.88), engines=['CFM56']),
-    'A320':    dict(fdm='A320', nose=(13.655, -4.34), main=(1.13, -4.39, 3.86), engines=['CFM56_5']),
+    # JSBSim's A320 is so pitch-stable (Cmalpha -4/rad) that full up elevator only reaches ~8° alpha,
+    # which stalls it out above Vref with full flaps. -2/rad lets it reach the wing's real maximum.
+    'A320':    dict(fdm='A320', nose=(13.655, -4.34), main=(1.13, -4.39, 3.86), engines=['CFM56_5'],
+                    patch=[(r'(Pitch_moment_due_to_alpha</description>.*?<value>)-4\.0000(</value>)', r'\g<1>-2.0000\g<2>')]),
     'c172p':   dict(fdm='c172p', nose=(1.115, -1.37), main=(-0.53, -1.33, 1.11), engines=['eng_io320', 'prop_75in2f']),
 }
 
@@ -52,6 +55,9 @@ for ac, f in FLEET.items():
     # Drop network ports: they need sockets that do not exist in the browser.
     t = re.sub(r'<input port=[^>]*/>|<input port=.*?</input>', '', t, flags=re.S)
     t = re.sub(r'(<fdm_config[^>]*name=")[^"]*', rf'\g<1>{ac}', t, count=1)
+    for pat, rep in f.get('patch', []):
+        t, n = re.subn(pat, rep, t, count=1, flags=re.S)
+        assert n == 1, (ac, pat)
     d = OUT / 'aircraft' / ac
     d.mkdir(parents=True, exist_ok=True)
     (d / f'{ac}.xml').write_text(t)

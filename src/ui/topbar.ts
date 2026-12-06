@@ -3,6 +3,8 @@ import type * as Cesium from 'cesium';
 import type { AircraftDef } from '../aircraft';
 import type { Traffic } from '../traffic/types';
 import type { Metar } from '../weather';
+import type { Autopilot } from '../autopilot';
+import type { IlsTuner } from '../nav';
 import type { Quality } from '../quality';
 import { airportIndex, runwayStart, type AirportInfo } from '../airports';
 import { airportLayout } from '../airportData';
@@ -25,6 +27,7 @@ export interface App {
   position(): { lat: number; lon: number; heading: number; altFt: number; kts: number };
   traffic(): Traffic[];
   metar(): Metar | null;
+  autopilot: Autopilot; ilsTuner: IlsTuner;
   setAircraft(id: string): Promise<void>;
   placeAt(p: Placement): Promise<void>;
   settings: {
@@ -33,7 +36,7 @@ export interface App {
   };
 }
 
-type PanelName = 'aircraft' | 'location' | 'map' | 'settings' | 'help';
+type PanelName = 'aircraft' | 'location' | 'map' | 'autopilot' | 'settings' | 'help';
 
 const h = <K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, any> = {}, ...kids: (Node | string)[]) => {
   const el = document.createElement(tag);
@@ -58,7 +61,7 @@ export class TopBar {
     this.bar = h('nav', { id: 'topbar' });
     const brand = h('div', { class: 'brand' }, h('span', { class: 'logo' }, '✈'), 'FlightSim');
     this.bar.append(brand);
-    const items: [PanelName, string][] = [['aircraft', 'Aircraft'], ['location', 'Location'], ['map', 'Map'], ['settings', 'Settings'], ['help', 'Keys']];
+    const items: [PanelName, string][] = [['aircraft', 'Aircraft'], ['location', 'Location'], ['map', 'Map'], ['autopilot', 'Autopilot'], ['settings', 'Settings'], ['help', 'Keys']];
     for (const [name, label] of items) {
       const b = h('button', { class: 'tb', onclick: () => this.toggle(name) }, label);
       this.buttons.set(name, b);
@@ -72,6 +75,7 @@ export class TopBar {
     this.panels.set('aircraft', this.aircraftPanel());
     this.panels.set('location', this.locationPanel());
     this.panels.set('map', this.mapPanel());
+    this.panels.set('autopilot', this.autopilotPanel());
     this.panels.set('settings', this.settingsPanel());
     this.panels.set('help', this.helpPanel());
     for (const p of this.panels.values()) { p.hidden = true; document.body.append(p); }
@@ -209,6 +213,70 @@ export class TopBar {
       }, (p) => this.run('Moving…', () => this.app.placeAt(p)));
       this.map.show();
     });
+    return el;
+  }
+
+  // ---------- Autopilot ----------
+  private autopilotPanel() {
+    const ap = this.app.autopilot, tuner = this.app.ilsTuner;
+    const btn = (label: string, on: () => boolean, click: () => void) => {
+      const b = h('button', { class: 'apbtn', onclick: () => { click(); draw(); } }, label);
+      return [b, on] as const;
+    };
+    const buttons = [
+      btn('A/P', () => ap.engaged, () => ap.engage()),
+      btn('A/THR', () => ap.athr, () => ap.setAthr()),
+      btn('HDG', () => ap.engaged && ap.lat === 'HDG', () => { ap.lat = 'HDG'; ap.locArmed = false; }),
+      btn('ALT', () => ap.engaged && ap.vert === 'ALT', () => { ap.vert = 'ALT'; ap.vs = 0; ap.gsArmed = false; }),
+      btn('V/S', () => ap.engaged && ap.vert === 'VS', () => { ap.vert = 'VS'; ap.gsArmed = false; }),
+      btn('LOC', () => ap.locArmed || (ap.engaged && ap.lat === 'LOC'), () => { ap.locArmed = !!ap.ils; }),
+      btn('APP', () => ap.gsArmed || (ap.engaged && ap.vert === 'GS'), () => ap.armApproach()),
+    ];
+    const knob = (label: string, get: () => number, set: (v: number) => void, step: number, big: number, fmt = (v: number) => String(v)) => {
+      const val = h('span', { class: 'apval' });
+      const bump = (d: number) => { set(get() + d); draw(); };
+      const row = h('div', { class: 'apknob' }, h('span', { class: 'dim' }, label),
+        h('button', { onclick: () => bump(-big) }, '«'), h('button', { onclick: () => bump(-step) }, '‹'), val,
+        h('button', { onclick: () => bump(step) }, '›'), h('button', { onclick: () => bump(big) }, '»'));
+      return [row, () => (val.textContent = fmt(get()))] as const;
+    };
+    const knobs = [
+      knob('SPD', () => ap.spd, (v) => (ap.spd = Math.max(40, Math.min(400, v))), 1, 10, (v) => `${v} kt`),
+      knob('HDG', () => ap.hdg, (v) => (ap.hdg = ((v % 360) + 360) % 360), 1, 10, (v) => String(v).padStart(3, '0') + '°'),
+      knob('ALT', () => ap.alt, (v) => (ap.alt = Math.max(0, Math.min(45000, v))), 100, 1000, (v) => `${v} ft`),
+      knob('V/S', () => ap.vs, (v) => { ap.vs = Math.max(-6000, Math.min(6000, v)); }, 100, 500, (v) => `${v > 0 ? '+' : ''}${v} fpm`),
+    ];
+    const ils = h('select', {}) as HTMLSelectElement;
+    const ilsInfo = h('div', { class: 'dim' });
+    ils.addEventListener('change', () => {
+      const [icao, ident] = ils.value.split(' ');
+      tuner.manual = ils.value === 'auto' ? null : tuner.runwaysAt(icao).find((r) => r.ident === ident) ?? null;
+      draw();
+    });
+    const fillIls = () => {
+      const opts = [h('option', { value: 'auto' }, 'Auto (nearest aligned runway)')];
+      const here = this.app.placement.airport;
+      for (const r of tuner.runwaysAt(here)) opts.push(h('option', { value: `${here} ${r.ident}` }, `${here} ${r.ident}  ·  course ${Math.round(r.course)}°`));
+      ils.replaceChildren(...opts);
+      ils.value = tuner.manual ? `${tuner.manual.airport} ${tuner.manual.ident}` : 'auto';
+    };
+    const draw = () => {
+      for (const [b, on] of buttons) b.classList.toggle('on', on());
+      for (const [, show] of knobs) show();
+      const t = tuner.current, d = ap.dev;
+      ilsInfo.textContent = t ? `Tuned ${t.airport} ${t.ident}, course ${Math.round(t.course)}°` + (d?.valid ? `, ${d.distNm.toFixed(1)} nm` : ', out of range') : 'No ILS in range';
+      msg.textContent = ap.message;
+    };
+    const msg = h('div', { class: 'warn' });
+    const el = h('section', { class: 'panel', id: 'p-autopilot' }, h('h3', {}, 'Autopilot'),
+      h('div', { class: 'aprow' }, ...buttons.map(([b]) => b)),
+      ...knobs.map(([r]) => r),
+      h('div', { class: 'set' }, h('span', {}, 'ILS'), h('div', { class: 'col' }, ils, ilsInfo)),
+      msg,
+      h('p', { class: 'dim small' }, 'A: autopilot · Shift+A: autothrottle · N: arm approach. Moving the stick disconnects the autopilot; the throttle keys disconnect the autothrottle.'));
+    let timer = 0;
+    el.addEventListener('open', () => { fillIls(); draw(); timer = window.setInterval(draw, 500); });
+    el.addEventListener('close', () => clearInterval(timer));
     return el;
   }
 

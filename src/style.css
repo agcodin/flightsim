@@ -64,3 +64,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-f
 .map-btn.on { border-color: var(--acc); color: var(--acc); }
 .map-pop { display: grid; gap: 6px; min-width: 170px; } .map-pop input { width: 80px; } .map-pop button { padding: 4px; }
 #help { top: 52px; }
+
+/* Autopilot panel */
+.aprow { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.apbtn { flex: 1 0 60px; background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .12); color: var(--dim);
+  border-radius: 6px; padding: 7px 0; font-weight: 600; letter-spacing: .03em; }
+.apbtn.on { color: #3cff6e; border-color: #3cff6e; box-shadow: inset 0 0 8px rgba(60, 255, 110, .25); }
+.apknob { display: grid; grid-template-columns: 40px 28px 28px 1fr 28px 28px; align-items: center; gap: 4px; padding: 4px 0; }
+.apknob button { background: rgba(0, 0, 0, .3); border: 1px solid rgba(255, 255, 255, .1); color: #fff; border-radius: 5px; padding: 3px 0; }
+.apval { text-align: center; font: 600 15px ui-monospace, Menlo, monospace; color: #ff5cf4; }
+.panel select { max-width: 220px; }
+.small { font-size: 12px; }
+.warn { color: #ffbf2e; }

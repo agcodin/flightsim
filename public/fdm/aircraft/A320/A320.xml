@@ -762,7 +762,7 @@
                     <property>metrics/Sw-sqft</property>
                     <property>metrics/cbarw-ft</property>
                     <property>aero/alpha-rad</property>
-                    <value>-4.0000</value>
+                    <value>-2.0000</value>
                 </product>
             </function>
             <function name="aero/coefficient/CmDe">

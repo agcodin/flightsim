@@ -17,6 +17,8 @@ import { Cockpit } from './cockpit/cockpit';
 import { Exterior } from './exterior';
 import { Engines } from './engines';
 import { Weather } from './weather';
+import { Autopilot } from './autopilot';
+import { IlsTuner, locDots, gsDots } from './nav';
 import type { FlightData } from './cockpit/displays';
 import { airportIndex, type AirportInfo } from './airports';
 
@@ -71,6 +73,12 @@ async function main() {
   const engines = new Engines(fdm, ac);
   const weather = new Weather(scene, fdm);
   weather.setMode(session.weather ?? 'live');
+  const ap = new Autopilot(fdm);
+  ap.setKind(ac.kind);
+  let airportList: AirportInfo[] = [];
+  airportIndex().then((a) => (airportList = a));
+  const ilsTuner = new IlsTuner(runwayEnds, (lat, lon) => airportList
+    .filter((a) => Math.abs(a.lat - lat) < 0.5 && Math.abs(a.lon - lon) < 0.6 && a.longestFt >= 3000).map((a) => a.icao));
   const cam = new ChaseCamera(scene);
   cam.setAircraft(ac.eye, ac.chaseRange);
   const hud = new Hud(document.getElementById('hud')!);
@@ -109,6 +117,7 @@ async function main() {
     position: () => ({ lat: fdm.get('position/lat-geod-deg'), lon: fdm.get('position/long-gc-deg'), heading: (fdm.get('attitude/psi-deg') + 360) % 360, altFt: fdm.get('position/h-sl-ft'), kts: fdm.get('velocities/vc-kts') }),
     traffic: () => traffic.list(),
     metar: () => weather.metar,
+    autopilot: ap, ilsTuner,
     async setAircraft(id) {
       const next = aircraftById(id);
       if (next.id === ac.id) return;
@@ -120,6 +129,7 @@ async function main() {
       ac = next;
       cockpit.destroy(); cockpit = new Cockpit(scene, ac.id);
       exterior = new Exterior(ac.id);
+      ap.disconnect(''); ap.setAthr(false); ap.setKind(ac.kind);
       acLights.setAircraft(model, ac);
       controls.setAircraft(ac);
       cam.setAircraft(ac.eye, ac.chaseRange);
@@ -175,6 +185,9 @@ async function main() {
     else if (a === 'm') topbar.toggle('map');
     else if (a === 'l') { const order = ['auto', 'on', 'off'] as const; app.settings.lights = order[(order.indexOf(lights.settings.lights) + 1) % 3]; }
     else if (a === 't') app.settings.hour = (app.settings.hour + 1) % 24;
+    else if (a === 'ap') { if (fdm.get('position/h-agl-ft') - ac.startAglFt > 100 || ap.engaged) ap.engage(); }
+    else if (a === 'athr') ap.setAthr();
+    else if (a === 'app') { if (!ap.engaged && fdm.get('position/h-agl-ft') - ac.startAglFt > 100) ap.engage(true); ap.armApproach(); }
     else if (a === 'start') engines.startAll();
     else if (a === 'cutoff') engines.cutoffAll();
     else if (a === 'd') { const s = exterior.state; s.doors = s.cargo = !s.doors; }
@@ -200,7 +213,14 @@ async function main() {
     if (!paused) {
       controls.update(dt, fdm);
       engines.update(dt);
-      weather.update(dt, fdm.get('position/lat-geod-deg'), fdm.get('position/long-gc-deg'), fdm.get('position/h-agl-ft') - ac.startAglFt, acLights.day);
+      const aglFt = fdm.get('position/h-agl-ft') - ac.startAglFt;
+      weather.update(dt, fdm.get('position/lat-geod-deg'), fdm.get('position/long-gc-deg'), aglFt, acLights.day);
+      // Autopilot: the pilot taking the stick or throttle disconnects it; otherwise its commands
+      // replace the ones the controls just wrote.
+      if (ap.engaged && controls.pilotInput) ap.disconnect('AP DISCONNECT');
+      if (ap.athr && controls.throttleInput) ap.setAthr(false);
+      ilsTuner.update(dt, fdm.get('position/lat-geod-deg'), fdm.get('position/long-gc-deg'), fdm.get('position/h-sl-ft'), fdm.get('attitude/psi-deg'));
+      if (ap.ils !== ilsTuner.current && !(ap.engaged && (ap.lat === 'LOC' || ap.vert === 'GS'))) ap.ils = ilsTuner.current;
       // Keep JSBSim's ground at full-detail terrain height. globe.getHeight() reads whatever tile level
       // happens to be loaded and can be hundreds of metres off, so sample the most detailed level instead.
       if ((terrainTimer -= dt) <= 0 && !sampling) {
@@ -211,7 +231,16 @@ async function main() {
           .catch(() => {})
           .finally(() => (sampling = false));
       }
-      fdm.advance(dt);
+      fdm.advance(dt, undefined, (tdt) => {
+        if (!ap.engaged && !ap.athr) return;
+        const thr = ap.update(tdt, fdm.get('position/h-agl-ft') - ac.startAglFt);
+        if (thr !== null) {
+          controls.throttle = thr;
+          for (let e = 0; e < ac.engines; e++) fdm.set(`fcs/throttle-cmd-norm[${e}]`, thr);
+        }
+      });
+      // Deviation for the displays even with the autopilot off.
+      if (!ap.engaged && !ap.athr) ap.update(0, aglFt);
     }
     // VRP position from geocentric latitude and radius gives exact ECEF without a geodetic conversion.
     const latc = fdm.get('position/vrp-gc-latitude_deg') * Math.PI / 180;
@@ -256,9 +285,18 @@ async function main() {
     frameTimes.push(dt * 1000);
     quality.frame(dt * 1000);
     if (frameTimes.length > 60) frameTimes.shift();
-    hud.update(ac, fdm, controls, engines.label, place, frameTimes, paused, quality, `${traffic.status}   buildings ${buildings.count}`, weather.metar && weather.mode === 'live' ? weather.metar.raw : 'clear skies (weather off)');
+    hud.update(ac, fdm, controls, engines.label, place, frameTimes, paused, quality, `${traffic.status}   buildings ${buildings.count}`, weather.metar && weather.mode === 'live' ? weather.metar.raw : 'clear skies (weather off)', apSummary());
     topbar.frame(dt);
   });
+
+  const apSummary = () => {
+    const f = ap.fma;
+    if (!f.ap && !f.athr) return ap.message;
+    return [f.ap, f.athr && `${f.athr} ${ap.spd}`, f.lat && (f.lat === 'HDG' ? `HDG ${String(ap.hdg).padStart(3, '0')}` : f.lat),
+      f.vert && (f.vert.startsWith('ALT') ? `${f.vert} ${ap.alt}` : f.vert === 'VS' ? `V/S ${ap.vs}` : f.vert),
+      (f.latArmed || f.vertArmed) && `arm ${[f.latArmed, f.vertArmed].filter(Boolean).join('+')}`,
+      ap.ils && ap.dev?.valid && `ILS ${ap.ils.ident} ${ap.dev.distNm.toFixed(1)}nm`].filter(Boolean).join('  ');
+  };
 
   // FlightGear property names used by cockpit animations, mapped to this sim's state.
   const cockpitProp = (p: string): number | undefined => {
@@ -359,13 +397,16 @@ async function main() {
       fuelKg: g('propulsion/total-fuel-lbs') * 0.4536, vref: ac.vref, vr: ac.vr,
       stallWarn: g('velocities/vc-kts') < ac.vref * 0.8 && g('position/h-agl-ft') > 50 && g('aero/alpha-deg') > 12,
       traffic, airports: aps, ndRangeNm: range,
+      fma: ap.fma, sel: { spd: ap.spd, hdg: ap.hdg, alt: ap.alt },
+      ils: ap.ils && ap.dev?.valid ? { ident: `${ap.ils.airport} ${ap.ils.ident}`, course: ap.ils.course, distNm: ap.dev.distNm,
+        loc: -locDots(ap.dev), gs: ap.dev.gsValid ? -gsDots(ap.dev) : null } : null,
     };
   };
 
   loading.remove();
   Object.assign(window, { viewer, fdm, controls, cam, Cesium, lights, traffic, buildings, app });
   // Live getters (Object.assign would copy the values once).
-  Object.defineProperties(window, { model: { get: () => model, configurable: true }, cockpit: { get: () => cockpit, configurable: true }, exterior: { get: () => exterior, configurable: true }, weather: { get: () => weather, configurable: true }, engines: { get: () => engines, configurable: true } });
+  Object.defineProperties(window, { model: { get: () => model, configurable: true }, cockpit: { get: () => cockpit, configurable: true }, exterior: { get: () => exterior, configurable: true }, weather: { get: () => weather, configurable: true }, engines: { get: () => engines, configurable: true }, ap: { get: () => ap, configurable: true }, ilsTuner: { get: () => ilsTuner, configurable: true } });
 }
 
 main().catch((e) => {
