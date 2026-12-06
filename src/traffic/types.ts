@@ -46,9 +46,10 @@ export function scaleFor(type: string | undefined, category: string | undefined)
   if (/^(B75)/.test(t)) return 0.65;
   if (/^(B73|B3|A31|A32|A2|A20|A21|MD8|MD9|B71|BCS|A22)/.test(t)) return 0.52;
   if (/^(E1|E7|E9|E2|CRJ|CL6|DH8|AT7|AT4|SF34|E5|GLF|GL|FA|LJ|C68|C56|C25|C5|C7)/.test(t)) return 0.36;
-  if (/^(C1|P28|PA|SR2|BE|DA|M20|PC12|C2|TBM|R44|R22|EC|AS3|H)/.test(t)) return null; // light GA/helicopters: not modelled yet
+  if (/^(R44|R22|EC|AS3|H\d|B06|B407|S76|A109|A139)/.test(t)) return null; // helicopters: not modelled
+  if (/^(C1|P28|PA|SR2|BE|DA|M20|PC12|C2|TBM)/.test(t)) return 0.11;    // light GA, drawn with the C172
   switch (category) {
-    case 'A5': return 1.0; case 'A4': return 0.65; case 'A3': return 0.52; case 'A2': return 0.36;
+    case 'A5': return 1.0; case 'A4': return 0.65; case 'A3': return 0.52; case 'A2': return 0.36; case 'A1': return 0.11;
     default: return null;
   }
 }

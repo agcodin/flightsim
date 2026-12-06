@@ -1,8 +1,11 @@
-# blender -b -P tools/decimate.py -- <in.gltf> <out.glb> <target_tris>
+# blender -b -P tools/decimate.py -- <in.gltf> <out.glb> <target_tris> [align]
+# With "align", the result is scaled and moved to the frame of the 777 traffic model (nose at y=-30.863,
+# 74.667 m long, wheels 5.74 m below the origin), so the renderer can swap models without other changes.
 # Low-poly single-material copy of an aircraft for AI/ADS-B traffic.
 import bpy, sys
 args = sys.argv[sys.argv.index('--') + 1:]
 src, dst, target = args[0], args[1], int(args[2])
+align = len(args) > 3 and args[3] == 'align'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
 meshes = [o for o in bpy.context.scene.objects if o.type == 'MESH']
@@ -11,6 +14,7 @@ for o in meshes: o.select_set(True)
 bpy.context.view_layer.objects.active = meshes[0]
 bpy.ops.object.join()
 ob = bpy.context.view_layer.objects.active
+bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.mesh.remove_doubles(threshold=0.02)
 bpy.ops.object.mode_set(mode='OBJECT')
@@ -55,4 +59,14 @@ ob.data.materials.clear(); ob.data.materials.append(mat)
 ob.data.uv_layers and [ob.data.uv_layers.remove(l) for l in list(ob.data.uv_layers)]
 bpy.ops.object.shade_smooth()
 print('tris', tris, '->', sum(len(p.vertices) - 2 for p in ob.data.polygons))
+if align:
+    from mathutils import Matrix
+    used = [ob.data.vertices[i].co for p in ob.data.polygons for i in p.vertices]  # loose vertices don't count
+    lo = Vector([min(c[i] for c in used) for i in range(3)])
+    hi = Vector([max(c[i] for c in used) for i in range(3)])
+    k = 74.667 / (hi.y - lo.y)
+    ob.data.transform(Matrix.Translation((-(lo.x + hi.x) / 2, -lo.y, -lo.z)))
+    ob.data.transform(Matrix.Scale(k, 4))
+    ob.data.transform(Matrix.Translation((0, -30.863, -5.74)))
+    print('aligned, scale', round(k, 3))
 bpy.ops.export_scene.gltf(filepath=dst, export_format='GLB', use_selection=False, export_texcoords=False, export_yup=True)

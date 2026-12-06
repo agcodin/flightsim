@@ -6,10 +6,28 @@ import type { Traffic } from './types';
 const MAX_DRAWN = 80;
 const MAX_RANGE = 45000;
 const LABEL_RANGE = 12000;
-// Light positions on the 777 model (x forward, y left, z up), scaled with the aircraft.
-const LIGHTS: [string, number, number, number][] = [
-  ['#ff2a1a', -15.4, 31.3, 1.64], ['#2bff5a', -15.4, -31.3, 1.64], ['#ff1a10', 0, 0, 3.6], ['#ffffff', -42.9, 0, 1.3],
-];
+// Low-poly traffic models, all normalized to the 777 traffic model's frame (tools/decimate.py align),
+// so placement and scale work the same for every type.
+type Shape = 'wide' | 'b737' | 'a320' | 'ga';
+const MODEL_URL: Record<Shape, string> = {
+  wide: '/models/traffic/airliner.glb', b737: '/models/traffic/b737.glb', a320: '/models/traffic/a320.glb', ga: '/models/traffic/ga.glb',
+};
+export function shapeFor(type: string, scale: number): Shape {
+  const t = type.toUpperCase();
+  if (scale < 0.2) return 'ga';
+  if (/^(B73|B3|B71|MD8|MD9|B75|B72)/.test(t)) return 'b737';
+  if (/^(A31|A32|A2|A20|A21|A22|BCS|E1|E7|E9|E2|CRJ|CL6|DH8|AT7|AT4|E5|SF34)/.test(t) || scale < 0.6) return 'a320';
+  return 'wide';
+}
+// Light positions per model (x forward, y left, z up), in the shared frame, scaled with the aircraft:
+// left nav, right nav, beacon, tail strobe.
+const LIGHT_COLORS = ['#ff2a1a', '#2bff5a', '#ff1a10', '#ffffff'];
+const LIGHT_POS: Record<Shape, [number, number, number][]> = {
+  wide: [[-15.4, 31.3, 1.64], [-15.4, -31.3, 1.64], [0, 0, 3.6], [-42.9, 0, 1.3]],
+  b737: [[-14, 33.2, 2.4], [-14, -33.2, 2.4], [0, 0, 3.8], [-43, 0, 2]],
+  a320: [[-14, 34.2, 2.4], [-14, -34.2, 2.4], [0, 0, 3.8], [-43, 0, 2]],
+  ga: [[10, 50.5, 13], [10, -50.5, 13], [-38, 0, 16], [-43.5, 0, 6]],
+};
 
 function glow(color: string) {
   const c = document.createElement('canvas'); c.width = c.height = 32;
@@ -19,13 +37,13 @@ function glow(color: string) {
   return c;
 }
 
-interface Drawn { model?: Cesium.Model; loading: boolean; lights: Cesium.Billboard[]; label: Cesium.Label; seen: number }
+interface Drawn { model?: Cesium.Model; shape: Shape; loading: boolean; lights: Cesium.Billboard[]; label: Cesium.Label; seen: number }
 
 export class TrafficRenderer {
   private drawn = new Map<string, Drawn>();
   private bb: Cesium.BillboardCollection;
   private labels: Cesium.LabelCollection;
-  private images = LIGHTS.map(([c]) => glow(c));
+  private images = LIGHT_COLORS.map(glow);
   private hpr = new Cesium.HeadingPitchRoll();
   private pos = new Cesium.Cartesian3();
   private tmp = new Cesium.Cartesian3();
@@ -52,7 +70,7 @@ export class TrafficRenderer {
       let dr = this.drawn.get(t.id);
       if (!dr) {
         dr = {
-          loading: false, seen: now,
+          loading: false, seen: now, shape: shapeFor(t.type, t.scale),
           lights: this.images.map((image) => this.bb.add({ position: new Cesium.Cartesian3(), image, width: 18, height: 18, scaleByDistance: new Cesium.NearFarScalar(200, 1.2, 30000, 0.45) })),
           label: this.labels.add({ position: new Cesium.Cartesian3(), text: '', font: '12px ui-monospace, Menlo, monospace', fillColor: Cesium.Color.WHITE,
             outlineColor: Cesium.Color.BLACK, outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE,
@@ -69,7 +87,7 @@ export class TrafficRenderer {
       Cesium.Matrix4.multiplyByUniformScale(this.m, t.scale, this.m);
       if (!dr.model && !dr.loading) {
         dr.loading = true;
-        Cesium.Model.fromGltfAsync({ url: '/models/traffic/airliner.glb', modelMatrix: this.m, scene: this.scene, shadows: Cesium.ShadowMode.DISABLED })
+        Cesium.Model.fromGltfAsync({ url: MODEL_URL[dr.shape], modelMatrix: this.m, scene: this.scene, shadows: Cesium.ShadowMode.DISABLED })
           .then((m) => { if (this.drawn.get(t.id) === dr) { dr!.model = this.scene.primitives.add(m); } else m.destroy(); });
       }
       if (dr.model) {
@@ -80,7 +98,7 @@ export class TrafficRenderer {
         if (t.opacity < 1) dr.model.color = Cesium.Color.WHITE.withAlpha(t.opacity);
         else if (dr.model.color) dr.model.color = undefined as any;
       }
-      LIGHTS.forEach(([, x, y, z], i) => {
+      LIGHT_POS[dr.shape].forEach(([x, y, z], i) => {
         const b = dr!.lights[i];
         // The setter copies, and ignores a value equal to the current one, so compute into scratch.
         b.position = Cesium.Matrix4.multiplyByPoint(this.m, Cesium.Cartesian3.fromElements(x, y, z, this.tmp), this.lp);
