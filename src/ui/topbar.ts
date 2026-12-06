@@ -2,6 +2,7 @@
 import type * as Cesium from 'cesium';
 import type { AircraftDef } from '../aircraft';
 import type { Traffic } from '../traffic/types';
+import type { Metar } from '../weather';
 import type { Quality } from '../quality';
 import { airportIndex, runwayStart, type AirportInfo } from '../airports';
 import { airportLayout } from '../airportData';
@@ -23,11 +24,12 @@ export interface App {
   setPaused(p: boolean): void;
   position(): { lat: number; lon: number; heading: number; altFt: number; kts: number };
   traffic(): Traffic[];
+  metar(): Metar | null;
   setAircraft(id: string): Promise<void>;
   placeAt(p: Placement): Promise<void>;
   settings: {
     quality: Quality; lights: 'auto' | 'on' | 'off'; buildings: boolean; traffic: boolean; labels: boolean;
-    hour: number; camera: 'chase' | 'cockpit'; hud: boolean;
+    hour: number; camera: 'chase' | 'cockpit'; hud: boolean; weather: 'live' | 'clear';
   };
 }
 
@@ -228,6 +230,9 @@ export class TopBar {
       hourLbl.textContent = `+${s.hour} h (UTC ${d.toISOString().slice(11, 16)})`;
     };
     hour.value = String(s.hour); showHour();
+    const metarLine = h('div', { class: 'set dim metar' });
+    const showMetar = () => { metarLine.textContent = this.app.metar()?.raw ?? 'No METAR yet'; };
+    showMetar(); setInterval(showMetar, 5000);
     hour.addEventListener('input', () => { s.hour = +hour.value; showHour(); });
     return h('section', { class: 'panel', id: 'p-settings' }, h('h3', {}, 'Settings'),
       seg('Graphics', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], () => s.quality, (v) => (s.quality = v)),
@@ -237,6 +242,8 @@ export class TopBar {
       tog('Traffic', () => s.traffic, (v) => (s.traffic = v)),
       tog('Traffic labels', () => s.labels, (v) => (s.labels = v)),
       tog('Flight data', () => s.hud, (v) => (s.hud = v)),
+      seg('Weather', [['live', 'Live METAR'], ['clear', 'Clear']], () => s.weather, (v) => (s.weather = v)),
+      metarLine,
       h('div', { class: 'set' }, h('span', {}, 'Time of day'), h('div', { class: 'col' }, hour, hourLbl)));
   }
 

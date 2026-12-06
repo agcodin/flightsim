@@ -16,6 +16,7 @@ import { loadSession, saveSession } from './session';
 import { Cockpit } from './cockpit/cockpit';
 import { Exterior } from './exterior';
 import { Engines } from './engines';
+import { Weather } from './weather';
 import type { FlightData } from './cockpit/displays';
 import { airportIndex, type AirportInfo } from './airports';
 
@@ -68,6 +69,8 @@ async function main() {
   let cockpit = new Cockpit(scene, ac.id);
   const controls = new Controls(ac);
   const engines = new Engines(fdm, ac);
+  const weather = new Weather(scene, fdm);
+  weather.setMode(session.weather ?? 'live');
   const cam = new ChaseCamera(scene);
   cam.setAircraft(ac.eye, ac.chaseRange);
   const hud = new Hud(document.getElementById('hud')!);
@@ -94,7 +97,7 @@ async function main() {
 
   const persist = () => saveSession({
     aircraft: ac.id, airport: place.airport, runway: place.kind === 'runway' ? place.label : '',
-    lights: lights.settings.lights, buildings: buildings.enabled, traffic: traffic.enabled, hourOffset: session.hourOffset,
+    lights: lights.settings.lights, buildings: buildings.enabled, traffic: traffic.enabled, hourOffset: session.hourOffset, weather: weather.mode,
   });
 
   const app: App = {
@@ -105,6 +108,7 @@ async function main() {
     setPaused(p) { paused = p; },
     position: () => ({ lat: fdm.get('position/lat-geod-deg'), lon: fdm.get('position/long-gc-deg'), heading: (fdm.get('attitude/psi-deg') + 360) % 360, altFt: fdm.get('position/h-sl-ft'), kts: fdm.get('velocities/vc-kts') }),
     traffic: () => traffic.list(),
+    metar: () => weather.metar,
     async setAircraft(id) {
       const next = aircraftById(id);
       if (next.id === ac.id) return;
@@ -154,6 +158,7 @@ async function main() {
       },
       get camera() { return cam.mode; }, set camera(v) { cam.mode = v; },
       get hud() { return !hudEl.hidden; }, set hud(v) { hudEl.hidden = !v; },
+      get weather() { return weather.mode; }, set weather(v) { weather.setMode(v); persist(); },
     },
   };
   const hudEl = document.getElementById('hud')!;
@@ -195,6 +200,7 @@ async function main() {
     if (!paused) {
       controls.update(dt, fdm);
       engines.update(dt);
+      weather.update(dt, fdm.get('position/lat-geod-deg'), fdm.get('position/long-gc-deg'), fdm.get('position/h-agl-ft') - ac.startAglFt, acLights.day);
       // Keep JSBSim's ground at full-detail terrain height. globe.getHeight() reads whatever tile level
       // happens to be loaded and can be hundreds of metres off, so sample the most detailed level instead.
       if ((terrainTimer -= dt) <= 0 && !sampling) {
@@ -250,7 +256,7 @@ async function main() {
     frameTimes.push(dt * 1000);
     quality.frame(dt * 1000);
     if (frameTimes.length > 60) frameTimes.shift();
-    hud.update(ac, fdm, controls, engines.label, place, frameTimes, paused, quality, `${traffic.status}   buildings ${buildings.count}`);
+    hud.update(ac, fdm, controls, engines.label, place, frameTimes, paused, quality, `${traffic.status}   buildings ${buildings.count}`, weather.metar && weather.mode === 'live' ? weather.metar.raw : 'clear skies (weather off)');
     topbar.frame(dt);
   });
 
@@ -359,7 +365,7 @@ async function main() {
   loading.remove();
   Object.assign(window, { viewer, fdm, controls, cam, Cesium, lights, traffic, buildings, app });
   // Live getters (Object.assign would copy the values once).
-  Object.defineProperties(window, { model: { get: () => model, configurable: true }, cockpit: { get: () => cockpit, configurable: true }, exterior: { get: () => exterior, configurable: true } });
+  Object.defineProperties(window, { model: { get: () => model, configurable: true }, cockpit: { get: () => cockpit, configurable: true }, exterior: { get: () => exterior, configurable: true }, weather: { get: () => weather, configurable: true }, engines: { get: () => engines, configurable: true } });
 }
 
 main().catch((e) => {

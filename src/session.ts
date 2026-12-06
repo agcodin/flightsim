@@ -1,7 +1,7 @@
 // Remembers the last aircraft, airport and options between visits.
 export interface Session {
   aircraft: string; airport: string; runway: string;
-  lights?: 'auto' | 'on' | 'off'; buildings?: boolean; traffic?: boolean; hourOffset?: number;
+  lights?: 'auto' | 'on' | 'off'; buildings?: boolean; traffic?: boolean; hourOffset?: number; weather?: 'live' | 'clear';
 }
 const KEY = 'flightsim.session';
 export function loadSession(): Session {

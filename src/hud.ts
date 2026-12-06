@@ -7,7 +7,7 @@ import type { AircraftDef } from './aircraft';
 export class Hud {
   private t = 0;
   constructor(private el: HTMLElement) {}
-  update(ac: AircraftDef, fdm: FDM, c: Controls, eng: string, start: Placement, frames: number[], paused: boolean, q: QualityManager, world: string) {
+  update(ac: AircraftDef, fdm: FDM, c: Controls, eng: string, start: Placement, frames: number[], paused: boolean, q: QualityManager, world: string, wx = '') {
     const now = performance.now();
     if (now - this.t < 100) return; // 10 Hz is plenty for text
     this.t = now;
@@ -38,6 +38,7 @@ export class Hud {
       line('PERF', `${(1000 / avg).toFixed(0)} fps  ${avg.toFixed(1)} ms   physics ${fdm.lastStepMs.toFixed(2)} ms`),
       line('GFX', `${q.quality.toUpperCase()}  render ${q.pixelRatio.toFixed(2)}x  (Q to change)`),
       line('WORLD', world),
+      line('WX', wx.replace(/^METAR /, '').slice(0, 64)),
       `H for controls`,
     ].join('\n');
   }
