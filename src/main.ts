@@ -344,7 +344,9 @@ async function main() {
   };
 
   loading.remove();
-  Object.assign(window, { viewer, fdm, controls, get model() { return model; }, get cockpit() { return cockpit; }, cam, Cesium, lights, traffic, buildings, app });
+  Object.assign(window, { viewer, fdm, controls, cam, Cesium, lights, traffic, buildings, app });
+  // Live getters (Object.assign would copy the values once).
+  Object.defineProperties(window, { model: { get: () => model, configurable: true }, cockpit: { get: () => cockpit, configurable: true } });
 }
 
 main().catch((e) => {

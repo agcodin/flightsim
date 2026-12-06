@@ -1,7 +1,8 @@
 # FlightSim
 
 A browser flight sim. JSBSim runs the physics (compiled to WebAssembly, stepped at 120 Hz) and CesiumJS draws
-the globe with Esri imagery and terrain. The first aircraft is a Boeing 777-300ER starting on KEWR runway 22R.
+the globe with Esri imagery and terrain. You can fly a Boeing 777-300ER, a 737-800, an A320 or a Cessna 172P from any
+runway, gate or air start, with a 3D cockpit for each of them.
 
 ## Run
 
@@ -14,11 +15,13 @@ Press H in the sim for the controls.
 
 ## What's in it
 
-- **Physics:** JSBSim's 777-300ER model, running at a fixed 120 Hz.
+- **Physics:** JSBSim models for all four aircraft, running at a fixed 120 Hz.
+- **Cockpits:** each aircraft has its FlightGear flight deck. The yoke or sidestick, pedals, throttles, flap, speedbrake and gear levers move with the controls. The airliners' PFD, ND, EICAS and lower displays are drawn live by the sim (`src/cockpit/displays.ts`), and the C172's steam gauges are driven from the FDM.
+- **UI:** a top bar with aircraft select, location search (ICAO, IATA, name or city) with runway, gate and air starts, a Leaflet nav map showing traffic and airports, and settings. The session is saved in localStorage.
 - **Lighting:** airport lights, taxiway signs and street lights built from OpenStreetMap. The ground-lighting pass also takes the aircraft's landing and taxi beams.
-- **3D buildings:** extruded from OpenStreetMap footprints in tiles around the camera, with one draw call per tile.
+- **3D buildings:** OSM footprints are built into one mesh per tile, with gabled roofs on houses. The shader draws windows, which light up at night.
 - **Live traffic:** ADS-B from adsb.lol (adsb.fi as a fallback). Positions are dead-reckoned between reports and blended so they never jump. Altitudes are corrected with the METAR altimeter.
-- **AI traffic:** arrivals and departures at the start airport. They use the player's runway direction and split parallels (EWR lands 22L and departs 22R). They also keep spacing with live, AI and player aircraft, hold short or go around when a runway is occupied, and fade out after vacating.
+- **AI traffic:** parked aircraft at OSM stands, pushback, taxi along the OSM taxiway graph, takeoff, arrivals that exit and taxi to a free gate. Traffic is drawn with a 777, 737, A320 or GA model picked by type.
 - **Performance:** quality presets (Q) plus dynamic resolution that holds about 60 fps. Overpass responses are cached in the browser for 30 days (buildings for 90).
 
 The ADS-B and weather APIs don't send CORS headers, so `vite.config.ts` proxies them under `/api/*`. A production deploy needs the same proxy.
@@ -27,16 +30,18 @@ Open the app with `?profile` to record a 20-second JS profile into `window.__pro
 
 ## Layout
 
-- `src/main.ts` sets up the viewer, the aircraft and the frame loop.
-- `src/fdm.ts` loads JSBSim and steps it at a fixed rate, separate from the frame rate.
+- `src/main.ts` sets up the viewer, the aircraft and the frame loop, and maps FlightGear cockpit properties to sim state.
+- `src/aircraft.ts` lists the aircraft (files, eye point, lights, flap detents). `src/fdm.ts` loads JSBSim and steps it at a fixed rate.
 - `src/controls.ts` handles keyboard and gamepad input. `src/camera.ts` has the chase and cockpit cameras. `src/hud.ts` draws the HUD.
-- `src/airports.ts` finds runway start positions in `public/data/runways.json`.
+- `src/cockpit/` has the 3D cockpit loader and animator (`cockpit.ts`) and the glass display drawing (`displays.ts`).
+- `src/ui/` has the top bar and panels (`topbar.ts`) and the nav map (`map.ts`). `src/session.ts` saves the session.
+- `src/airports.ts` finds runway start positions in `public/data/runways.json`. `src/airportData.ts` builds the OSM taxiway graph and stands.
 - `src/buildings.ts` builds the OSM buildings. `src/osm.ts` is the cached Overpass client.
-- `src/traffic/` holds the traffic code. `live.ts` handles ADS-B, `ai.ts` the AI arrivals and departures, and `renderer.ts` draws the models, lights and labels.
-- `src/quality.ts` has the quality presets and dynamic resolution. `src/aircraftLights.ts` has the 777's exterior lights and beams.
+- `src/traffic/` holds the traffic code. `live.ts` handles ADS-B, `ai.ts` the AI ground and air traffic, and `renderer.ts` draws the models, lights and labels.
+- `src/quality.ts` has the quality presets and dynamic resolution. `src/aircraftLights.ts` has the exterior lights and beams.
 - `src/lighting/airportLights.js` holds the airport lights, taxiway signs and street lights, ported from GeoFS Plus.
-- `public/fdm/` holds the JSBSim aircraft and engine files. `public/models/777-300ER/` holds the glTF model.
-- `wasm/` has the JSBSim wrapper and its build script. `tools/` has the converters and a headless test flight.
+- `public/fdm/` holds the JSBSim files. `public/models/<id>/` holds each aircraft's `model.gltf` and `cockpit.gltf`.
+- `wasm/` has the JSBSim wrapper and its build script. `tools/` has the converters and headless tests.
 
 ## Rebuilding generated files
 
@@ -44,16 +49,26 @@ Open the app with `?profile` to record a 20-second JS profile into `window.__pro
 # JSBSim library (once): emcmake cmake + emmake make libJSBSim in vendor/jsbsim/build-wasm
 npm run wasm       # relink the wrapper -> src/wasm/jsbsim.mjs + public/wasm/jsbsim.wasm
 npm run fdm        # regenerate the 777-300ER JSBSim model from the 787-8
-npm run testflight # scripted takeoff and climb in Node, for tuning the flight model
-.venv/bin/python tools/ac2gltf.py <777-300.ac> <texture dir> public/models/777-300ER
-blender -b -P tools/decimate.py -- public/models/777-300ER/model.gltf public/models/traffic/airliner.glb 6000
+.venv/bin/python tools/make_fleet.py          # the 737, A320 and C172 JSBSim files, fitted to their models
+node tools/testflight.mjs <model> <aglFt> <rotateKias> <engines>   # scripted takeoff and climb in Node
+npx tsx tools/aisim.ts KSFO 28R 3000          # headless AI ground traffic run
+
+# FlightGear models: fetch parts and animations, then convert (configs in tools/*.json)
+.venv/bin/python tools/fg_fetch.py <owner/repo> Aircraft/<Name> <root.xml> vendor/fg-models/<dir> [skip regex]
+.venv/bin/python tools/ac2gltf.py tools/aircraft_models.json <id>     # exterior
+.venv/bin/python tools/cockpit2gltf.py tools/cockpits.json <id>       # cockpit, moving parts and screen quads
+blender -b -P tools/decimate.py -- public/models/<id>/model.gltf public/models/traffic/<name>.glb <tris> align
 .venv/bin/python tools/make_runways.py <runways.csv> <airports.csv> public/data/runways.json
 ```
 
+`tools/fetch_cockpits.sh` fetches and converts all four cockpits. The exteriors come from the same repos: 777
+`franck-vmd/Boeing-777-Flightgear`, 737 `YV3399/737-800YV`, A320 `legoboyvdlp/A320-family` and C172 `c172p-team/c172p`.
+
 ## Credits and licences
 
-- The 777-300ER 3D model and livery come from the FlightGear Boeing 777 by franck-vmd
-  (github.com/franck-vmd/Boeing-777-Flightgear) under GPL-2.0. Any public release of this project has to be GPL-2.0 compatible.
-- JSBSim is LGPL-2.1. The 777 flight model is adapted from JSBSim's 787-8.
-- The runway data comes from OurAirports, which is public domain. Airport layouts are © OpenStreetMap contributors (ODbL).
+- All four 3D models, exteriors and cockpits, come from FlightGear under GPL-2.0: the 777 by franck-vmd, the 737-800 by
+  YV3399, the A320 family by legoboyvdlp and the C172P by the c172p-team. Any public release of this project has to be
+  GPL-2.0 compatible.
+- JSBSim is LGPL-2.1. The 777 flight model is adapted from JSBSim's 787-8. The others are JSBSim's own 737, A320 and C172P.
+- The runway data comes from OurAirports, which is public domain. Airport layouts and buildings are © OpenStreetMap contributors (ODbL).
 - Imagery and terrain are © Esri, Maxar and Earthstar Geographics, free for non-commercial use with attribution.
