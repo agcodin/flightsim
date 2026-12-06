@@ -9,6 +9,8 @@ import type { Quality } from '../quality';
 import { airportIndex, runwayStart, type AirportInfo } from '../airports';
 import { airportLayout } from '../airportData';
 import { NavMap } from './map';
+import { AirportDiagram } from './diagram';
+import type { TaxiRoute, TaxiTarget } from '../taxi';
 
 export interface Placement {
   kind: 'runway' | 'gate' | 'air';
@@ -28,6 +30,12 @@ export interface App {
   traffic(): Traffic[];
   metar(): Metar | null;
   autopilot: Autopilot; ilsTuner: IlsTuner;
+  taxi: TaxiRoute;
+  /** Airport the aircraft is at, or the nearest one. */
+  currentAirport(): string;
+  /** Plans a taxi route (null clears it). Returns an error message, or null on success. */
+  taxiTo(t: TaxiTarget | null): string | null;
+  setAutoTaxi(on: boolean): string | null;
   setAircraft(id: string): Promise<void>;
   placeAt(p: Placement): Promise<void>;
   settings: {
@@ -36,7 +44,9 @@ export interface App {
   };
 }
 
-type PanelName = 'aircraft' | 'location' | 'map' | 'autopilot' | 'settings' | 'help';
+type PanelName = 'aircraft' | 'location' | 'map' | 'taxi' | 'autopilot' | 'settings' | 'help';
+/** Panels that stay open alongside the others. */
+const FLOATING: PanelName[] = ['map', 'taxi'];
 
 const h = <K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, any> = {}, ...kids: (Node | string)[]) => {
   const el = document.createElement(tag);
@@ -55,13 +65,14 @@ export class TopBar {
   private buttons = new Map<PanelName, HTMLElement>();
   private status: HTMLElement;
   private map: NavMap | null = null;
+  private diagram: AirportDiagram | null = null;
   private busy: HTMLElement;
 
   constructor(private app: App) {
     this.bar = h('nav', { id: 'topbar' });
     const brand = h('div', { class: 'brand' }, h('span', { class: 'logo' }, '✈'), 'FlightSim');
     this.bar.append(brand);
-    const items: [PanelName, string][] = [['aircraft', 'Aircraft'], ['location', 'Location'], ['map', 'Map'], ['autopilot', 'Autopilot'], ['settings', 'Settings'], ['help', 'Keys']];
+    const items: [PanelName, string][] = [['aircraft', 'Aircraft'], ['location', 'Location'], ['map', 'Map'], ['taxi', 'Taxi'], ['autopilot', 'Autopilot'], ['settings', 'Settings'], ['help', 'Keys']];
     for (const [name, label] of items) {
       const b = h('button', { class: 'tb', onclick: () => this.toggle(name) }, label);
       this.buttons.set(name, b);
@@ -75,6 +86,7 @@ export class TopBar {
     this.panels.set('aircraft', this.aircraftPanel());
     this.panels.set('location', this.locationPanel());
     this.panels.set('map', this.mapPanel());
+    this.panels.set('taxi', this.taxiPanel());
     this.panels.set('autopilot', this.autopilotPanel());
     this.panels.set('settings', this.settingsPanel());
     this.panels.set('help', this.helpPanel());
@@ -84,7 +96,7 @@ export class TopBar {
   toggle(name: PanelName) {
     const p = this.panels.get(name)!;
     const open = p.hidden;
-    if (name !== 'map') this.closeAll();
+    if (!FLOATING.includes(name)) this.closeAll();
     p.hidden = !open;
     this.buttons.get(name)!.classList.toggle('on', !!open);
     if (name === 'map' && open) this.map?.show();
@@ -92,7 +104,7 @@ export class TopBar {
   }
 
   closeAll() {
-    for (const [n, p] of this.panels) if (n !== 'map') { p.hidden = true; this.buttons.get(n)!.classList.remove('on'); }
+    for (const [n, p] of this.panels) if (!FLOATING.includes(n)) { p.hidden = true; this.buttons.get(n)!.classList.remove('on'); }
   }
 
   private async run(label: string, f: () => Promise<void>) {
@@ -108,6 +120,7 @@ export class TopBar {
     const p = this.app.placement, ac = this.app.aircraft;
     this.status.textContent = `${ac.name} · ${p.airport} ${p.kind === 'gate' ? 'Gate ' : ''}${p.label}${this.app.paused ? ' · PAUSED' : ''}`;
     this.map?.frame();
+    this.diagram?.frame();
   }
 
   // ---------- Aircraft ----------
@@ -213,6 +226,16 @@ export class TopBar {
       }, (p) => this.run('Moving…', () => this.app.placeAt(p)));
       this.map.show();
     });
+    return el;
+  }
+
+  // ---------- Airport diagram ----------
+  private taxiPanel() {
+    const el = h('section', { class: 'panel map diagram', id: 'p-taxi' });
+    const close = h('button', { class: 'x', onclick: () => this.toggle('taxi') }, '×');
+    const holder = h('div', { class: 'map-holder' });
+    el.append(close, holder);
+    el.addEventListener('open', () => { (this.diagram ??= new AirportDiagram(holder, this.app)).show(); });
     return el;
   }
 

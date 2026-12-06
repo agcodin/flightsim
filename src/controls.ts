@@ -11,6 +11,8 @@ export class Controls {
   private keys = new Set<string>();
   /** The pilot moved the stick or the throttle this frame (disconnects the autopilot or autothrottle). */
   pilotInput = false; throttleInput = false;
+  /** Steering or brake keys held this frame (cancels auto-taxi). */
+  groundInput = false;
   onAction: (a: string) => void = () => {};
 
   constructor(public ac: AircraftDef) {
@@ -58,6 +60,7 @@ export class Controls {
     const rollKey = (K.has('ArrowRight') ? 1 : 0) + (K.has('ArrowLeft') ? -1 : 0);
     const yawKey = (K.has('x') ? 1 : 0) + (K.has('z') ? -1 : 0);
     this.pilotInput = !!(pitchKey || rollKey);
+    this.groundInput = !!yawKey || K.has('b') || K.has(' ') || K.has('.');
     this.throttleInput = K.has('PageUp') || K.has('=') || K.has('+') || K.has('PageDown') || K.has('-');
     this.elevator = approach(this.elevator, pitchKey * 0.6, dt * (pitchKey ? 1.2 : 2.5));
     this.aileron = approach(this.aileron, rollKey * 0.7, dt * (rollKey ? 1.5 : 3));
@@ -82,7 +85,9 @@ export class Controls {
     fdm.set('fcs/aileron-cmd-norm', this.aileron);
     // JSBSim's positive rudder yaws the nose left; positive steering turns right.
     fdm.set('fcs/rudder-cmd-norm', -this.rudder);
-    fdm.set('fcs/steer-cmd-norm', this.rudder);
+    // Tiller authority at walking pace, fading to pedal steering (a few degrees) at takeoff speed.
+    const gs = fdm.get('velocities/vg-fps') * 0.5925;
+    fdm.set('fcs/steer-cmd-norm', this.rudder * (gs < 12 ? 1 : Math.max(0.1, 12 / gs)));
     fdm.set('fcs/pitch-trim-cmd-norm', this.trim);
     for (let e = 0; e < this.ac.engines; e++) {
       fdm.set(`fcs/throttle-cmd-norm[${e}]`, this.throttle);
@@ -114,6 +119,8 @@ A             autopilot on / off
 Shift+A       autothrottle on / off
 N             arm ILS approach (LOC + G/S)
 D             passenger and cargo doors open / closed
+J             airport diagram (click a gate or runway to taxi there)
+U             auto taxi along the planned route on / off
 Shift+R       reset to runway
 C             camera (chase / cockpit)
 L             airport lights auto / on / off

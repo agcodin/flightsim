@@ -3,7 +3,7 @@
 // occupied: departures hold, arrivals go around.
 import { Traffic, KT, FT, move, dist, bearing, toEN, angleDiff, rad } from './types';
 import type { TerrainCache } from './terrainCache';
-import { route, type AirportLayout, type Stand } from '../airportData';
+import { route, runwayJoins, type AirportLayout, type Stand } from '../airportData';
 
 const GEAR_M = 5.74;
 const AIRLINES = ['UAL', 'DAL', 'AAL', 'JBU', 'SWA', 'BAW', 'DLH', 'AFR', 'ACA', 'ASA', 'NKS', 'UPS', 'FDX', 'EIN', 'VIR'];
@@ -74,20 +74,8 @@ export class AITraffic {
     return cands[Math.floor(Math.random() * Math.min(12, cands.length))];
   }
 
-  /** Taxi graph nodes lying on a runway's centreline (where taxiways join it), with distance along it. */
   private runwayNodes(r: RunwayEnd) {
-    const out: { id: number; along: number }[] = [];
-    if (!this.layout) return out;
-    const h = rad(r.heading);
-    for (const n of this.layout.nodes.values()) {
-      const [e, nn] = toEN(r.lat, r.lon, n.lat, n.lon);
-      const along = e * Math.sin(h) + nn * Math.cos(h), across = -e * Math.cos(h) + nn * Math.sin(h);
-      if (Math.abs(across) < r.widthM / 2 + 8 && along > -60 && along < r.lengthM + 60 && n.edges.some((ed) => {
-        const m = this.layout!.nodes.get(ed.to)!; const [e2, n2] = toEN(r.lat, r.lon, m.lat, m.lon);
-        return Math.abs(-e2 * Math.cos(h) + n2 * Math.sin(h)) > Math.abs(across) + 15;
-      })) out.push({ id: n.id, along });
-    }
-    return out.sort((a, b) => a.along - b.along);
+    return this.layout ? runwayJoins(this.layout, r) : [];
   }
 
   private pathTo(fromNode: number, toNode: number): Pt[] | null {

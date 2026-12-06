@@ -115,7 +115,7 @@
             <rolling_friction> 0.02 </rolling_friction>
             <spring_coeff unit="LBS/FT"> 1800 </spring_coeff>
             <damping_coeff unit="LBS/FT/SEC"> 600 </damping_coeff>
-            <max_steer unit="DEG"> 10 </max_steer>
+            <max_steer unit="DEG"> 30 </max_steer>
             <brake_group> NONE </brake_group>
             <retractable>0</retractable>
         </contact>

@@ -5,7 +5,8 @@ import { loadRunways } from './airports';
 
 export interface Stand { id: string; ref: string; lat: number; lon: number; heading: number; node: number; terminal?: string }
 interface Node { id: number; lat: number; lon: number; edges: { to: number; w: number; name: string }[] }
-export interface AirportLayout { icao: string; stands: Stand[]; nodes: Map<number, Node>; }
+export interface TaxiWay { name: string; lane: boolean; pts: [number, number][] }
+export interface AirportLayout { icao: string; stands: Stand[]; nodes: Map<number, Node>; ways: TaxiWay[] }
 
 const R = 6378137, D2R = Math.PI / 180;
 export const distM = (a: number, b: number, c: number, d: number) => {
@@ -44,10 +45,12 @@ async function build(icao: string): Promise<AirportLayout | null> {
     return nd;
   };
   const standEls: any[] = [];
+  const ways: TaxiWay[] = [];
   for (const el of data.elements ?? []) {
     const t = el.tags?.aeroway;
     if (el.type === 'way' && (t === 'taxiway' || t === 'taxilane') && el.geometry) {
       const name = el.tags.ref ?? el.tags.name ?? (t === 'taxilane' ? '' : '?');
+      ways.push({ name, lane: t === 'taxilane', pts: el.geometry.filter(Boolean).map((g: any) => [g.lat, g.lon]) });
       for (let i = 0; i + 1 < el.nodes.length; i++) {
         const p = el.geometry[i], q2 = el.geometry[i + 1];
         if (!p || !q2) continue;
@@ -90,7 +93,7 @@ async function build(icao: string): Promise<AirportLayout | null> {
   }
   // Prefer gates with terminals and sort naturally (A1, A2 … A10).
   stands.sort((x, y) => x.ref.localeCompare(y.ref, undefined, { numeric: true }));
-  return { icao, stands, nodes };
+  return { icao, stands, nodes, ways };
 }
 
 /** Nearest taxi graph node to a point. */
@@ -133,4 +136,51 @@ export function route(L: AirportLayout, from: number, to: number) {
     id = p.id;
   }
   return pts.reverse();
+}
+
+/** Runway end as used for runway entry lookups. */
+export interface RunwayRef { ident: string; lat: number; lon: number; heading: number; lengthM: number; widthM: number }
+
+/** Taxi graph nodes lying on a runway's centreline (where taxiways join it), sorted by distance from the threshold. */
+export function runwayJoins(L: AirportLayout, r: RunwayRef) {
+  const out: { id: number; along: number }[] = [];
+  const h = r.heading * D2R;
+  const en = (lat: number, lon: number) => [(lon - r.lon) * D2R * Math.cos(r.lat * D2R) * R, (lat - r.lat) * D2R * R];
+  for (const n of L.nodes.values()) {
+    const [e, nn] = en(n.lat, n.lon);
+    const along = e * Math.sin(h) + nn * Math.cos(h), across = -e * Math.cos(h) + nn * Math.sin(h);
+    if (Math.abs(across) < r.widthM / 2 + 8 && along > -60 && along < r.lengthM + 60 && n.edges.some((ed) => {
+      const m = L.nodes.get(ed.to)!; const [e2, n2] = en(m.lat, m.lon);
+      return Math.abs(-e2 * Math.cos(h) + n2 * Math.sin(h)) > Math.abs(across) + 15;
+    })) out.push({ id: n.id, along });
+  }
+  return out.sort((a, b) => a.along - b.along);
+}
+
+export interface AirportDecor { aprons: [number, number][][]; terminals: [number, number][][]; holds: [number, number][][] }
+const decorCache = new Map<string, Promise<AirportDecor>>();
+
+/** Aprons, terminal outlines and runway holding positions, for the airport diagram. */
+export function airportDecor(icao: string) {
+  if (!decorCache.has(icao)) decorCache.set(icao, (async () => {
+    const a = (await loadRunways())[icao];
+    const out: AirportDecor = { aprons: [], terminals: [], holds: [] };
+    if (!a) return out;
+    let s = 90, w = 180, n = -90, e = -180;
+    for (const r of a.rwy) for (const [la, lo] of [[r[1], r[2]], [r[6], r[7]]]) { s = Math.min(s, la); n = Math.max(n, la); w = Math.min(w, lo); e = Math.max(e, lo); }
+    const bbox = `${(s - 0.02).toFixed(3)},${(w - 0.02).toFixed(3)},${(n + 0.02).toFixed(3)},${(e + 0.02).toFixed(3)}`;
+    const q = `[out:json][timeout:90];(way["aeroway"~"^(apron|terminal|holding_position)$"](${bbox});` +
+      `relation["aeroway"~"^(apron|terminal)$"](${bbox});way["building"="terminal"](${bbox}););out geom qt;`;
+    const data = await overpass(q, 60, true);
+    const ring = (g: any[]) => g.filter(Boolean).map((p: any) => [p.lat, p.lon] as [number, number]);
+    for (const el of data.elements ?? []) {
+      const t = el.tags?.aeroway ?? (el.tags?.building === 'terminal' ? 'terminal' : '');
+      const list = t === 'apron' ? out.aprons : t === 'terminal' ? out.terminals : t === 'holding_position' ? out.holds : null;
+      if (!list) continue;
+      if (el.type === 'way' && el.geometry) list.push(ring(el.geometry));
+      else if (el.type === 'relation') for (const m of el.members ?? []) if (m.role === 'outer' && m.geometry) list.push(ring(m.geometry));
+    }
+    return out;
+  })().catch((err) => { console.warn('decor', icao, err); decorCache.delete(icao); return { aprons: [], terminals: [], holds: [] }; }));
+  return decorCache.get(icao)!;
 }
