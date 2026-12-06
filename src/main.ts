@@ -15,6 +15,7 @@ import { TopBar, type App, type Placement } from './ui/topbar';
 import { loadSession, saveSession } from './session';
 import { Cockpit } from './cockpit/cockpit';
 import { Exterior } from './exterior';
+import { Engines } from './engines';
 import type { FlightData } from './cockpit/displays';
 import { airportIndex, type AirportInfo } from './airports';
 
@@ -66,6 +67,7 @@ async function main() {
 
   let cockpit = new Cockpit(scene, ac.id);
   const controls = new Controls(ac);
+  const engines = new Engines(fdm, ac);
   const cam = new ChaseCamera(scene);
   cam.setAircraft(ac.eye, ac.chaseRange);
   const hud = new Hud(document.getElementById('hud')!);
@@ -132,8 +134,10 @@ async function main() {
         groundM = await terrainAt(p.lat, p.lon);
         fdm.placeOnGround(p.lat, p.lon, p.heading, groundM);
         controls.setAircraft(ac);
-        if (p.kind === 'gate') controls.flapIndex = 0;
+        // At a gate the aircraft is cold and dark with its doors open, ready for boarding.
+        if (p.kind === 'gate') { controls.flapIndex = 0; controls.throttle = 0; engines.sync(ac); engines.coldStart(); exterior.state.doors = exterior.state.cargo = true; }
       }
+      if (p.kind !== 'gate') { engines.sync(ac); exterior.state.doors = exterior.state.cargo = false; }
       setTrafficAirport(p.airport, p.kind === 'runway' ? p.label : undefined);
       persist();
     },
@@ -166,6 +170,8 @@ async function main() {
     else if (a === 'm') topbar.toggle('map');
     else if (a === 'l') { const order = ['auto', 'on', 'off'] as const; app.settings.lights = order[(order.indexOf(lights.settings.lights) + 1) % 3]; }
     else if (a === 't') app.settings.hour = (app.settings.hour + 1) % 24;
+    else if (a === 'start') engines.startAll();
+    else if (a === 'cutoff') engines.cutoffAll();
     else if (a === 'd') { const s = exterior.state; s.doors = s.cargo = !s.doors; }
     else if (a === 'Escape') topbar.closeAll();
     else if (a === 'reset') app.placeAt(place);
@@ -188,6 +194,7 @@ async function main() {
     last = now;
     if (!paused) {
       controls.update(dt, fdm);
+      engines.update(dt);
       // Keep JSBSim's ground at full-detail terrain height. globe.getHeight() reads whatever tile level
       // happens to be loaded and can be hundreds of metres off, so sample the most detailed level instead.
       if ((terrainTimer -= dt) <= 0 && !sampling) {
@@ -243,7 +250,7 @@ async function main() {
     frameTimes.push(dt * 1000);
     quality.frame(dt * 1000);
     if (frameTimes.length > 60) frameTimes.shift();
-    hud.update(ac, fdm, controls, place, frameTimes, paused, quality, `${traffic.status}   buildings ${buildings.count}`);
+    hud.update(ac, fdm, controls, engines.label, place, frameTimes, paused, quality, `${traffic.status}   buildings ${buildings.count}`);
     topbar.frame(dt);
   });
 

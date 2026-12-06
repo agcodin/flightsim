@@ -38,6 +38,7 @@ export class Controls {
       case 'f': this.flapIndex = clamp(this.flapIndex + (shift ? -1 : 1), 0, this.ac.flaps.length - 1); break;
       case 'v': this.flapIndex = clamp(this.flapIndex - 1, 0, this.ac.flaps.length - 1); break;
       case 'b': if (shift) this.parkingBrake = !this.parkingBrake; break;
+      case 'e': this.onAction(shift ? 'cutoff' : 'start'); break;
       case '/': this.speedbrake = this.speedbrake > 0 ? 0 : 1; break;
       case 'r': if (shift) this.onAction('reset'); else if (this.ac.kind === 'jet') this.reverse = !this.reverse; break;
       default: this.onAction(k);
@@ -101,6 +102,8 @@ B, Space      brakes (hold)
 Shift+B       parking brake
 /             speedbrake
 R             reversers
+E             start engines (one at a time)
+Shift+E       fuel cutoff, all engines
 D             passenger and cargo doors open / closed
 Shift+R       reset to runway
 C             camera (chase / cockpit)
