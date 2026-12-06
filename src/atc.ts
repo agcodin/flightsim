@@ -28,6 +28,9 @@ export interface AtcCtx {
   piston(): boolean;
   /** Feet the gear sits above the ground (so AGL can be measured from the wheels). */
   gearAglFt(): number;
+  atStand(): boolean;
+  pushing(): boolean;
+  pushback(tailToward: number): { err?: string; tail?: number };
 }
 
 type Phase = 'ground' | 'taxiOut' | 'ready' | 'takeoff' | 'departure' | 'enroute' | 'approach' | 'landing' | 'landed' | 'taxiIn';
@@ -171,6 +174,8 @@ export class Atc {
     const o: AtcOption[] = [];
     // Airborne is judged by height, so a bounce on placement does not offer an approach.
     if (s.onGround || s.agl < 30) {
+      if (this.phase === 'ground' && this.c.pushing()) return o;
+      if (this.phase === 'ground' && this.c.atStand()) o.push({ id: 'pushback', label: 'Request pushback' });
       if (this.phase === 'ground') o.push({ id: 'taxiOut', label: 'Request taxi for departure' });
       // The route can start on the runway: it leaves by the nearest exit ahead.
       if (this.phase === 'landed' && s.gs < 35) o.push({ id: 'taxiIn', label: 'Request taxi to gate' });
@@ -240,6 +245,19 @@ export class Atc {
         const press: Piece = us ? { t: `altimeter ${(m.altimHpa * 0.02953).toFixed(2)}`, s: `altimeter ${digits((m.altimHpa * 0.02953).toFixed(2).replace('.', ''))}` } : { t: `QNH ${Math.round(m.altimHpa)}`, s: `Q N H ${digits(Math.round(m.altimHpa))}` };
         this.exchange(this.facility('Weather'), ['Request current weather'],
           [`${m.station} weather, `, wind(m), `, visibility ${vis}, ${cl}, temperature ${Math.round(m.temp)}, dewpoint ${Math.round(m.dewp)}, `, press]);
+        return;
+      }
+      case 'pushback': {
+        this.apt = this.c.airport();
+        this.loadEnds(this.apt).then(() => {
+          const r = this.pickRunway(this.apt);
+          // Tail away from the departure runway, so the aircraft taxis off toward it.
+          const tail = r ? brg(r.lat, r.lon, s.lat, s.lon) : (s.hdg + 90) % 360;
+          const res = this.c.pushback(tail);
+          if (res.err) { this.exchange(this.facility('Ground'), ['Request pushback'], [`unable, ${res.err.toLowerCase()}`]); return; }
+          const card = ['north', 'east', 'south', 'west'][Math.round(res.tail! / 90) % 4];
+          this.exchange(this.facility('Ground'), ['Request pushback'], [`push back approved, tail ${card}`], [`Push back, tail ${card}`]);
+        });
         return;
       }
       case 'taxiOut': {

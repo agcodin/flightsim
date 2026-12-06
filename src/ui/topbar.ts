@@ -38,6 +38,8 @@ export interface App {
   /** Plans a taxi route (null clears it). Returns an error message, or null on success. */
   taxiTo(t: TaxiTarget | null): string | null;
   setAutoTaxi(on: boolean): string | null;
+  /** Calls the tug and pushes back with the tail toward a bearing. */
+  pushback(tailToward: number): { err?: string; tail?: number };
   saveSession(): void;
   setAircraft(id: string): Promise<void>;
   placeAt(p: Placement): Promise<void>;

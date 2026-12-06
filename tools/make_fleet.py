@@ -62,6 +62,16 @@ for ac, f in FLEET.items():
     }
     for c in sorted(new, key=lambda c: -c.start()):
         t = t[:c.start()] + set_loc(c.group(), *new[c]) + t[c.end():]
+    # A pushback force at the nose gear, as FlightGear's tugs use (external_reactions/pushback/magnitude).
+    if '<external_reactions' not in t:
+        nx, _, nz = new[nose_c]
+        t = t.replace('</fdm_config>', f'''  <external_reactions>
+    <force name="pushback" frame="BODY">
+      <location unit="IN"><x>{nx:.1f}</x><y>0</y><z>{nz:.1f}</z></location>
+      <direction><x>1</x><y>0</y><z>0</z></direction>
+    </force>
+  </external_reactions>
+</fdm_config>''')
     # Drop network ports: they need sockets that do not exist in the browser.
     t = re.sub(r'<input port=[^>]*/>|<input port=.*?</input>', '', t, flags=re.S)
     t = re.sub(r'(<fdm_config[^>]*name=")[^"]*', rf'\g<1>{ac}', t, count=1)

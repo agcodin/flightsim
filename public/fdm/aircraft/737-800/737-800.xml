@@ -898,4 +898,10 @@
  <!-- 6 properties input, + 1 for the time stamp -->
  
 
+  <external_reactions>
+    <force name="pushback" frame="BODY">
+      <location unit="IN"><x>26.3</x><y>0</y><z>-75.7</z></location>
+      <direction><x>1</x><y>0</y><z>0</z></direction>
+    </force>
+  </external_reactions>
 </fdm_config>

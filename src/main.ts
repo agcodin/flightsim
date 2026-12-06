@@ -23,6 +23,8 @@ import { TaxiRoute, planTaxi } from './taxi';
 import { TaxiLine } from './taxiLine';
 import { Atc } from './atc';
 import { JetBridges, type Dock } from './jetbridges';
+import { GroundServices } from './services';
+import { Pushback } from './pushback';
 import { airportLayout, airportDecor, distM } from './airportData';
 import type { FlightData } from './cockpit/displays';
 import { airportIndex, type AirportInfo } from './airports';
@@ -104,6 +106,9 @@ async function main() {
     taxi, taxiTo: (t) => app.taxiTo(t),
     tuneIls: (t) => { ilsTuner.manual = t; },
     ap, piston: () => ac.kind === 'piston', gearAglFt: () => ac.startAglFt,
+    atStand: () => atStand && !!DOORS[ac.id],
+    pushing: () => pushback.active || pushWaiting > 0,
+    pushback: (tail) => app.pushback(tail),
   });
   atc.callsign = session.callsign ?? (ac.kind === 'piston' ? 'N172SP' : 'Skyline 214');
   atc.voices.enabled = session.atcVoice ?? true;
@@ -127,6 +132,11 @@ async function main() {
   // Door position on the left of the fuselage (forward of the reference point, half-width, sill height).
   const DOORS: Record<string, [number, number, number]> = { '777-300ER': [24.5, 3.1, 5.3], '737-800': [13.5, 1.9, 2.7], A320: [12.7, 2.0, 3.4] };
   let bridgeApt = '', bridgeRetry = 0;
+  const services = new GroundServices(scene);
+  const pushback = new Pushback();
+  let pushWaiting = 0; // seconds the tug has been attached before the push starts
+  const AC_LEN: Record<string, number> = { '777-300ER': 74, '737-800': 40, A320: 38 };
+  let atStand = false;
   buildings.enabled = session.buildings ?? true;
   const traffic = new TrafficManager(scene, place.airport);
   traffic.enabled = session.traffic ?? true;
@@ -171,6 +181,19 @@ async function main() {
       taxi.set(plan);
       return null;
     },
+    pushback(tailToward) {
+      if (!DOORS[ac.id]) return { err: 'No tug for this aircraft.' };
+      const p = app.position();
+      const L = layouts.get(app.currentAirport());
+      if (!L) return { err: 'Taxiway data is still loading.' };
+      if (!pushback.plan(L, p.lat, p.lon, p.heading, tailToward, AC_LEN[ac.id] ?? 40)) return { err: 'No taxilane behind the aircraft.' };
+      // Start once the tug is on and the bridge has pulled back.
+      pushback.active = false; pushWaiting = 0.001;
+      taxi.set(null);
+      exterior.state.doors = exterior.state.cargo = false;
+      services.callTug();
+      return { tail: pushback.tailBearing };
+    },
     setAutoTaxi(on) {
       if (!on) { taxi.auto = false; return null; }
       if (!taxi.plan) return 'Plan a route first.';
@@ -203,6 +226,7 @@ async function main() {
     async placeAt(p) {
       place = p;
       taxi.set(null); taxiMsg = '';
+      pushback.stop(fdm); pushWaiting = 0; services.releaseTug();
       preloadLayout(p.airport);
       atc.reset(p.kind, p.airport, p.label);
       if (p.kind === 'air') {
@@ -304,8 +328,15 @@ async function main() {
       }
       // Steering, brakes or throttle from the pilot hand control back.
       if (taxi.auto && (controls.groundInput || controls.throttleInput)) taxi.auto = false;
+      if (pushWaiting > 0 && services.tugReady && (pushWaiting += dt) > 6) {
+        pushWaiting = 0; pushback.active = true; Object.assign(controls, { parkingBrake: false, throttle: Math.min(controls.throttle, 0.05) });
+      }
       if (taxi.plan) taxi.update(fdm.get('position/lat-geod-deg'), fdm.get('position/long-gc-deg'));
       fdm.advance(dt, undefined, (tdt) => {
+        if (pushback.active) {
+          if (!pushback.drive(tdt, fdm, ac.id)) { services.releaseTug(); controls.parkingBrake = true; taxiMsg = 'Pushback complete, set parking brake'; }
+          return;
+        }
         if (taxi.auto) {
           const thr = taxi.drive(tdt, fdm, ac.id, ac.kind === 'piston', ac.engines);
           if (thr !== null) controls.throttle = thr;
@@ -359,6 +390,12 @@ async function main() {
     if ((slowTimer -= dt) <= 0) {
       slowTimer = 0.5;
       const apt = app.currentAirport();
+      {
+        // At a stand: the nose is on a stand mark.
+        const L = layouts.get(apt), p = app.position(), d = ac.eye[0] * 0.75, r = p.heading * Math.PI / 180;
+        const nl = p.lat + d * Math.cos(r) / 111320, no = p.lon + d * Math.sin(r) / (111320 * Math.cos(p.lat * Math.PI / 180));
+        atStand = !!L?.stands.some((st) => distM(nl, no, st.lat, st.lon) < 15);
+      }
       if (apt !== bridgeApt && performance.now() > bridgeRetry) {
         bridgeApt = apt;
         Promise.all([airportDecor(apt), airportLayout(apt)]).then(([d, L]) => {
@@ -373,6 +410,11 @@ async function main() {
     }
     taxiLine.update(dt, taxi);
     bridges.update(paused ? 0 : dt, scene.camera.positionCartographic, docks());
+    {
+      const gs = fdm.get('velocities/vg-fps');
+      const parked = atStand && gs < 1 && fdm.get('gear/unit[1]/WOW') > 0 && !pushback.active && pushWaiting === 0;
+      services.update(paused ? 0 : dt, ac.id, fdm.get('position/lat-geod-deg'), fdm.get('position/long-gc-deg'), (fdm.get('attitude/psi-deg') + 360) % 360, groundM, exterior.state.doors, exterior.state.cargo, parked);
+    }
     cam.update(dt, pos, model.modelMatrix, fdm.get('attitude/psi-rad'), groundM);
     // Light cockpits (the C172's) stay loaded so the cabin is furnished from outside too.
     const inCockpit = cam.mode === 'cockpit' || ac.kind === 'piston';
