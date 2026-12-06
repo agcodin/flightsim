@@ -11,6 +11,7 @@ import { airportLayout } from '../airportData';
 import { NavMap } from './map';
 import { AirportDiagram } from './diagram';
 import type { TaxiRoute, TaxiTarget } from '../taxi';
+import type { Atc } from '../atc';
 
 export interface Placement {
   kind: 'runway' | 'gate' | 'air';
@@ -31,11 +32,13 @@ export interface App {
   metar(): Metar | null;
   autopilot: Autopilot; ilsTuner: IlsTuner;
   taxi: TaxiRoute;
+  atc: Atc;
   /** Airport the aircraft is at, or the nearest one. */
   currentAirport(): string;
   /** Plans a taxi route (null clears it). Returns an error message, or null on success. */
   taxiTo(t: TaxiTarget | null): string | null;
   setAutoTaxi(on: boolean): string | null;
+  saveSession(): void;
   setAircraft(id: string): Promise<void>;
   placeAt(p: Placement): Promise<void>;
   settings: {
@@ -44,9 +47,9 @@ export interface App {
   };
 }
 
-type PanelName = 'aircraft' | 'location' | 'map' | 'taxi' | 'autopilot' | 'settings' | 'help';
+type PanelName = 'aircraft' | 'location' | 'map' | 'taxi' | 'atc' | 'autopilot' | 'settings' | 'help';
 /** Panels that stay open alongside the others. */
-const FLOATING: PanelName[] = ['map', 'taxi'];
+const FLOATING: PanelName[] = ['map', 'taxi', 'atc'];
 
 const h = <K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, any> = {}, ...kids: (Node | string)[]) => {
   const el = document.createElement(tag);
@@ -72,7 +75,7 @@ export class TopBar {
     this.bar = h('nav', { id: 'topbar' });
     const brand = h('div', { class: 'brand' }, h('span', { class: 'logo' }, '✈'), 'FlightSim');
     this.bar.append(brand);
-    const items: [PanelName, string][] = [['aircraft', 'Aircraft'], ['location', 'Location'], ['map', 'Map'], ['taxi', 'Taxi'], ['autopilot', 'Autopilot'], ['settings', 'Settings'], ['help', 'Keys']];
+    const items: [PanelName, string][] = [['aircraft', 'Aircraft'], ['location', 'Location'], ['map', 'Map'], ['taxi', 'Taxi'], ['atc', 'ATC'], ['autopilot', 'Autopilot'], ['settings', 'Settings'], ['help', 'Keys']];
     for (const [name, label] of items) {
       const b = h('button', { class: 'tb', onclick: () => this.toggle(name) }, label);
       this.buttons.set(name, b);
@@ -87,6 +90,7 @@ export class TopBar {
     this.panels.set('location', this.locationPanel());
     this.panels.set('map', this.mapPanel());
     this.panels.set('taxi', this.taxiPanel());
+    this.panels.set('atc', this.atcPanel());
     this.panels.set('autopilot', this.autopilotPanel());
     this.panels.set('settings', this.settingsPanel());
     this.panels.set('help', this.helpPanel());
@@ -236,6 +240,40 @@ export class TopBar {
     const holder = h('div', { class: 'map-holder' });
     el.append(close, holder);
     el.addEventListener('open', () => { (this.diagram ??= new AirportDiagram(holder, this.app)).show(); });
+    return el;
+  }
+
+  // ---------- ATC ----------
+  private atcPanel() {
+    const atc = this.app.atc;
+    const logEl = h('div', { class: 'atc-log' });
+    const opts = h('div', { class: 'atc-opts' });
+    const cs = h('input', { value: atc.callsign, class: 'atc-cs', title: 'Callsign', onchange: () => { atc.callsign = cs.value.trim() || atc.callsign; this.app.saveSession(); } }) as HTMLInputElement;
+    const tog = (label: string, get: () => boolean, set: (v: boolean) => void) => {
+      const b = h('button', { class: 'map-btn' + (get() ? ' on' : ''), onclick: () => { set(!get()); b.classList.toggle('on', get()); this.app.saveSession(); } }, label);
+      return b;
+    };
+    const el = h('section', { class: 'panel atc', id: 'p-atc' },
+      h('button', { class: 'x', onclick: () => this.toggle('atc') }, '×'),
+      h('h3', {}, 'ATC'),
+      h('div', { class: 'atc-top' }, cs, tog('Voice', () => atc.voices.enabled, (v) => { atc.voices.enabled = v; if (!v) speechSynthesis.cancel(); }),
+        tog('A/P follows', () => atc.apFollows, (v) => (atc.apFollows = v))),
+      logEl, opts);
+    let shown = -1;
+    const draw = () => {
+      if (el.hidden) return;
+      if (atc.log.length !== shown) {
+        shown = atc.log.length;
+        logEl.replaceChildren(...atc.log.slice(-30).map((l) => h('div', { class: 'atc-' + l.from }, h('span', {}, l.from === 'atc' ? l.station : 'You'), l.text)));
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+      opts.replaceChildren(...atc.options().map((o, i) => h('button', { class: 'apbtn', onclick: () => atc.request(o.id) }, `${i + 1}  ${o.label}`)));
+      if (!atc.options().length) opts.append(h('span', { class: 'dim' }, 'Frequency busy…'));
+    };
+    atc.onChange = draw;
+    el.addEventListener('open', () => { shown = -1; draw(); });
+    // Requests change with the aircraft's state, not only with radio calls.
+    setInterval(() => { if (!el.hidden) { const n = atc.options().map((o) => o.id).join(); if (n !== opts.dataset.ids) { opts.dataset.ids = n; draw(); } } }, 1000);
     return el;
   }
 

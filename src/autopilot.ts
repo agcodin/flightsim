@@ -76,7 +76,12 @@ export class Autopilot {
       if (this.locArmed && dev?.valid && Math.abs(dev.locDeg) < 2.5) { this.lat = 'LOC'; this.locArmed = false; this.crossInt = 0; this.crossPrev = dev.crossM; this.crossRate = 0; }
       if (this.gsArmed && this.lat === 'LOC' && dev?.gsValid && dev.gsDeg > -0.25 && dev.gsDeg < 0.6) { this.vert = 'GS'; this.gsArmed = false; }
       // Flare: a pitch-up kick on entry, then sink rate shrinks with height.
-      if (this.vert === 'GS' && aglFt < (this.kind === 'jet' ? 60 : 30)) { this.vert = 'FLARE'; this.pitchCmd += this.kind === 'jet' ? 2.5 : 3; }
+      // Flare height is measured above the threshold as well as the ground, so high terrain under the
+      // approach (hills short of the runway) does not start the flare miles out.
+      const flareH = this.kind === 'jet' ? 60 : 30;
+      const hThr = this.ils ? s.get('position/h-sl-ft') - this.ils.elevFt : aglFt;
+      if (this.vert === 'GS' && aglFt < flareH && hThr < flareH + 25) { this.vert = 'FLARE'; this.pitchCmd += this.kind === 'jet' ? 2.5 : 3; }
+      if (this.vert === 'FLARE' && hThr > flareH + 120 && dev?.gsValid) this.vert = 'GS';
       if ((this.vert === 'FLARE' || this.vert === 'GS') && onGround) { this.vert = 'ROLLOUT'; this.lat = 'ROLLOUT'; }
       if (this.lat === 'LOC' && dev && !dev.valid) { this.lat = 'HDG'; this.hdg = Math.round(s.get('attitude/psi-deg')); }
 

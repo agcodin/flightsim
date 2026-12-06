@@ -2,6 +2,7 @@
 export interface Session {
   aircraft: string; airport: string; runway: string;
   lights?: 'auto' | 'on' | 'off'; buildings?: boolean; traffic?: boolean; hourOffset?: number; weather?: 'live' | 'clear';
+  callsign?: string; atcVoice?: boolean;
 }
 const KEY = 'flightsim.session';
 export function loadSession(): Session {

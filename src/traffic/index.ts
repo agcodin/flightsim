@@ -23,6 +23,8 @@ export class TrafficManager {
 
   setRunways(ends: RunwayEnd[], playerRunway: string) { this.ai.setRunways(ends, playerRunway); }
 
+  get activeAirport() { return this.airport; }
+
   /** Moves AI operations to another airport. Live traffic follows the player by itself. */
   setAirport(icao: string, ends: RunwayEnd[], playerRunway: string, player: { lat: number; lon: number }) {
     const changed = icao !== this.airport || !this.layoutFor;

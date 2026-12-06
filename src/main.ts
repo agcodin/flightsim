@@ -21,6 +21,7 @@ import { Autopilot } from './autopilot';
 import { IlsTuner, locDots, gsDots } from './nav';
 import { TaxiRoute, planTaxi } from './taxi';
 import { TaxiLine } from './taxiLine';
+import { Atc } from './atc';
 import { airportLayout, distM } from './airportData';
 import type { FlightData } from './cockpit/displays';
 import { airportIndex, type AirportInfo } from './airports';
@@ -87,6 +88,24 @@ async function main() {
   const taxi = new TaxiRoute();
   const taxiLine = new TaxiLine(viewer);
   let taxiMsg = '';
+  const atc = new Atc({
+    get: (p) => fdm.get(p),
+    airport: () => app.currentAirport(),
+    nearbyAirports: (lat, lon) => airportList
+      .filter((a) => a.longestFt >= (ac.kind === 'piston' ? 2500 : 5500))
+      .map((a) => ({ a, d: distM(lat, lon, a.lat, a.lon) })).filter((x) => x.d < 150 * 1852)
+      .sort((x, y) => x.d - y.d).slice(0, 8).map(({ a }) => ({ icao: a.icao, name: a.name, city: a.city })),
+    ends: runwayEnds,
+    layout: (icao) => layouts.get(icao),
+    metar: () => (weather.mode === 'live' ? weather.metar : null),
+    traffic: () => traffic.list(),
+    activeRunway: (icao) => (traffic.activeAirport === icao ? traffic.ai.departureRwy?.ident ?? null : null),
+    taxi, taxiTo: (t) => app.taxiTo(t),
+    tuneIls: (t) => { ilsTuner.manual = t; },
+    ap, piston: () => ac.kind === 'piston', gearAglFt: () => ac.startAglFt,
+  });
+  atc.callsign = session.callsign ?? (ac.kind === 'piston' ? 'N172SP' : 'Skyline 214');
+  atc.voices.enabled = session.atcVoice ?? true;
   const cam = new ChaseCamera(scene);
   cam.setAircraft(ac.eye, ac.chaseRange);
   const hud = new Hud(document.getElementById('hud')!);
@@ -111,10 +130,12 @@ async function main() {
   const longest = (ends: { ident: string; lengthM: number }[]) => [...ends].sort((a, b) => b.lengthM - a.lengthM)[0]?.ident ?? '';
   setTrafficAirport(place.airport, place.kind === 'runway' ? place.label : undefined);
   preloadLayout(place.airport);
+  atc.reset(place.kind, place.airport, place.label);
 
   const persist = () => saveSession({
     aircraft: ac.id, airport: place.airport, runway: place.kind === 'runway' ? place.label : '',
     lights: lights.settings.lights, buildings: buildings.enabled, traffic: traffic.enabled, hourOffset: session.hourOffset, weather: weather.mode,
+    callsign: atc.callsign, atcVoice: atc.voices.enabled,
   });
 
   const app: App = {
@@ -126,7 +147,7 @@ async function main() {
     position: () => ({ lat: fdm.get('position/lat-geod-deg'), lon: fdm.get('position/long-gc-deg'), heading: (fdm.get('attitude/psi-deg') + 360) % 360, altFt: fdm.get('position/h-sl-ft'), kts: fdm.get('velocities/vc-kts') }),
     traffic: () => traffic.list(),
     metar: () => weather.metar,
-    autopilot: ap, ilsTuner, taxi,
+    autopilot: ap, ilsTuner, taxi, atc, saveSession: () => persist(),
     currentAirport() {
       const { lat, lon } = app.position();
       let best = place.airport, bd = 8000;
@@ -178,6 +199,7 @@ async function main() {
       place = p;
       taxi.set(null); taxiMsg = '';
       preloadLayout(p.airport);
+      atc.reset(p.kind, p.airport, p.label);
       if (p.kind === 'air') {
         groundM = await terrainAt(p.lat, p.lon).catch(() => groundM);
         fdm.placeInAir(p.lat, p.lon, p.heading, Math.max(p.altFt ?? 3000, groundM / FT + 1000), p.kts ?? ac.vref + 60, groundM);
@@ -231,6 +253,8 @@ async function main() {
     else if (a === 'cutoff') engines.cutoffAll();
     else if (a === 'u') { const err = app.setAutoTaxi(!taxi.auto); if (err) taxiMsg = err; }
     else if (a === 'j') topbar.toggle('taxi');
+    else if (a === '`') topbar.toggle('atc');
+    else if (/^[1-6]$/.test(a)) { const o = atc.options()[+a - 1]; if (o) atc.request(o.id); }
     else if (a === 'd') { const s = exterior.state; s.doors = s.cargo = !s.doors; }
     else if (a === 'Escape') topbar.closeAll();
     else if (a === 'reset') app.placeAt(place);
@@ -254,6 +278,7 @@ async function main() {
     if (!paused) {
       controls.update(dt, fdm);
       engines.update(dt);
+      atc.update(dt);
       const aglFt = fdm.get('position/h-agl-ft') - ac.startAglFt;
       weather.update(dt, fdm.get('position/lat-geod-deg'), fdm.get('position/long-gc-deg'), aglFt, acLights.day);
       // Autopilot: the pilot taking the stick or throttle disconnects it; otherwise its commands
@@ -290,6 +315,12 @@ async function main() {
           for (let e = 0; e < ac.engines; e++) fdm.set(`fcs/throttle-cmd-norm[${e}]`, thr);
         }
       });
+      // A diverged solution (seen once after a gate placement) would otherwise leave the sim broken.
+      const agl = fdm.get('position/h-agl-ft');
+      if (!Number.isFinite(agl) || agl > 2e5 || !Number.isFinite(fdm.get('velocities/vg-fps'))) {
+        console.warn('FDM diverged, resetting', { agl, vg: fdm.get('velocities/vg-fps') });
+        app.placeAt(place);
+      }
       // Deviation for the displays even with the autopilot off.
       if (!ap.engaged && !ap.athr) ap.update(0, aglFt);
     }
@@ -337,10 +368,16 @@ async function main() {
     frameTimes.push(dt * 1000);
     quality.frame(dt * 1000);
     if (frameTimes.length > 60) frameTimes.shift();
-    hud.update(ac, fdm, controls, engines.label, place, frameTimes, paused, quality, `${traffic.status}   buildings ${buildings.count}`, weather.metar && weather.mode === 'live' ? weather.metar.raw : 'clear skies (weather off)', apSummary());
+    hud.update(ac, fdm, controls, engines.label, place, frameTimes, paused, quality, `${traffic.status}   buildings ${buildings.count}`, weather.metar && weather.mode === 'live' ? weather.metar.raw : 'clear skies (weather off)', apSummary(), atcSummary());
     topbar.frame(dt);
   });
 
+  const atcSummary = () => {
+    const l = atc.lastLine;
+    const opts = atc.options().filter((o) => o.id !== 'weather');
+    const hint = opts.length ? `   [1] ${opts[0].label}` : '';
+    return l ? `${l.from === 'atc' ? l.station + ': ' : ''}${l.text}${hint}` : hint.trim();
+  };
   const apSummary = () => {
     if (taxi.plan) return `${taxi.auto ? 'AUTO TAXI  ' : 'TAXI  '}${taxi.guidance}`;
     if (taxiMsg) return taxiMsg;

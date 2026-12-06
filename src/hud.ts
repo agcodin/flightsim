@@ -7,7 +7,7 @@ import type { AircraftDef } from './aircraft';
 export class Hud {
   private t = 0;
   constructor(private el: HTMLElement) {}
-  update(ac: AircraftDef, fdm: FDM, c: Controls, eng: string, start: Placement, frames: number[], paused: boolean, q: QualityManager, world: string, wx = '', apLine = '') {
+  update(ac: AircraftDef, fdm: FDM, c: Controls, eng: string, start: Placement, frames: number[], paused: boolean, q: QualityManager, world: string, wx = '', apLine = '', atcLine = '') {
     const now = performance.now();
     if (now - this.t < 100) return; // 10 Hz is plenty for text
     this.t = now;
@@ -31,6 +31,7 @@ export class Hud {
       line('HDG', `${hdg.toFixed(0).padStart(3, '0')}°   PITCH ${g('attitude/theta-deg').toFixed(1)}°   BANK ${g('attitude/phi-deg').toFixed(1)}°`),
       line('THR', `${(c.throttle * 100).toFixed(0).padStart(3)}%   ${n1}${c.reverse ? '  REV' : ''}`, c.reverse ? 'warn' : ''),
       ...(apLine ? [line(/TAXI/.test(apLine) ? 'GND' : 'AP', apLine, 'good')] : []),
+      ...(atcLine ? [line('ATC', atcLine.length > 90 ? atcLine.slice(0, 88) + '…' : atcLine, 'atc')] : []),
       line('ENG', eng + (eng.includes('OFF') ? '   (E to start)' : ''), eng.includes('OFF') ? 'warn' : eng.includes('RUN') && !/CRANK|START/.test(eng) ? 'good' : 'warn'),
       line('FLAPS', `${c.flapLabel}${Math.abs(flapPct - flapCmd) > 2 ? ' (moving)' : ''}   TRIM ${(c.trim * 100).toFixed(0)}%   SPDBRK ${c.speedbrake ? 'UP' : 'DN'}`),
       line('GEAR', gear > 0.99 ? 'DOWN' : gear < 0.01 ? 'UP' : 'TRANSIT', gear > 0.99 ? 'good' : gear < 0.01 ? '' : 'warn') +

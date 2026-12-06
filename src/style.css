@@ -94,3 +94,17 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-f
 .stand-lbl { display: none; background: none; border: 0; box-shadow: none; color: #9fd8ff; font: 600 10px system-ui; padding: 0; }
 .stand-lbl::before { display: none; }
 .zoomed .stand-lbl { display: block; }
+
+/* ATC */
+#hud .atc { color: #9fe3ff; }
+.panel.atc { left: auto; right: 10px; top: 52px; width: 380px; max-height: 70vh; display: flex; flex-direction: column; }
+.panel.atc .x { position: absolute; top: 10px; right: 10px; }
+.atc-top { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+.atc-cs { flex: 1; min-width: 0; background: rgba(0,0,0,.35); border: 1px solid var(--line); color: var(--txt); border-radius: 6px; padding: 5px 8px; }
+.atc-log { flex: 1; min-height: 120px; max-height: 40vh; overflow-y: auto; font-size: 12.5px; line-height: 1.4; background: rgba(0,0,0,.25); border-radius: 8px; padding: 6px 8px; }
+.atc-log > div { margin: 3px 0; }
+.atc-log span { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; opacity: .6; }
+.atc-atc { color: #9fe3ff; } .atc-pilot { color: #e8f0ff; }
+.atc-opts { display: grid; gap: 6px; margin-top: 8px; }
+.atc-opts .apbtn { text-align: left; color: var(--txt); }
+.panel.atc .x { background: var(--glass); color: var(--txt); border: 1px solid var(--line); border-radius: 6px; width: 28px; height: 28px; }

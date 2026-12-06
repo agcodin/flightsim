@@ -49,8 +49,15 @@ export function planTaxi(L: AirportLayout, lat: number, lon: number, hdg: number
   } else {
     pts = trimEnd(pts, dest.rwy.widthM / 2 + 45); // hold short, clear of the runway
   }
+  // Taxiway names in order, leaving out ones only crossed or used for a few metres.
+  const runs: { name: string; m: number }[] = [];
+  for (let i = 1; i < pts.length; i++) {
+    const n = pts[i].name, d = distM(pts[i - 1].lat, pts[i - 1].lon, pts[i].lat, pts[i].lon);
+    if (!named(n)) continue;
+    if (runs.length && runs[runs.length - 1].name === n) runs[runs.length - 1].m += d; else runs.push({ name: n, m: d });
+  }
   const via: string[] = [];
-  for (const p of pts) if (named(p.name) && via[via.length - 1] !== p.name) via.push(p.name);
+  runs.forEach((r, i) => { if ((r.m >= 80 || i === runs.length - 1) && via[via.length - 1] !== r.name) via.push(r.name); });
   const label = dest.kind === 'stand' ? `gate ${dest.stand.ref}` : `runway ${dest.rwy.ident}`;
   return { pts, dest, label, via };
 }
