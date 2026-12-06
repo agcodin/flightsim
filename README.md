@@ -22,6 +22,10 @@ Press H in the sim for the controls.
 - **3D buildings:** OSM footprints are built into one mesh per tile, with gabled roofs on houses. The shader draws windows, which light up at night.
 - **Live traffic:** ADS-B from adsb.lol (adsb.fi as a fallback). Positions are dead-reckoned between reports and blended so they never jump. Altitudes are corrected with the METAR altimeter.
 - **AI traffic:** parked aircraft at OSM stands, pushback, taxi along the OSM taxiway graph, takeoff, arrivals that exit and taxi to a free gate. Traffic is drawn with a 777, 737, A320 or GA model picked by type.
+- **Autopilot and ILS:** every runway in the database has an ILS. The autopilot flies heading, altitude, vertical speed, LOC and G/S, with autothrottle and autoland through flare and rollout.
+- **ATC:** ground, tower, departure and approach controllers speak their clearances (Web Speech). They pick the runway from the METAR wind, issue taxi routes, give vectors to the ILS, clear you to land and send you to a gate. Open the panel with the backtick key and answer with 1 to 6.
+- **Airport diagram:** press J for a diagram of the airport you are at, drawn from OSM, with taxiway names, hold lines, terminals and stands. Click a gate or a runway end and a route is drawn on the map and on the ground. Press U to let the aircraft taxi itself along it.
+- **Ground services:** terminals come from OSM, jet bridges swing out to dock with parked aircraft, and a tug, fuel truck, belt loader and baggage carts drive up at the gate. Ask ATC for pushback and the tug pushes you onto the taxilane.
 - **Performance:** quality presets (Q) plus dynamic resolution that holds about 60 fps. Overpass responses are cached in the browser for 30 days (buildings for 90).
 
 The ADS-B and weather APIs don't send CORS headers, so `vite.config.ts` proxies them under `/api/*`. A production deploy needs the same proxy.
@@ -38,6 +42,9 @@ Open the app with `?profile` to record a 20-second JS profile into `window.__pro
 - `src/airports.ts` finds runway start positions in `public/data/runways.json`. `src/airportData.ts` builds the OSM taxiway graph and stands.
 - `src/buildings.ts` builds the OSM buildings. `src/osm.ts` is the cached Overpass client.
 - `src/traffic/` holds the traffic code. `live.ts` handles ADS-B, `ai.ts` the AI ground and air traffic, and `renderer.ts` draws the models, lights and labels.
+- `src/autopilot.ts` has the autopilot and autoland. `src/atc.ts` runs the controllers.
+- `src/taxi.ts` plans taxi routes and drives auto taxi, `src/taxiLine.ts` draws the route on the ground, and `src/ui/diagram.ts` is the airport diagram.
+- `src/pushback.ts` drives the pushback. `src/jetbridges.ts` and `src/services.ts` hold the jet bridges and the gate vehicles.
 - `src/quality.ts` has the quality presets and dynamic resolution. `src/aircraftLights.ts` has the exterior lights and beams.
 - `src/lighting/airportLights.js` holds the airport lights, taxiway signs and street lights, ported from GeoFS Plus.
 - `public/fdm/` holds the JSBSim files. `public/models/<id>/` holds each aircraft's `model.gltf` and `cockpit.gltf`.

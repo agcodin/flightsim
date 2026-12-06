@@ -98,8 +98,9 @@ export class Autopilot {
         // integral for crosswind drift.
         const rate = (dev.crossM - this.crossPrev) / dt; this.crossPrev = dev.crossM;
         this.crossRate += (rate - this.crossRate) * Math.min(1, dt * 2);
-        // Only trim out steady drift once established, or the intercept itself winds it up.
-        if (Math.abs(dev.crossM) < 100) this.crossInt = clamp(this.crossInt + dev.crossM * dt * 0.0004, -8, 8);
+        // Only trim out steady drift once settled (little cross-track rate), or the intercept itself
+        // winds it up. A steady offset of any size still gets trimmed.
+        if (Math.abs(dev.crossM) < 400 && Math.abs(this.crossRate) < 1.5) this.crossInt = clamp(this.crossInt + dev.crossM * dt * 0.0004, -8, 8);
         // Slow aircraft close on the centreline at fewer metres per second per degree, so the rate
         // term scales up to keep the same damping.
         const vMs = Math.max(20, s.get('velocities/vg-fps') * 0.3048);
@@ -112,7 +113,9 @@ export class Autopilot {
         s.set('fcs/aileron-cmd-norm', clamp(-phi * 0.05, -1, 1));
         if (dev && this.ils) {
           const steer = clamp(wrap180(this.ils.course - clamp(dev.crossM * 0.4, -10, 10) - psi) * 0.15, -1, 1);
-          s.set('fcs/steer-cmd-norm', steer); s.set('fcs/rudder-cmd-norm', -steer);
+          // Nosewheel authority fades with speed, as with the pilot's pedals (see Controls).
+          const gsKt = s.get('velocities/vg-fps') * 0.5925;
+          s.set('fcs/steer-cmd-norm', steer * (gsKt < 12 ? 1 : Math.max(0.1, 12 / gsKt))); s.set('fcs/rudder-cmd-norm', -steer);
         }
       } else {
         const p = s.get('velocities/p-rad_sec') * 57.3;
