@@ -16,7 +16,7 @@ export interface RunwayEnd {
 
 type Phase = 'final' | 'flare' | 'rollout' | 'exit' | 'taxiIn' | 'parked' | 'pushback' | 'taxiOut' | 'enter' | 'lineup' | 'takeoff' | 'climb' | 'goaround';
 type Pt = { lat: number; lon: number };
-interface AI extends Traffic {
+export interface AI extends Traffic {
   phase: Phase; rwy: RunwayEnd; t: number; vs: number; exitDir: number; outHeading: number; along: number;
   path?: Pt[]; pi?: number; stand?: Stand; stuck?: number; departAt?: number; remain?: number;
 }
@@ -38,6 +38,9 @@ export class AITraffic {
   private now = 0;
 
   constructor(private terrain: TerrainCache) {}
+
+  /** Seconds of AI time, the clock departAt is measured against. */
+  get clock() { return this.now; }
 
   /** Airport ground layout: fills some stands with parked aircraft that later push back and depart. */
   setLayout(L: AirportLayout | null, playerNear: Pt) {

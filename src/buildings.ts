@@ -72,9 +72,27 @@ export class Buildings {
     t.loading = true; this.busy = true;
     try {
       const s = i * TILE_DEG, w = j * TILE_DEG, n = s + TILE_DEG, e = w + TILE_DEG;
-      const q = `[out:json][timeout:60];way["building"](${s.toFixed(4)},${w.toFixed(4)},${n.toFixed(4)},${e.toFixed(4)});out geom qt;`;
+      const bb = `${s.toFixed(4)},${w.toFixed(4)},${n.toFixed(4)},${e.toFixed(4)}`;
+      // Big terminals are often multipolygon relations, or tagged aeroway=terminal without building=*.
+      const q = `[out:json][timeout:60];(way["building"](${bb});way["aeroway"="terminal"](${bb});` +
+        `relation["building"]["type"="multipolygon"](${bb});relation["aeroway"="terminal"](${bb}););out geom qt;`;
       const data = await overpass(q, 90);
-      const ways = data.elements.filter((el) => el.type === 'way' && el.geometry?.length >= 4 && el.tags?.building && el.tags.building !== 'no');
+      const inTile = (g: { lat: number; lon: number }[]) => {
+        let a = 0, o = 0; for (const p of g) { a += p.lat; o += p.lon; }
+        a /= g.length; o /= g.length;
+        return a >= s && a < n && o >= w && o < e; // each footprint belongs to one tile, so none is drawn twice
+      };
+      const ways: { id: number; tags: Record<string, string>; geometry: { lat: number; lon: number }[] }[] = [];
+      for (const el of data.elements) {
+        const tags = { ...el.tags };
+        // Terminals are often building=yes or building=transportation: give them a terminal's height.
+        if (tags.aeroway === 'terminal' && !(tags.building in DEFAULT_HEIGHT)) tags.building = 'terminal';
+        if (!tags.building || tags.building === 'no') continue;
+        if (el.type === 'way' && el.geometry?.length >= 4) { if (inTile(el.geometry)) ways.push({ id: el.id, tags, geometry: el.geometry }); }
+        else if (el.type === 'relation') {
+          for (const ring of outerRings(el.members ?? [])) if (ring.length >= 4 && inTile(ring)) ways.push({ id: el.id + ring.length, tags, geometry: ring });
+        }
+      }
       if (!this.tiles.has(t.key)) return; // unloaded while fetching
       // Ground height under each footprint, from terrain at a fixed detail level so it costs a few tiles.
       const centroids = ways.map((wy) => {
@@ -110,6 +128,25 @@ export class Buildings {
       t.loading = false; this.busy = false;
     }
   }
+}
+
+/** Joins a multipolygon's outer member ways end to end into closed rings. */
+function outerRings(members: any[]) {
+  const parts: { lat: number; lon: number }[][] = members.filter((m) => m.type === 'way' && m.role === 'outer' && m.geometry?.length >= 2).map((m) => m.geometry.filter(Boolean));
+  const same = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) => Math.abs(a.lat - b.lat) < 1e-7 && Math.abs(a.lon - b.lon) < 1e-7;
+  const rings: { lat: number; lon: number }[][] = [];
+  while (parts.length) {
+    const ring = parts.shift()!.slice();
+    for (let guard = 0; !same(ring[0], ring[ring.length - 1]) && guard < 500; guard++) {
+      const end = ring[ring.length - 1];
+      const i = parts.findIndex((p) => same(p[0], end) || same(p[p.length - 1], end));
+      if (i < 0) break;
+      const p = parts.splice(i, 1)[0];
+      ring.push(...(same(p[0], end) ? p : p.slice().reverse()).slice(1));
+    }
+    if (same(ring[0], ring[ring.length - 1])) rings.push(ring);
+  }
+  return rings;
 }
 
 /** Smallest rectangle around a footprint (edge-aligned search), if the footprint fills most of it. */

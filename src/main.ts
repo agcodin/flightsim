@@ -22,7 +22,8 @@ import { IlsTuner, locDots, gsDots } from './nav';
 import { TaxiRoute, planTaxi } from './taxi';
 import { TaxiLine } from './taxiLine';
 import { Atc } from './atc';
-import { airportLayout, distM } from './airportData';
+import { JetBridges, type Dock } from './jetbridges';
+import { airportLayout, airportDecor, distM } from './airportData';
 import type { FlightData } from './cockpit/displays';
 import { airportIndex, type AirportInfo } from './airports';
 
@@ -122,6 +123,10 @@ async function main() {
   if (session.lights) { lights.settings.lights = session.lights; lights.refresh(); }
 
   const buildings = new Buildings(scene);
+  const bridges = new JetBridges(scene);
+  // Door position on the left of the fuselage (forward of the reference point, half-width, sill height).
+  const DOORS: Record<string, [number, number, number]> = { '777-300ER': [24.5, 3.1, 5.3], '737-800': [13.5, 1.9, 2.7], A320: [12.7, 2.0, 3.4] };
+  let bridgeApt = '', bridgeRetry = 0;
   buildings.enabled = session.buildings ?? true;
   const traffic = new TrafficManager(scene, place.airport);
   traffic.enabled = session.traffic ?? true;
@@ -353,10 +358,21 @@ async function main() {
     }, scene.camera.positionWC, acLights.day);
     if ((slowTimer -= dt) <= 0) {
       slowTimer = 0.5;
+      const apt = app.currentAirport();
+      if (apt !== bridgeApt && performance.now() > bridgeRetry) {
+        bridgeApt = apt;
+        Promise.all([airportDecor(apt), airportLayout(apt)]).then(([d, L]) => {
+          if (bridgeApt !== apt) return;
+          // An empty answer is usually a failed (rate-limited) query: try again later.
+          if (!d.terminals.length && !d.bridges.length) { bridgeApt = ''; bridgeRetry = performance.now() + 30000; return; }
+          bridges.setAirport(apt, d, L?.stands ?? []);
+        });
+      }
       const cc = scene.camera.positionCartographic;
       buildings.update(cc, cc.height - groundM);
     }
     taxiLine.update(dt, taxi);
+    bridges.update(paused ? 0 : dt, scene.camera.positionCartographic, docks());
     cam.update(dt, pos, model.modelMatrix, fdm.get('attitude/psi-rad'), groundM);
     // Light cockpits (the C172's) stay loaded so the cabin is furnished from outside too.
     const inCockpit = cam.mode === 'cockpit' || ac.kind === 'piston';
@@ -372,6 +388,26 @@ async function main() {
     topbar.frame(dt);
   });
 
+  /** Parked aircraft with their doors open, for the jet bridges. */
+  const docks = (): Dock[] => {
+    const out: Dock[] = [];
+    const door = DOORS[ac.id];
+    if (door && exterior.state.doors && fdm.get('velocities/vg-fps') < 1 && fdm.get('gear/unit[1]/WOW') > 0) {
+      const h = (fdm.get('attitude/psi-deg') + 360) % 360, r = h * Math.PI / 180, l = (h - 90) * Math.PI / 180;
+      const lat = fdm.get('position/lat-geod-deg'), lon = fdm.get('position/long-gc-deg'), k = Math.cos(lat * Math.PI / 180);
+      const n = door[0] * Math.cos(r) + door[1] * Math.cos(l), e = door[0] * Math.sin(r) + door[1] * Math.sin(l);
+      out.push({ id: 'player', lat: lat + n / 111320, lon: lon + e / (111320 * k), heading: h, sill: door[2] });
+    }
+    // Parked AI, until shortly before their pushback.
+    const ai = traffic.ai;
+    for (const a of ai.aircraft.values()) {
+      if (a.phase !== 'parked' || (a.departAt ?? Infinity) - ai.clock < 40) continue;
+      const r = a.heading * Math.PI / 180, l = (a.heading - 90) * Math.PI / 180, k = Math.cos(a.lat * Math.PI / 180);
+      const f = 14.5 * a.scale, w = 3.1 * a.scale;
+      out.push({ id: a.id, lat: a.lat + (f * Math.cos(r) + w * Math.cos(l)) / 111320, lon: a.lon + (f * Math.sin(r) + w * Math.sin(l)) / (111320 * k), heading: a.heading, sill: 5.3 * Math.pow(a.scale, 0.7) });
+    }
+    return out;
+  };
   const atcSummary = () => {
     const l = atc.lastLine;
     const opts = atc.options().filter((o) => o.id !== 'weather');
@@ -495,7 +531,7 @@ async function main() {
   };
 
   loading.remove();
-  Object.assign(window, { viewer, fdm, controls, cam, Cesium, lights, traffic, buildings, app });
+  Object.assign(window, { viewer, fdm, controls, cam, Cesium, lights, traffic, buildings, app, bridges });
   // Live getters (Object.assign would copy the values once).
   Object.defineProperties(window, { model: { get: () => model, configurable: true }, cockpit: { get: () => cockpit, configurable: true }, exterior: { get: () => exterior, configurable: true }, weather: { get: () => weather, configurable: true }, engines: { get: () => engines, configurable: true }, ap: { get: () => ap, configurable: true }, ilsTuner: { get: () => ilsTuner, configurable: true } });
 }

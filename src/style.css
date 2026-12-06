@@ -108,3 +108,4 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-f
 .atc-opts { display: grid; gap: 6px; margin-top: 8px; }
 .atc-opts .apbtn { text-align: left; color: var(--txt); }
 .panel.atc .x { background: var(--glass); color: var(--txt); border: 1px solid var(--line); border-radius: 6px; width: 28px; height: 28px; }
+.panel[hidden] { display: none !important; }
