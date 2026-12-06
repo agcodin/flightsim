@@ -1,0 +1,148 @@
+{
+ "777-300ER": {
+  "src": "vendor/fg-models/777ck",
+  "copyright": "Boeing 777 flight deck from FlightGear (franck-vmd/Boeing-777-Flightgear), GPL-2.0",
+  "props": "^(fcs/fbw/(yoke-elevator|yoke-aileron|pedals)|controls/engines/engine\\[\\d\\]/throttle-lever|controls/flight/(flaps|speedbrake-lever)|controls/gear/(brake-parking|gear-down|nosegear-steering-cmd)|sim/multiplay/generic/float\\[76\\])$",
+  "skipParts": "PFD_[LR]\\.ac|UEICAS/(UEICAS|analog|analog1|pressu|flap-gear|null)\\.ac",
+  "skip": "screenoff|MFD\\.effect|^Display_1\\.00[234]$|^Display_1\\.002$|EFIS\\.screenoff|Glass.*nterieur|Glassinterrieur|light plafond|^cockpit_Windows[DG]\\.00[136]$|^Power\\.off",
+  "screens": [
+   {
+    "name": "pfdL",
+    "kind": "pfd",
+    "part": "UEICAS1",
+    "object": "^Display_1$"
+   },
+   {
+    "name": "ndL",
+    "kind": "nd",
+    "part": "UEICAS1",
+    "object": "^ND\\.screenL$"
+   },
+   {
+    "name": "eicas",
+    "kind": "eicas",
+    "part": "UEICAS1",
+    "object": "^EFIS\\.screen$"
+   },
+   {
+    "name": "ndR",
+    "kind": "nd",
+    "part": "UEICAS1",
+    "object": "^ND\\.screenR$"
+   },
+   {
+    "name": "pfdR",
+    "kind": "pfd",
+    "part": "UEICAS1",
+    "object": "^Display_1\\.001$"
+   },
+   {
+    "name": "mfd",
+    "kind": "mfd",
+    "part": "mfd1",
+    "object": "^MFD\\.screen(\\.001)?$"
+   }
+  ]
+ },
+ "c172p": {
+  "src": "vendor/fg-models/c172ck",
+  "copyright": "Cessna 172P cockpit from FlightGear (c172p-team/c172p), GPL-2.0",
+  "props": "^(sim/model/c172p/cockpit/(yoke-elevator|yoke-aileron|yoke-aileron-abs|pedals-rudder|flaps-lever)|controls/engines/current-engine/(throttle|mixture)|fdm/jsbsim/velocities/vias-kts|engines/engine\\[2\\]/rpm|instrumentation/(attitude-indicator/(indicated-pitch-deg|indicated-roll-deg)|altimeter/indicated-altitude-ft|vertical-speed-indicator/indicated-speed-fpm-final|heading-indicator/indicated-heading-deg|magnetic-compass/indicated-heading-deg-final|turn-indicator/indicated-turn-rate|slip-skid-ball/indicated-slip-skid)|consumables/fuel/tank\\[[01]\\]/indicated-level-gal_us|engines/active-engine/indicated-oil-(final-temperature-degf|pressure-psi)|surface-positions/flap-pos-norm|controls/flight/elevator-trim|systems/vacuum/suction-inhg|sim/model/c172p/local-time-seconds|environment/temperature-degc|controls/gear/brake-(left|right))$",
+  "skipParts": "^$",
+  "skip": "(HotSpot|Hotspot|hotspot|_hs$|^glass_panel$|InstrumentCover|^Glass|glass$|-fg1000|^mike|baggagedoorinterior|gloveboxfull|^Label)",
+  "screens": [],
+  "maxTex": 1024
+ },
+ "737-800": {
+  "src": "vendor/fg-models/737ck",
+  "copyright": "Boeing 737-800 flight deck from FlightGear (YV3399/737-800YV), GPL-2.0",
+  "props": "^(systems/hydraulic/(elevator|aileron)-manual|controls/flight/(rudder|flaps|elevator-trim)|controls/engines/engine\\[[01]\\]/throttle|engines/engine\\[[01]\\]/reverser-pos-norm|controls/gear/brake-parking|b737/controls/gear/lever|surface-positions/flap-pos-norm\\[0\\])$",
+  "skipParts": "^$",
+  "skip": "^(Off|Off\\.\\d+)$",
+  "screens": [
+   {
+    "name": "pfdA",
+    "kind": "pfd",
+    "part": "^6:",
+    "object": "pfdScreen"
+   },
+   {
+    "name": "pfdB",
+    "kind": "pfd",
+    "part": "^7:",
+    "object": "pfdScreen"
+   },
+   {
+    "name": "ndL",
+    "kind": "nd",
+    "part": "nd_l",
+    "object": "ndScreen"
+   },
+   {
+    "name": "ndR",
+    "kind": "nd",
+    "part": "nd_r",
+    "object": "ndScreen"
+   },
+   {
+    "name": "eicas",
+    "kind": "eicas",
+    "part": "EICAS/EFIS",
+    "object": "upperEICAS"
+   },
+   {
+    "name": "lower",
+    "kind": "mfd",
+    "part": "EICAS_Lower",
+    "object": "lowerEICAS"
+   }
+  ],
+  "maxTex": 1024
+ },
+ "A320": {
+  "src": "vendor/fg-models/a320ck",
+  "copyright": "Airbus A320 flight deck from FlightGear (legoboyvdlp/A320-family), GPL-2.0",
+  "props": "^(controls/cockpit/((elevator|aileron)-sidestick-capt|rudder-pedal|throttle-lever\\[[01]\\]|reverse-lever\\[[01]\\]|flaps-lever-rotate|spoilers-lever-rotate|gear-lever)|controls/flight/elevator-trim)$",
+  "skipParts": "^$",
+  "skip": "^$",
+  "screens": [
+   {
+    "name": "pfdL",
+    "kind": "pfd",
+    "part": "PFD1",
+    "object": "pfd1\\.screen"
+   },
+   {
+    "name": "pfdR",
+    "kind": "pfd",
+    "part": "PFD2",
+    "object": "pfd2\\.screen"
+   },
+   {
+    "name": "ndL",
+    "kind": "nd",
+    "part": "ND\\.ac",
+    "object": "^ND\\.screen"
+   },
+   {
+    "name": "ndR",
+    "kind": "nd",
+    "part": "ND_R",
+    "object": "ND_R\\.screen"
+   },
+   {
+    "name": "eicas",
+    "kind": "eicas",
+    "part": "Upper-ECAM",
+    "object": "^uecam\\.screen$"
+   },
+   {
+    "name": "lower",
+    "kind": "mfd",
+    "part": "Lower-ECAM",
+    "object": "lecam\\.screen"
+   }
+  ],
+  "maxTex": 1024
+ }
+}

@@ -33,7 +33,7 @@ export const AIRCRAFT: AircraftDef[] = [
   {
     id: '777-300ER', name: 'Boeing 777-300ER', maker: 'Boeing', kind: 'jet', engines: 2,
     files: ['aircraft/777-300ER/777-300ER.xml', 'engine/GE90-115B.xml', 'engine/direct.xml'],
-    modelOffset: [0, 0, 0], startAglFt: 15.6, eye: [26.6, 0.55, 0.9], chaseRange: 95,
+    modelOffset: [0, 0, 0], startAglFt: 15.6, eye: [28.0, 0.55, 0.82], chaseRange: 95,
     lights: [
       ['navRed', -15.4, 31.3, 1.64], ['navGreen', -15.4, -31.3, 1.64], ['tail', -42.9, 0, 1.28],
       ['beacon', 0, 0, 3.6], ['beacon', 4, 0, -3.5],
@@ -51,7 +51,7 @@ export const AIRCRAFT: AircraftDef[] = [
   {
     id: '737-800', name: 'Boeing 737-800', maker: 'Boeing', kind: 'jet', engines: 2,
     files: ['aircraft/737-800/737-800.xml', 'engine/CFM56.xml', 'engine/direct.xml'],
-    modelOffset: [0, 0.936, -16.169], startAglFt: 3.77, eye: [17.4, 0.5, 0.75], chaseRange: 60,
+    modelOffset: [0, 0.936, -16.169], startAglFt: 3.77, eye: [16.98, 0.51, 1.28], chaseRange: 60,
     lights: [
       ['navRed', -4.8, 17.4, 0.9], ['navGreen', -4.8, -17.4, 0.9], ['tail', -19.4, 0, 1.0],
       ['beacon', -2, 0, 2.0], ['beacon', -1, 0, -1.85],
@@ -69,7 +69,7 @@ export const AIRCRAFT: AircraftDef[] = [
   {
     id: 'A320', name: 'Airbus A320', maker: 'Airbus', kind: 'jet', engines: 2,
     files: ['aircraft/A320/A320.xml', 'engine/CFM56_5.xml', 'engine/direct.xml'],
-    modelOffset: [0, 1.723, -1.831], startAglFt: 8.6, eye: [16.3, 0.5, -0.1], chaseRange: 60,
+    modelOffset: [0, 1.723, -1.831], startAglFt: 8.6, eye: [16.19, 0.45, 1.4], chaseRange: 60,
     lights: [
       ['navRed', -4.0, 17.4, 0.1], ['navGreen', -4.0, -17.4, 0.1], ['tail', -18.6, 0, 0.66],
       ['beacon', 0, 0, 1.2], ['beacon', 2, 0, -2.95],
@@ -88,7 +88,7 @@ export const AIRCRAFT: AircraftDef[] = [
   {
     id: 'c172p', name: 'Cessna 172P', maker: 'Cessna', kind: 'piston', engines: 1,
     files: ['aircraft/c172p/c172p.xml', 'engine/eng_io320.xml', 'engine/prop_75in2f.xml'],
-    modelOffset: [0, -0.042, 0.134], startAglFt: 4.43, eye: [0.05, 0.3, 0.32], chaseRange: 18,
+    modelOffset: [0, -0.042, 0.134], startAglFt: 4.43, eye: [-0.4, 0.26, 0.36], chaseRange: 18,
     lights: [
       ['navRed', -0.15, 5.6, 0.5], ['navGreen', -0.15, -5.6, 0.5], ['tail', -6.05, 0, 0.98],
       ['beacon', -5.6, 0, 1.95], ['strobe', -0.2, 5.65, 0.5], ['strobe', -0.2, -5.65, 0.5],

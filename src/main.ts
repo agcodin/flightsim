@@ -13,6 +13,9 @@ import { startAirportLights } from './lighting/airportLights.js';
 import { AIRCRAFT, aircraftById, type AircraftDef } from './aircraft';
 import { TopBar, type App, type Placement } from './ui/topbar';
 import { loadSession, saveSession } from './session';
+import { Cockpit } from './cockpit/cockpit';
+import type { FlightData } from './cockpit/displays';
+import { airportIndex, type AirportInfo } from './airports';
 
 const FT = 0.3048;
 
@@ -59,6 +62,7 @@ async function main() {
   let model = scene.primitives.add(await loadModel(ac)) as Cesium.Model;
   const acLights = new AircraftLights(scene, model, viewer.clock, ac);
 
+  let cockpit = new Cockpit(scene, ac.id);
   const controls = new Controls(ac);
   const cam = new ChaseCamera(scene);
   cam.setAircraft(ac.eye, ac.chaseRange);
@@ -106,6 +110,7 @@ async function main() {
       scene.primitives.remove(model);
       model = scene.primitives.add(m) as Cesium.Model;
       ac = next;
+      cockpit.destroy(); cockpit = new Cockpit(scene, ac.id);
       acLights.setAircraft(model, ac);
       controls.setAircraft(ac);
       cam.setAircraft(ac.eye, ac.chaseRange);
@@ -222,6 +227,13 @@ async function main() {
       buildings.update(cc, cc.height - groundM);
     }
     cam.update(dt, pos, model.modelMatrix, fdm.get('attitude/psi-rad'), groundM);
+    // Light cockpits (the C172's) stay loaded so the cabin is furnished from outside too.
+    const inCockpit = cam.mode === 'cockpit' || ac.kind === 'piston';
+    if (cockpit.visible !== inCockpit) cockpit.setVisible(inCockpit);
+    // Airliner exteriors have opaque window glass and nothing useful to see from the seat, so the
+    // flight deck replaces them once it has loaded. The C172 keeps its exterior for the wings.
+    model.show = !(cam.mode === 'cockpit' && ac.kind === 'jet' && cockpit.model?.ready);
+    cockpit.update(dt, model.modelMatrix, cockpitProp, flightData);
     frameTimes.push(dt * 1000);
     quality.frame(dt * 1000);
     if (frameTimes.length > 60) frameTimes.shift();
@@ -229,8 +241,110 @@ async function main() {
     topbar.frame(dt);
   });
 
+  // FlightGear property names used by cockpit animations, mapped to this sim's state.
+  const cockpitProp = (p: string): number | undefined => {
+    // The C172 RPM gauge reads engine[2], the c172p's slot for its active engine.
+    const eng = ac.engines === 1 ? '0' : /engine\[(\d)\]/.exec(p)?.[1] ?? '0';
+    switch (p.replace(/\[\d\]/, '[n]')) {
+      case 'fcs/fbw/yoke-elevator': case 'controls/flight/elevator': return controls.elevator;
+      case 'fcs/fbw/yoke-aileron': case 'controls/flight/aileron': return controls.aileron;
+      case 'fcs/fbw/pedals': case 'controls/flight/rudder': return controls.rudder;
+      case 'controls/gear/nosegear-steering-cmd': return controls.rudder * 0.2;
+      case 'controls/engines/engine[n]/throttle-lever': case 'controls/engines/engine[n]/throttle': return controls.reverse ? 0 : controls.throttle;
+      case 'sim/multiplay/generic/float[n]': return p.endsWith('[76]') ? (controls.reverse ? controls.throttle : 0) : undefined;
+      case 'controls/flight/flaps': return ac.flaps[controls.flapIndex].norm;
+      case 'controls/flight/speedbrake-lever': case 'controls/flight/speedbrake': return controls.speedbrake;
+      case 'controls/gear/brake-parking': return controls.parkingBrake ? 1 : 0;
+      case 'controls/gear/gear-down': return controls.gearDown ? 1 : 0;
+      case 'controls/flight/elevator-trim': return controls.trim;
+      case 'engines/engine[n]/rpm': return fdm.get(`propulsion/engine[${eng}]/engine-rpm`);
+      case 'instrumentation/airspeed-indicator/indicated-speed-kt': return fdm.get('velocities/vc-kts');
+      case 'instrumentation/altimeter/indicated-altitude-ft': return fdm.get('position/h-sl-ft');
+      case 'instrumentation/attitude-indicator/indicated-pitch-deg': case 'orientation/pitch-deg': return fdm.get('attitude/theta-deg');
+      case 'instrumentation/attitude-indicator/indicated-roll-deg': case 'orientation/roll-deg': return fdm.get('attitude/phi-deg');
+      case 'instrumentation/heading-indicator/indicated-heading-deg': case 'orientation/heading-deg': return fdm.get('attitude/psi-deg');
+      case 'instrumentation/vertical-speed-indicator/indicated-speed-fpm': return fdm.get('velocities/h-dot-fps') * 60;
+      case 'velocities/vertical-speed-fps': return fdm.get('velocities/h-dot-fps');
+      case 'instrumentation/turn-indicator/indicated-turn-rate': return fdm.get('velocities/r-rad_sec') * 57.3 / 3;
+      case 'instrumentation/slip-skid-ball/indicated-slip-skid': return -fdm.get('accelerations/Ny') * 3;
+      // Boeing 737-800 flight deck (YV3399 model)
+      case 'systems/hydraulic/elevator-manual': return controls.elevator;
+      case 'systems/hydraulic/aileron-manual': return controls.aileron;
+      case 'engines/engine[n]/reverser-pos-norm': return controls.reverse ? 1 : 0;
+      case 'b737/controls/gear/lever': return controls.gearDown ? 0 : 1;
+      case 'surface-positions/flap-pos-norm[n]': return fdm.get('fcs/flap-pos-norm');
+      // Airbus A320 flight deck (legoboyvdlp model)
+      case 'controls/cockpit/elevator-sidestick-capt': return controls.elevator;
+      case 'controls/cockpit/aileron-sidestick-capt': return -controls.aileron; // this model's roll axis line points the other way
+      case 'controls/cockpit/rudder-pedal': return controls.rudder;
+      case 'controls/cockpit/throttle-lever[n]': return controls.reverse ? 0 : controls.throttle;
+      case 'controls/cockpit/reverse-lever[n]': return controls.reverse ? 0.1 + controls.throttle * 0.9 : 0;
+      case 'controls/cockpit/flaps-lever-rotate': return controls.flapIndex;
+      case 'controls/cockpit/spoilers-lever-rotate': return controls.speedbrake;
+      case 'controls/cockpit/gear-lever': return controls.gearDown ? 1 : 2;
+      // Cessna 172P panel (c172p-team model)
+      case 'sim/model/c172p/cockpit/yoke-elevator': return controls.elevator;
+      case 'sim/model/c172p/cockpit/yoke-aileron': return controls.aileron;
+      case 'sim/model/c172p/cockpit/yoke-aileron-abs': return Math.abs(controls.aileron);
+      case 'sim/model/c172p/cockpit/pedals-rudder': return controls.rudder;
+      case 'sim/model/c172p/cockpit/flaps-lever': return ac.flaps[controls.flapIndex].norm;
+      case 'surface-positions/flap-pos-norm': return fdm.get('fcs/flap-pos-norm');
+      case 'controls/engines/current-engine/throttle': return controls.throttle;
+      case 'controls/engines/current-engine/mixture': return 1;
+      case 'fdm/jsbsim/velocities/vias-kts': return fdm.get('velocities/vc-kts');
+      case 'instrumentation/vertical-speed-indicator/indicated-speed-fpm-final': return fdm.get('velocities/h-dot-fps') * 60;
+      case 'instrumentation/magnetic-compass/indicated-heading-deg-final': return fdm.get('attitude/psi-deg');
+      case 'consumables/fuel/tank[n]/indicated-level-gal_us': return fdm.get(`propulsion/tank[${/tank\[(\d)\]/.exec(p)![1]}]/contents-lbs`) / 6;
+      case 'engines/active-engine/indicated-oil-final-temperature-degf': return fdm.get('propulsion/engine[0]/engine-rpm') > 400 ? 185 : 70;
+      case 'engines/active-engine/indicated-oil-pressure-psi': return fdm.get('propulsion/engine[0]/engine-rpm') > 400 ? 60 : 0;
+      case 'systems/vacuum/suction-inhg': return fdm.get('propulsion/engine[0]/engine-rpm') > 400 ? 5 : 0;
+      case 'environment/temperature-degc': return (fdm.get('atmosphere/T-R') - 491.67) / 1.8;
+      case 'sim/model/c172p/local-time-seconds': { const d = new Date(); return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(); }
+      case 'controls/gear/brake-left': case 'controls/gear/brake-right': return 0;
+    }
+    return undefined;
+  };
+
+  // Data for the glass displays, gathered when they redraw.
+  let airports: AirportInfo[] = [];
+  airportIndex().then((a) => (airports = a.filter((x) => x.longestFt >= 5000)));
+  const flightData = (): FlightData => {
+    const g = (p: string) => fdm.get(p);
+    const lat = g('position/lat-geod-deg'), lon = g('position/long-gc-deg'), altFt = g('position/h-sl-ft');
+    const brgDist = (la: number, lo: number) => {
+      const x = (lo - lon) * Math.cos(lat * Math.PI / 180), y = la - lat;
+      return [(Math.atan2(x, y) * 180 / Math.PI + 360) % 360, Math.hypot(x, y) * 60] as const;
+    };
+    const range = 40;
+    const traffic = app.traffic().filter((t) => t.opacity > 0.5).map((t) => {
+      const [brg, distNm] = brgDist(t.lat, t.lon);
+      return { brg, distNm, relAltFt: t.alt / FT - altFt, vs: 0 };
+    }).filter((t) => t.distNm < range * 1.1);
+    const aps = airports.map((a) => { const [brg, distNm] = brgDist(a.lat, a.lon); return { brg, distNm, id: a.icao }; })
+      .filter((a) => a.distNm < range).sort((a, b) => a.distNm - b.distNm).slice(0, 12);
+    const n = ac.engines;
+    const vel = Math.hypot(g('velocities/v-north-fps'), g('velocities/v-east-fps'));
+    return {
+      ias: g('velocities/vc-kts'), mach: g('velocities/mach'), gs: g('velocities/vg-fps') * 0.5925, tas: g('velocities/vtrue-kts'),
+      alt: altFt, vs: g('velocities/h-dot-fps') * 60, pitch: g('attitude/theta-deg'), roll: g('attitude/phi-deg'),
+      heading: (g('attitude/psi-deg') + 360) % 360,
+      track: vel > 5 ? (Math.atan2(g('velocities/v-east-fps'), g('velocities/v-north-fps')) * 180 / Math.PI + 360) % 360 : (g('attitude/psi-deg') + 360) % 360,
+      slip: -g('accelerations/Ny'), agl: g('position/h-agl-ft') - ac.startAglFt, onGround: g('gear/unit[1]/WOW') > 0,
+      n1: Array.from({ length: n }, (_, e) => g(`propulsion/engine[${e}]/n1`) || 0),
+      egt: Array.from({ length: n }, (_, e) => ac.kind === 'piston' ? (g(`propulsion/engine[${e}]/egt-degF`) - 32) / 1.8 : 400 + (g(`propulsion/engine[${e}]/n1`) || 0) * 5.5),
+      ff: Array.from({ length: n }, (_, e) => g(`propulsion/engine[${e}]/fuel-flow-rate-pps`) || 0),
+      rpm: g('propulsion/engine[0]/engine-rpm') || 0, piston: ac.kind === 'piston',
+      flapLabel: ac.flaps[controls.flapIndex].label, flapNorm: g('fcs/flap-pos-norm'), flapCmd: ac.flaps[controls.flapIndex].norm,
+      gearPos: g('gear/gear-pos-norm'), speedbrake: controls.speedbrake, throttle: controls.throttle,
+      parkingBrake: controls.parkingBrake, reverse: controls.reverse, trim: controls.trim,
+      fuelKg: g('propulsion/total-fuel-lbs') * 0.4536, vref: ac.vref, vr: ac.vr,
+      stallWarn: g('velocities/vc-kts') < ac.vref * 0.8 && g('position/h-agl-ft') > 50 && g('aero/alpha-deg') > 12,
+      traffic, airports: aps, ndRangeNm: range,
+    };
+  };
+
   loading.remove();
-  Object.assign(window, { viewer, fdm, controls, get model() { return model; }, Cesium, lights, traffic, buildings, app });
+  Object.assign(window, { viewer, fdm, controls, get model() { return model; }, get cockpit() { return cockpit; }, cam, Cesium, lights, traffic, buildings, app });
 }
 
 main().catch((e) => {

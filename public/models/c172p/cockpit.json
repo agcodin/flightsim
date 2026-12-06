@@ -1,0 +1,1212 @@
+{
+ "animations": [
+  {
+   "type": "rotate",
+   "nodes": [
+    "2:Needle"
+   ],
+   "property": "fdm/jsbsim/velocities/vias-kts",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.31149,
+    0.08076,
+    0.38208
+   ],
+   "axis": [
+    0.0,
+    -0.052336,
+    0.99863
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     35.0,
+     27.0
+    ],
+    [
+     40.0,
+     41.0
+    ],
+    [
+     60.0,
+     91.0
+    ],
+    [
+     80.0,
+     143.0
+    ],
+    [
+     100.0,
+     197.0
+    ],
+    [
+     120.0,
+     240.0
+    ],
+    [
+     140.0,
+     282.0
+    ],
+    [
+     160.0,
+     324.0
+    ],
+    [
+     190.0,
+     331.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "3:Pitch"
+   ],
+   "property": "instrumentation/attitude-indicator/indicated-pitch-deg",
+   "factor": -0.0007,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.99863,
+    0.052336
+   ],
+   "min": -0.01575,
+   "max": 0.01575
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "3:Roll"
+   ],
+   "property": "instrumentation/attitude-indicator/indicated-roll-deg",
+   "factor": -1.0,
+   "offset": 0.0,
+   "center": [
+    0.22142,
+    0.08117,
+    0.38816
+   ],
+   "axis": [
+    0.0,
+    -0.052336,
+    0.99863
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "3:Pitch"
+   ],
+   "property": "instrumentation/attitude-indicator/indicated-roll-deg",
+   "factor": -0.5,
+   "offset": 0.0,
+   "center": [
+    0.22142,
+    0.08117,
+    0.38816
+   ],
+   "axis": [
+    0.0,
+    -0.052336,
+    0.99863
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "4:Needle100"
+   ],
+   "property": "instrumentation/altimeter/indicated-altitude-ft",
+   "factor": 0.36,
+   "offset": 0.0,
+   "center": [
+    0.13245,
+    0.08065,
+    0.38062
+   ],
+   "axis": [
+    0.0,
+    -0.052336,
+    0.99863
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "4:Needle1000"
+   ],
+   "property": "instrumentation/altimeter/indicated-altitude-ft",
+   "factor": 0.036,
+   "offset": 0.0,
+   "center": [
+    0.13245,
+    0.08065,
+    0.38062
+   ],
+   "axis": [
+    0.0,
+    -0.052336,
+    0.99863
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "4:Needle10000"
+   ],
+   "property": "instrumentation/altimeter/indicated-altitude-ft",
+   "factor": 0.0036,
+   "offset": 0.0,
+   "center": [
+    0.13245,
+    0.08065,
+    0.38062
+   ],
+   "axis": [
+    0.0,
+    -0.052336,
+    0.99863
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "8:Airplane"
+   ],
+   "property": "instrumentation/turn-indicator/indicated-turn-rate",
+   "factor": 20.0,
+   "offset": 0.0,
+   "center": [
+    0.31098,
+    -0.02228,
+    0.37518
+   ],
+   "axis": [
+    0.0,
+    -0.052336,
+    0.99863
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "8:Ball"
+   ],
+   "property": "instrumentation/slip-skid-ball/indicated-slip-skid",
+   "factor": 5.729,
+   "offset": 0.0,
+   "center": [
+    0.31098,
+    0.06389,
+    0.38265
+   ],
+   "axis": [
+    0.0,
+    -0.052336,
+    0.99863
+   ],
+   "min": -9.3,
+   "max": 9.3
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "9:PointerCentre",
+    "9:PointerTip"
+   ],
+   "property": "instrumentation/vertical-speed-indicator/indicated-speed-fpm-final",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.13248,
+    -0.02337,
+    0.37477
+   ],
+   "axis": [
+    0.0,
+    -0.052336,
+    0.99863
+   ],
+   "table": [
+    [
+     -2000.0,
+     -176.0
+    ],
+    [
+     -1500.0,
+     -133.0
+    ],
+    [
+     -1000.0,
+     -88.0
+    ],
+    [
+     -500.0,
+     -44.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     500.0,
+     44.0
+    ],
+    [
+     1000.0,
+     88.0
+    ],
+    [
+     1500.0,
+     133.0
+    ],
+    [
+     2000.0,
+     176.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "10:PointerCentre",
+    "10:PointerTip"
+   ],
+   "property": "engines/engine[2]/rpm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.31306,
+    -0.12704,
+    0.36006
+   ],
+   "axis": [
+    0.0,
+    -0.052336,
+    0.99863
+   ],
+   "table": [
+    [
+     0.0,
+     16.0
+    ],
+    [
+     300.0,
+     18.0
+    ],
+    [
+     500.0,
+     30.0
+    ],
+    [
+     1000.0,
+     68.0
+    ],
+    [
+     1500.0,
+     106.0
+    ],
+    [
+     2000.0,
+     144.0
+    ],
+    [
+     2500.0,
+     182.0
+    ],
+    [
+     3000.0,
+     220.0
+    ],
+    [
+     3500.0,
+     258.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "12:Face"
+   ],
+   "property": "instrumentation/heading-indicator/indicated-heading-deg",
+   "factor": -1.0,
+   "offset": 0.0,
+   "center": [
+    0.22153,
+    -0.02401,
+    0.37477
+   ],
+   "axis": [
+    0.0,
+    -0.052336,
+    0.99863
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "12:HdgBug"
+   ],
+   "property": "instrumentation/heading-indicator/indicated-heading-deg",
+   "factor": -1.0,
+   "offset": 0.0,
+   "center": [
+    0.22153,
+    -0.02401,
+    0.37477
+   ],
+   "axis": [
+    0.0,
+    -0.052336,
+    0.99863
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "21:SecondHand"
+   ],
+   "property": "sim/model/c172p/local-time-seconds",
+   "factor": 6.0,
+   "offset": 0.0,
+   "center": [
+    0.38847,
+    0.06279,
+    0.37392
+   ],
+   "axis": [
+    0.0,
+    -0.052336,
+    0.99863
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "21:MinuteHand"
+   ],
+   "property": "sim/model/c172p/local-time-seconds",
+   "factor": 0.1,
+   "offset": 0.0,
+   "center": [
+    0.38847,
+    0.06279,
+    0.37392
+   ],
+   "axis": [
+    0.0,
+    -0.052336,
+    0.99863
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "21:HourHand"
+   ],
+   "property": "sim/model/c172p/local-time-seconds",
+   "factor": 0.008333,
+   "offset": 0.0,
+   "center": [
+    0.38847,
+    0.06279,
+    0.37392
+   ],
+   "axis": [
+    0.0,
+    -0.052336,
+    0.99863
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "23:VacNeedle"
+   ],
+   "property": "systems/vacuum/suction-inhg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.43197,
+    0.03755,
+    0.36632
+   ],
+   "axis": [
+    0.0,
+    -0.052336,
+    0.99863
+   ],
+   "table": [
+    [
+     0.0,
+     -165.0
+    ],
+    [
+     1.0,
+     -132.0
+    ],
+    [
+     2.0,
+     -99.0
+    ],
+    [
+     3.0,
+     -66.0
+    ],
+    [
+     4.0,
+     -33.0
+    ],
+    [
+     5.0,
+     0.0
+    ],
+    [
+     6.0,
+     33.0
+    ],
+    [
+     7.0,
+     66.0
+    ],
+    [
+     8.0,
+     99.0
+    ],
+    [
+     9.0,
+     132.0
+    ],
+    [
+     8.0,
+     165.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "24:LeftFuelNeedle"
+   ],
+   "property": "consumables/fuel/tank[0]/indicated-level-gal_us",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.4207,
+    -0.01513,
+    0.36287
+   ],
+   "axis": [
+    0.0,
+    -0.052336,
+    0.99863
+   ],
+   "table": [
+    [
+     0.0,
+     -29.0
+    ],
+    [
+     5.0,
+     -18.0
+    ],
+    [
+     10.0,
+     -7.0
+    ],
+    [
+     16.0,
+     3.0
+    ],
+    [
+     21.0,
+     6.0
+    ],
+    [
+     26.0,
+     19.0
+    ],
+    [
+     34.0,
+     34.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "24:RightFuelNeedle"
+   ],
+   "property": "consumables/fuel/tank[1]/indicated-level-gal_us",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.39034,
+    -0.01513,
+    0.36287
+   ],
+   "axis": [
+    0.0,
+    -0.052336,
+    0.99863
+   ],
+   "table": [
+    [
+     0.0,
+     -29.0
+    ],
+    [
+     5.0,
+     -18.0
+    ],
+    [
+     10.0,
+     -7.0
+    ],
+    [
+     16.0,
+     3.0
+    ],
+    [
+     21.0,
+     6.0
+    ],
+    [
+     26.0,
+     19.0
+    ],
+    [
+     34.0,
+     34.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "25:OilTempNeedle"
+   ],
+   "property": "engines/active-engine/indicated-oil-final-temperature-degf",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.41916,
+    -0.05983,
+    0.36044
+   ],
+   "axis": [
+    0.0,
+    -0.052336,
+    0.99863
+   ],
+   "table": [
+    [
+     0.0,
+     -29.0
+    ],
+    [
+     100.0,
+     -22.0
+    ],
+    [
+     245.0,
+     29.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "25:OilPressNeedle"
+   ],
+   "property": "engines/active-engine/indicated-oil-pressure-psi",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.38711,
+    -0.05983,
+    0.36047
+   ],
+   "axis": [
+    0.0,
+    -0.052336,
+    0.99863
+   ],
+   "table": [
+    [
+     0.0,
+     -27.0
+    ],
+    [
+     50.0,
+     2.0
+    ],
+    [
+     90.0,
+     16.0
+    ],
+    [
+     115.0,
+     26.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "27:LeftYoke",
+    "27:LeftYokeMain",
+    "27:RightYoke",
+    "27:RightYokeMain"
+   ],
+   "property": "sim/model/c172p/cockpit/yoke-elevator",
+   "factor": -0.1,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.052336,
+    -0.99863
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "27:LeftYoke",
+    "27:LeftYokeMain"
+   ],
+   "property": "sim/model/c172p/cockpit/yoke-aileron",
+   "factor": -90.0,
+   "offset": 0.0,
+   "center": [
+    0.22065,
+    -0.11589,
+    0.34153
+   ],
+   "axis": [
+    0.0,
+    0.052336,
+    -0.99863
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "27:RightYoke",
+    "27:RightYokeMain"
+   ],
+   "property": "sim/model/c172p/cockpit/yoke-aileron",
+   "factor": -90.0,
+   "offset": 0.0,
+   "center": [
+    -0.23951,
+    -0.11379,
+    0.34053
+   ],
+   "axis": [
+    0.0,
+    0.052336,
+    -0.99863
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "27:YokeCordLeft"
+   ],
+   "property": "sim/model/c172p/cockpit/yoke-aileron",
+   "factor": -9.0,
+   "offset": 0.0,
+   "center": [
+    0.22133,
+    -0.15781,
+    0.35352
+   ],
+   "axis": [
+    0.0,
+    0.99863,
+    0.052336
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "27:YokeCordLeft"
+   ],
+   "property": "sim/model/c172p/cockpit/yoke-aileron-abs",
+   "factor": -8.0,
+   "offset": 0.0,
+   "center": [
+    0.22133,
+    -0.15781,
+    0.35352
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "27:YokeCordRight"
+   ],
+   "property": "sim/model/c172p/cockpit/yoke-aileron",
+   "factor": -9.0,
+   "offset": 0.0,
+   "center": [
+    -0.23811,
+    -0.13831,
+    0.35413
+   ],
+   "axis": [
+    0.0,
+    0.99863,
+    0.052336
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "27:YokeCordRight"
+   ],
+   "property": "sim/model/c172p/cockpit/yoke-aileron-abs",
+   "factor": -8.0,
+   "offset": 0.0,
+   "center": [
+    -0.23811,
+    -0.13831,
+    0.35413
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "28:FlapPos"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    -0.99863,
+    -0.052336
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.333333,
+     0.022
+    ],
+    [
+     0.666666,
+     0.034
+    ],
+    [
+     1.0,
+     0.045
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "28:FlapSwitch"
+   ],
+   "property": "sim/model/c172p/cockpit/flaps-lever",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    -0.99863,
+    -0.052336
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.333333,
+     0.022
+    ],
+    [
+     0.666666,
+     0.036
+    ],
+    [
+     1.0,
+     0.052
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "28:FlapSwitch"
+   ],
+   "property": "sim/model/c172p/cockpit/flaps-lever",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     -0.001
+    ],
+    [
+     0.333333,
+     -0.001
+    ],
+    [
+     0.345,
+     0.0035
+    ],
+    [
+     0.666666,
+     0.0035
+    ],
+    [
+     0.675,
+     0.0055
+    ],
+    [
+     1.0,
+     0.0055
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "30:Ring"
+   ],
+   "property": "instrumentation/magnetic-compass/indicated-heading-deg-final",
+   "factor": -1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.22738,
+    0.37708
+   ],
+   "axis": [
+    0.0,
+    -0.99863,
+    -0.052336
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "31:Ring"
+   ],
+   "property": "instrumentation/magnetic-compass/indicated-heading-deg-final",
+   "factor": -1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.25276,
+    0.34422
+   ],
+   "axis": [
+    0.0,
+    -0.99863,
+    -0.052336
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:TrimWheel"
+   ],
+   "property": "controls/flight/elevator-trim",
+   "factor": -720.0,
+   "offset": 0.0,
+   "center": [
+    0.2,
+    -0.46787,
+    0.38204
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:ElevatorTrimPos"
+   ],
+   "property": "controls/flight/elevator-trim",
+   "factor": -12.0,
+   "offset": 0.0,
+   "center": [
+    0.06682,
+    -0.46701,
+    0.38254
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "32:OAT.needle"
+   ],
+   "property": "environment/temperature-degc",
+   "factor": 2.166,
+   "offset": 130.0,
+   "center": [
+    -0.44004,
+    0.46361,
+    0.04254
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "33:LeftPedal",
+    "33:pedal-rod-left"
+   ],
+   "property": "sim/model/c172p/cockpit/pedals-rudder",
+   "factor": -0.05,
+   "offset": 0.0,
+   "center": [
+    0.24,
+    -0.63847,
+    0.52731
+   ],
+   "axis": [
+    0.0,
+    0.052336,
+    -0.99863
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "33:LeftPedal"
+   ],
+   "property": "controls/gear/brake-left",
+   "factor": -7.0,
+   "offset": 0.0,
+   "center": [
+    0.24,
+    -0.63847,
+    0.52731
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "33:RightPedal",
+    "33:pedal-rod-right"
+   ],
+   "property": "sim/model/c172p/cockpit/pedals-rudder",
+   "factor": 0.05,
+   "offset": 0.0,
+   "center": [
+    0.24,
+    -0.63847,
+    0.52731
+   ],
+   "axis": [
+    0.0,
+    0.052336,
+    -0.99863
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "33:RightPedal"
+   ],
+   "property": "controls/gear/brake-right",
+   "factor": -7.0,
+   "offset": 0.0,
+   "center": [
+    0.24,
+    -0.63847,
+    0.52731
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "34:LeftPedal",
+    "34:pedal-rod-left"
+   ],
+   "property": "sim/model/c172p/cockpit/pedals-rudder",
+   "factor": -0.05,
+   "offset": 0.0,
+   "center": [
+    -0.24,
+    -0.63847,
+    0.52731
+   ],
+   "axis": [
+    0.0,
+    0.052336,
+    -0.99863
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "34:LeftPedal"
+   ],
+   "property": "controls/gear/brake-left",
+   "factor": -7.0,
+   "offset": 0.0,
+   "center": [
+    -0.24,
+    -0.63847,
+    0.52731
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "34:RightPedal",
+    "34:pedal-rod-right"
+   ],
+   "property": "sim/model/c172p/cockpit/pedals-rudder",
+   "factor": 0.05,
+   "offset": 0.0,
+   "center": [
+    -0.24,
+    -0.63847,
+    0.52731
+   ],
+   "axis": [
+    0.0,
+    0.052336,
+    -0.99863
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "34:RightPedal"
+   ],
+   "property": "controls/gear/brake-right",
+   "factor": -7.0,
+   "offset": 0.0,
+   "center": [
+    -0.24,
+    -0.63847,
+    0.52731
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Throttle"
+   ],
+   "property": "controls/engines/current-engine/throttle",
+   "factor": -0.08,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.052336,
+    -0.99863
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Mixture"
+   ],
+   "property": "controls/engines/current-engine/mixture",
+   "factor": -0.08,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.052336,
+    -0.99863
+   ]
+  }
+ ],
+ "screens": []
+}

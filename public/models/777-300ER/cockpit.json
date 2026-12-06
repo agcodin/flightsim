@@ -1,0 +1,647 @@
+{
+ "animations": [
+  {
+   "type": "translate",
+   "nodes": [
+    "0:RHpedal"
+   ],
+   "property": "fcs/fbw/pedals",
+   "factor": 0.05,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    27.1
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:LHpedal"
+   ],
+   "property": "fcs/fbw/pedals",
+   "factor": -0.05,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    27.1
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Yokeshaft",
+    "0:Yoke",
+    "0:Yoke.001",
+    "0:Continental",
+    "0:Continental.001"
+   ],
+   "property": "fcs/fbw/yoke-elevator",
+   "factor": 15.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    -0.257,
+    28.696
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Yoke",
+    "0:Continental"
+   ],
+   "property": "fcs/fbw/yoke-aileron",
+   "factor": 30.0,
+   "offset": 0.0,
+   "center": [
+    -0.539,
+    0.3364,
+    28.6955
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Yoke.001",
+    "0:Continental.001"
+   ],
+   "property": "fcs/fbw/yoke-aileron",
+   "factor": 30.0,
+   "offset": 0.0,
+   "center": [
+    0.539,
+    0.3364,
+    28.6955
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:feuille"
+   ],
+   "property": "fcs/fbw/yoke-elevator",
+   "factor": 0.1,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.53039,
+    28.98784
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:feuille1"
+   ],
+   "property": "fcs/fbw/yoke-elevator",
+   "factor": 0.4,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.53039,
+    28.98784
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:feuille5"
+   ],
+   "property": "fcs/fbw/yoke-elevator",
+   "factor": 0.8,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.53039,
+    28.98784
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:feuille2",
+    "0:feuille3",
+    "0:feuille4"
+   ],
+   "property": "fcs/fbw/yoke-elevator",
+   "factor": 0.9,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.53039,
+    28.98784
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:feuille"
+   ],
+   "property": "fcs/fbw/yoke-aileron",
+   "factor": 0.00125,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.53039,
+    28.98784
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:feuille1"
+   ],
+   "property": "fcs/fbw/yoke-aileron",
+   "factor": 0.00781,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.53039,
+    28.98784
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:feuille2"
+   ],
+   "property": "fcs/fbw/yoke-aileron",
+   "factor": 0.00031,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.53039,
+    28.98784
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:feuille3"
+   ],
+   "property": "fcs/fbw/yoke-aileron",
+   "factor": 0.00687,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.53039,
+    28.98784
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:feuille4"
+   ],
+   "property": "fcs/fbw/yoke-aileron",
+   "factor": 0.00125,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.53039,
+    28.98784
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:feuille5"
+   ],
+   "property": "fcs/fbw/yoke-aileron",
+   "factor": 0.00522,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.53039,
+    28.98784
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:TillerL_Pivot1",
+    "0:TillerL_Pivot2",
+    "0:TillerL_Lever",
+    "0:TillerL_Handle"
+   ],
+   "property": "controls/gear/nosegear-steering-cmd",
+   "factor": 350.0,
+   "offset": 0.0,
+   "center": [
+    1.14383,
+    0.26196,
+    28.42857
+   ],
+   "axis": [
+    0.5583,
+    -0.492827,
+    0.667399
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:TillerR_Pivot1",
+    "0:TillerR_Pivot2",
+    "0:TillerR_Lever",
+    "0:TillerR_Handle"
+   ],
+   "property": "controls/gear/nosegear-steering-cmd",
+   "factor": -350.0,
+   "offset": 0.0,
+   "center": [
+    -1.14769,
+    0.26196,
+    28.42857
+   ],
+   "axis": [
+    0.558306,
+    0.492792,
+    -0.667421
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "19:RHRevThrust.lever"
+   ],
+   "property": "sim/multiplay/generic/float[76]",
+   "factor": 60.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.20286,
+    28.51748
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "19:LHThrottle"
+   ],
+   "property": "controls/engines/engine[0]/throttle-lever",
+   "factor": 39.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    -0.0113,
+    28.5276
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "19:RHThrottle"
+   ],
+   "property": "controls/engines/engine[1]/throttle-lever",
+   "factor": 39.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    -0.0113,
+    28.5276
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "19:FlapLever"
+   ],
+   "property": "controls/flight/flaps",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -0.1149,
+    -0.0171,
+    28.5282
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.033,
+     19.0
+    ],
+    [
+     0.166,
+     25.91
+    ],
+    [
+     0.5,
+     32.93
+    ],
+    [
+     0.666,
+     39.86
+    ],
+    [
+     0.833,
+     46.86
+    ],
+    [
+     1.0,
+     53.9
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "19:SpdBrkLever"
+   ],
+   "property": "controls/flight/speedbrake-lever",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -0.1149,
+    -0.0171,
+    28.5282
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     10.0
+    ],
+    [
+     2.0,
+     50.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "19:BrkLever"
+   ],
+   "property": "controls/gear/brake-parking",
+   "factor": 60.0,
+   "offset": 0.0,
+   "center": [
+    0.1988,
+    0.0168,
+    28.39444
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "36:GearLever",
+    "36:GearLever.001"
+   ],
+   "property": "controls/gear/gear-down",
+   "factor": 30.0,
+   "offset": 0.0,
+   "center": [
+    -0.13567,
+    0.38528,
+    28.938
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "screens": [
+  {
+   "name": "pfdL",
+   "kind": "pfd",
+   "center": [
+    0.54535,
+    0.38968,
+    28.93316
+   ],
+   "right": [
+    -1.0,
+    -0.0,
+    0.00016
+   ],
+   "up": [
+    3e-05,
+    0.98471,
+    0.1742
+   ],
+   "width": 0.1731,
+   "height": 0.1718
+  },
+  {
+   "name": "pfdR",
+   "kind": "pfd",
+   "center": [
+    -0.54888,
+    0.38968,
+    28.93316
+   ],
+   "right": [
+    -1.0,
+    -0.0,
+    0.00016
+   ],
+   "up": [
+    3e-05,
+    0.98471,
+    0.1742
+   ],
+   "width": 0.1731,
+   "height": 0.1718
+  },
+  {
+   "name": "eicas",
+   "kind": "eicas",
+   "center": [
+    -0.00015,
+    0.38615,
+    28.93298
+   ],
+   "right": [
+    -1.0,
+    -0.0,
+    -0.0
+   ],
+   "up": [
+    -0.0,
+    0.9848,
+    0.17367
+   ],
+   "width": 0.1826,
+   "height": 0.1765
+  },
+  {
+   "name": "ndL",
+   "kind": "nd",
+   "center": [
+    0.32076,
+    0.38618,
+    28.93263
+   ],
+   "right": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.98481,
+    0.17364
+   ],
+   "width": 0.1734,
+   "height": 0.1677
+  },
+  {
+   "name": "ndR",
+   "kind": "nd",
+   "center": [
+    -0.32492,
+    0.38618,
+    28.93263
+   ],
+   "right": [
+    -1.0,
+    0.0,
+    -0.0
+   ],
+   "up": [
+    -0.0,
+    0.98481,
+    0.17364
+   ],
+   "width": 0.1734,
+   "height": 0.1677
+  },
+  {
+   "name": "mfd",
+   "kind": "mfd",
+   "center": [
+    0.0001,
+    0.16663,
+    28.81139
+   ],
+   "right": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.55064,
+    0.83475
+   ],
+   "width": 0.1835,
+   "height": 0.1765
+  }
+ ]
+}

@@ -13,7 +13,7 @@ export class ChaseCamera {
     this.range = range; this.minRange = range * 0.3;
   }
   private minRange = 30;
-  private lookYaw = 0; private lookPitch = -0.08;
+  private lookYaw = 0; private lookPitch = -0.17;
   private smoothHeading: number | null = null;
   private dragging = false; private lx = 0; private ly = 0;
   private tmpM = new Cesium.Matrix4();
@@ -32,7 +32,7 @@ export class ChaseCamera {
       else { this.lookYaw += dx; this.lookPitch = Math.max(-1.2, Math.min(1.2, this.lookPitch - dy)); }
     });
     c.addEventListener('wheel', (e) => { this.range = Math.max(this.minRange, Math.min(2000, this.range * Math.exp(e.deltaY * 0.001))); e.preventDefault(); }, { passive: false });
-    c.addEventListener('dblclick', () => { this.yaw = 0; this.pitch = -0.12; this.lookYaw = 0; this.lookPitch = -0.08; });
+    c.addEventListener('dblclick', () => { this.yaw = 0; this.pitch = -0.12; this.lookYaw = 0; this.lookPitch = -0.17; });
   }
 
   cycle() { this.mode = this.mode === 'chase' ? 'cockpit' : 'chase'; }

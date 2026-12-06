@@ -17,12 +17,19 @@ SRC = pathlib.Path(__file__).resolve().parent.parent / CFG['src']
 out_dir = pathlib.Path(__file__).resolve().parent.parent / 'public/models' / sys.argv[2]
 out_dir.mkdir(parents=True, exist_ok=True)
 materials, objs = [], []
-for part in CFG.get('parts') or json.loads((SRC / 'manifest.json').read_text()):  # each part: AC file, offset in FG metres (x aft, y right, z up), texture lookup
+for part_i, part in enumerate(CFG.get('parts') or json.loads((SRC / CFG.get('manifest', 'manifest.json')).read_text())):  # each part: AC file, offset in FG metres (x aft, y right, z up), texture lookup
     m, o = read_ac(SRC / part['ac'])
     base = len(materials); materials += m
-    dx, dy, dz = part.get('offset', (0, 0, 0))
+    # Part transform in the FlightGear frame (x aft, y right, z up), applied in AC3D axes (x aft, y up, z left).
+    if 'matrix' in part:
+        Mfg = np.array(part['matrix'])
+    else:
+        dx, dy, dz = part.get('offset', (0, 0, 0)); Mfg = np.eye(4); Mfg[:3, 3] = (dx, dy, dz)
+    A = np.array([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1]], float)  # AC3D -> FG
+    Mac = np.linalg.inv(A) @ Mfg @ A
     for ob in o:
-        ob['verts'] = ob['verts'] + np.array([dx, dz, -dy])
+        ob['part'] = part_i
+        ob['verts'] = ob['verts'] @ Mac[:3, :3].T + Mac[:3, 3]
         ob['surfs'] = [(f, mat + base, refs) for f, mat, refs in ob['surfs']]
         t = ob['tex']
         ob['texpath'] = None if not t else SRC / CFG.get('texDir', '') / CFG.get('texOverride', {}).get(t, part.get('tex', {}).get(t) or t)

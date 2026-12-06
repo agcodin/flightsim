@@ -1,0 +1,724 @@
+{
+ "animations": [
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:sidestick_1"
+   ],
+   "property": "controls/cockpit/elevator-sidestick-capt",
+   "factor": -5.0,
+   "offset": 0.0,
+   "center": [
+    0.8791,
+    0.64408,
+    16.67014
+   ],
+   "axis": [
+    -0.994626,
+    0.0,
+    0.103532
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:sidestick_1"
+   ],
+   "property": "controls/cockpit/aileron-sidestick-capt",
+   "factor": 5.0,
+   "offset": 0.0,
+   "center": [
+    0.8791,
+    0.64408,
+    16.67014
+   ],
+   "axis": [
+    -0.088594,
+    0.0,
+    -0.996068
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:sidestick_1",
+    "0:level3"
+   ],
+   "property": "controls/cockpit/elevator-sidestick-capt",
+   "factor": -4.0,
+   "offset": 0.0,
+   "center": [
+    0.8791,
+    0.64408,
+    16.67014
+   ],
+   "axis": [
+    -0.994626,
+    0.0,
+    0.103532
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:sidestick_1",
+    "0:level3"
+   ],
+   "property": "controls/cockpit/aileron-sidestick-capt",
+   "factor": 4.0,
+   "offset": 0.0,
+   "center": [
+    0.8791,
+    0.64408,
+    16.67014
+   ],
+   "axis": [
+    -0.088594,
+    0.0,
+    -0.996068
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:sidestick_1",
+    "0:level3",
+    "0:level2"
+   ],
+   "property": "controls/cockpit/elevator-sidestick-capt",
+   "factor": -3.0,
+   "offset": 0.0,
+   "center": [
+    0.8791,
+    0.64408,
+    16.67014
+   ],
+   "axis": [
+    -0.994626,
+    0.0,
+    0.103532
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:sidestick_1",
+    "0:level3",
+    "0:level2"
+   ],
+   "property": "controls/cockpit/aileron-sidestick-capt",
+   "factor": 3.0,
+   "offset": 0.0,
+   "center": [
+    0.8791,
+    0.64408,
+    16.67014
+   ],
+   "axis": [
+    -0.088594,
+    0.0,
+    -0.996068
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:sidestick_1",
+    "0:level3",
+    "0:level2",
+    "0:level1"
+   ],
+   "property": "controls/cockpit/elevator-sidestick-capt",
+   "factor": -2.0,
+   "offset": 0.0,
+   "center": [
+    0.8791,
+    0.64408,
+    16.67014
+   ],
+   "axis": [
+    -0.994626,
+    0.0,
+    0.103532
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:sidestick_1",
+    "0:level3",
+    "0:level2",
+    "0:level1"
+   ],
+   "property": "controls/cockpit/aileron-sidestick-capt",
+   "factor": 2.0,
+   "offset": 0.0,
+   "center": [
+    0.8791,
+    0.64408,
+    16.67014
+   ],
+   "axis": [
+    -0.088594,
+    0.0,
+    -0.996068
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:RRudderPedalL",
+    "0:RRudderPedalR"
+   ],
+   "property": "controls/cockpit/rudder-pedal",
+   "factor": 0.05,
+   "offset": 0.0,
+   "center": [
+    0.00015,
+    0.73626,
+    16.47411
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:LRudderPedalL",
+    "0:LRudderPedalR"
+   ],
+   "property": "controls/cockpit/rudder-pedal",
+   "factor": -0.05,
+   "offset": 0.0,
+   "center": [
+    0.00015,
+    0.73626,
+    16.47411
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:gear_lever"
+   ],
+   "property": "controls/cockpit/gear-lever",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -0.14117,
+    0.83559,
+    17.02467
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     1.0,
+     0.0
+    ],
+    [
+     2.0,
+     -50.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:gear_lever"
+   ],
+   "property": "controls/cockpit/gear-lever",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.14763,
+    0.83559,
+    17.02467
+   ],
+   "axis": [
+    0.0,
+    0.591489,
+    -0.806313
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.01
+    ],
+    [
+     2.0,
+     0.01
+    ],
+    [
+     3.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:trim_1"
+   ],
+   "property": "controls/flight/elevator-trim",
+   "factor": 1000.0,
+   "offset": 0.0,
+   "center": [
+    0.09539,
+    0.6074,
+    16.63481
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:thr_l_body"
+   ],
+   "property": "controls/cockpit/throttle-lever[0]",
+   "factor": 45.0,
+   "offset": 0.0,
+   "center": [
+    0.09539,
+    0.6074,
+    16.63481
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:thr_l_button"
+   ],
+   "property": "controls/cockpit/throttle-lever[0]",
+   "factor": 45.0,
+   "offset": 0.0,
+   "center": [
+    0.09539,
+    0.6074,
+    16.63481
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:rev_l"
+   ],
+   "property": "controls/cockpit/throttle-lever[0]",
+   "factor": 45.0,
+   "offset": 0.0,
+   "center": [
+    0.09539,
+    0.6074,
+    16.63481
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:thr_r_body"
+   ],
+   "property": "controls/cockpit/throttle-lever[1]",
+   "factor": 45.0,
+   "offset": 0.0,
+   "center": [
+    0.09539,
+    0.6074,
+    16.63481
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:thr_r_button"
+   ],
+   "property": "controls/cockpit/throttle-lever[1]",
+   "factor": 45.0,
+   "offset": 0.0,
+   "center": [
+    0.09539,
+    0.6074,
+    16.63481
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:rev_r"
+   ],
+   "property": "controls/cockpit/throttle-lever[1]",
+   "factor": 45.0,
+   "offset": 0.0,
+   "center": [
+    0.09539,
+    0.6074,
+    16.63481
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:thr_l_body",
+    "0:thr_l_button",
+    "0:rev_l"
+   ],
+   "property": "controls/cockpit/reverse-lever[0]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.09539,
+    0.6074,
+    16.63481
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     -6.0
+    ],
+    [
+     1.0,
+     -23.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:thr_r_body",
+    "0:thr_r_button",
+    "0:rev_r"
+   ],
+   "property": "controls/cockpit/reverse-lever[1]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.09539,
+    0.6074,
+    16.63481
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     -6.0
+    ],
+    [
+     1.0,
+     -23.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:rev_l"
+   ],
+   "property": "controls/cockpit/reverse-lever[0]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.01287,
+    0.75744,
+    16.58777
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.1,
+     60.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:rev_r"
+   ],
+   "property": "controls/cockpit/reverse-lever[1]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -0.02436,
+    0.75744,
+    16.58777
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.1,
+     60.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SpdBrk"
+   ],
+   "property": "controls/cockpit/spoilers-lever-rotate",
+   "factor": 45.0,
+   "offset": 0.0,
+   "center": [
+    0.07384,
+    0.53009,
+    16.38715
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:FlapsLever",
+    "0:FlapsLever_low"
+   ],
+   "property": "controls/cockpit/flaps-lever-rotate",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -0.09935,
+    0.54858,
+    16.38715
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     14.0
+    ],
+    [
+     2.0,
+     28.0
+    ],
+    [
+     3.0,
+     42.0
+    ],
+    [
+     4.0,
+     56.0
+    ]
+   ]
+  }
+ ],
+ "screens": [
+  {
+   "name": "pfdL",
+   "kind": "pfd",
+   "center": [
+    0.55279,
+    0.96052,
+    17.02627
+   ],
+   "right": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.95919,
+    0.28275
+   ],
+   "width": 0.1515,
+   "height": 0.1492
+  },
+  {
+   "name": "pfdR",
+   "kind": "pfd",
+   "center": [
+    -0.5526,
+    0.96052,
+    17.02627
+   ],
+   "right": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.95919,
+    0.28275
+   ],
+   "width": 0.1515,
+   "height": 0.1492
+  },
+  {
+   "name": "ndL",
+   "kind": "nd",
+   "center": [
+    0.35292,
+    0.96052,
+    17.02627
+   ],
+   "right": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.95919,
+    0.28275
+   ],
+   "width": 0.1515,
+   "height": 0.1492
+  },
+  {
+   "name": "ndR",
+   "kind": "nd",
+   "center": [
+    -0.35225,
+    0.96052,
+    17.02627
+   ],
+   "right": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.95919,
+    0.28275
+   ],
+   "width": 0.1515,
+   "height": 0.1492
+  },
+  {
+   "name": "eicas",
+   "kind": "eicas",
+   "center": [
+    -0.01261,
+    0.96615,
+    17.02813
+   ],
+   "right": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.95919,
+    0.28275
+   ],
+   "width": 0.1515,
+   "height": 0.1492
+  },
+  {
+   "name": "lower",
+   "kind": "mfd",
+   "center": [
+    -0.01261,
+    0.79017,
+    16.97628
+   ],
+   "right": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.95919,
+    0.28275
+   ],
+   "width": 0.1515,
+   "height": 0.1492
+  }
+ ]
+}

@@ -1,0 +1,645 @@
+{
+ "animations": [
+  {
+   "type": "rotate",
+   "nodes": [
+    "1:FlapNeedle"
+   ],
+   "property": "surface-positions/flap-pos-norm[0]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -0.081,
+    -0.81591,
+    24.61236
+   ],
+   "axis": [
+    0.0,
+    0.258819,
+    -0.965926
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.125,
+     -38.0
+    ],
+    [
+     0.25,
+     -82.0
+    ],
+    [
+     0.375,
+     -115.0
+    ],
+    [
+     0.5,
+     -153.0
+    ],
+    [
+     0.625,
+     -182.0
+    ],
+    [
+     0.75,
+     -212.0
+    ],
+    [
+     0.875,
+     -243.0
+    ],
+    [
+     1.0,
+     -273.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "1:lghandle"
+   ],
+   "property": "b737/controls/gear/lever",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.8836,
+    17.98852
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     10.0
+    ],
+    [
+     1.0,
+     -45.0
+    ],
+    [
+     2.0,
+     -22.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "18:yoke",
+    "18:apdisengage",
+    "18:plane.down",
+    "18:plane.up",
+    "18:sup.001",
+    "18:switch.001",
+    "18:checklist",
+    "18:colum"
+   ],
+   "property": "systems/hydraulic/elevator-manual",
+   "factor": 7.0,
+   "offset": 5.0,
+   "center": [
+    0.539,
+    0.03,
+    17.588
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "18:yoke",
+    "18:apdisengage",
+    "18:plane.down",
+    "18:plane.up",
+    "18:sup.001",
+    "18:switch.001",
+    "18:checklist"
+   ],
+   "property": "systems/hydraulic/aileron-manual",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.539,
+    0.89,
+    17.478
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "table": [
+    [
+     -1.0,
+     -60.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     60.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "19:yoke",
+    "19:apdisengage",
+    "19:plane.down",
+    "19:plane.up",
+    "19:sup.001",
+    "19:switch.001",
+    "19:checklist",
+    "19:colum"
+   ],
+   "property": "systems/hydraulic/elevator-manual",
+   "factor": 7.0,
+   "offset": 5.0,
+   "center": [
+    -0.495,
+    0.035,
+    17.6
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "19:yoke",
+    "19:apdisengage",
+    "19:plane.down",
+    "19:plane.up",
+    "19:sup.001",
+    "19:switch.001",
+    "19:checklist"
+   ],
+   "property": "systems/hydraulic/aileron-manual",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -0.495,
+    0.895,
+    17.49
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "table": [
+    [
+     -1.0,
+     -60.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     60.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "20:RightPedal"
+   ],
+   "property": "controls/flight/rudder",
+   "factor": -0.05,
+   "offset": 0.0,
+   "center": [
+    0.53,
+    0.315,
+    17.89
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "20:LeftPedal"
+   ],
+   "property": "controls/flight/rudder",
+   "factor": 0.05,
+   "offset": 0.0,
+   "center": [
+    0.53,
+    0.315,
+    17.89
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "21:RightPedal"
+   ],
+   "property": "controls/flight/rudder",
+   "factor": -0.05,
+   "offset": 0.0,
+   "center": [
+    -0.48,
+    0.315,
+    17.89
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "21:LeftPedal"
+   ],
+   "property": "controls/flight/rudder",
+   "factor": 0.05,
+   "offset": 0.0,
+   "center": [
+    -0.48,
+    0.315,
+    17.89
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "22:trimwheellh",
+    "22:trimwheelrh"
+   ],
+   "property": "controls/flight/elevator-trim",
+   "factor": -10500.0,
+   "offset": 0.0,
+   "center": [
+    -0.073,
+    0.58573,
+    17.525
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "22:quadone",
+    "22:no1revarm",
+    "22:TOGAbtnL",
+    "22:ATdiscL"
+   ],
+   "property": "controls/engines/engine[0]/throttle",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -0.09,
+    0.65,
+    17.64
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     42.0
+    ],
+    [
+     1.0,
+     -10.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "22:quadtwo",
+    "22:no2revarm",
+    "22:TOGAbtnR",
+    "22:ATdiscR"
+   ],
+   "property": "controls/engines/engine[1]/throttle",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.09,
+    0.65,
+    17.64
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     42.0
+    ],
+    [
+     1.0,
+     -10.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "22:no1revarm"
+   ],
+   "property": "engines/engine[0]/reverser-pos-norm",
+   "factor": 80.0,
+   "offset": 0.0,
+   "center": [
+    0.03463,
+    0.84823,
+    17.65406
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "22:no2revarm"
+   ],
+   "property": "engines/engine[1]/reverser-pos-norm",
+   "factor": 80.0,
+   "offset": 0.0,
+   "center": [
+    0.03463,
+    0.84823,
+    17.65406
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "22:flaparm"
+   ],
+   "property": "controls/flight/flaps",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.09,
+    0.65,
+    17.64
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     -10.0
+    ],
+    [
+     0.125,
+     -0.5
+    ],
+    [
+     0.25,
+     7.0
+    ],
+    [
+     0.375,
+     17.0
+    ],
+    [
+     0.5,
+     24.4
+    ],
+    [
+     0.625,
+     33.5
+    ],
+    [
+     0.75,
+     42.2
+    ],
+    [
+     0.875,
+     53.0
+    ],
+    [
+     1.0,
+     62.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "22:parkbrake_0"
+   ],
+   "property": "controls/gear/brake-parking",
+   "factor": 45.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.66,
+    17.51
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "22:parkbrake_1"
+   ],
+   "property": "controls/gear/brake-parking",
+   "factor": 45.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.66,
+    17.51
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "screens": [
+  {
+   "name": "pfdA",
+   "kind": "pfd",
+   "center": [
+    0.53145,
+    0.83183,
+    17.88427
+   ],
+   "right": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.96593,
+    0.25882
+   ],
+   "width": 0.1674,
+   "height": 0.1622
+  },
+  {
+   "name": "pfdB",
+   "kind": "pfd",
+   "center": [
+    -0.48955,
+    0.83183,
+    17.88427
+   ],
+   "right": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.96593,
+    0.25882
+   ],
+   "width": 0.1674,
+   "height": 0.1622
+  },
+  {
+   "name": "ndL",
+   "kind": "nd",
+   "center": [
+    0.31745,
+    0.8317,
+    17.88475
+   ],
+   "right": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.96593,
+    0.25882
+   ],
+   "width": 0.1674,
+   "height": 0.1622
+  },
+  {
+   "name": "ndR",
+   "kind": "nd",
+   "center": [
+    -0.27655,
+    0.83171,
+    17.88471
+   ],
+   "right": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "up": [
+    0.0,
+    0.96593,
+    0.25882
+   ],
+   "width": 0.1674,
+   "height": 0.1622
+  },
+  {
+   "name": "eicas",
+   "kind": "eicas",
+   "center": [
+    -0.00255,
+    0.83175,
+    17.88455
+   ],
+   "right": [
+    -1.0,
+    0.0,
+    -0.0
+   ],
+   "up": [
+    -0.0,
+    0.96593,
+    0.25882
+   ],
+   "width": 0.1674,
+   "height": 0.1622
+  },
+  {
+   "name": "lower",
+   "kind": "mfd",
+   "center": [
+    0.02045,
+    0.6652,
+    17.76053
+   ],
+   "right": [
+    -1.0,
+    -0.0,
+    -0.0
+   ],
+   "up": [
+    -0.0,
+    0.49242,
+    0.87036
+   ],
+   "width": 0.1674,
+   "height": 0.1622
+  }
+ ]
+}
