@@ -1,5 +1,5 @@
 // Extruded 3D buildings from OpenStreetMap footprints, loaded in tiles around the camera.
-// Each tile becomes one batched Primitive (one draw call, geometry built in Cesium's workers).
+// Each tile becomes one mesh and one draw call, with windows drawn by the shader.
 import * as Cesium from 'cesium';
 import { overpass } from './osm';
 
@@ -17,6 +17,14 @@ const DEFAULT_HEIGHT: Record<string, number> = {
 };
 // Muted facade colours; the per-building pick is stable so tiles don't flicker between loads.
 const PALETTE = ['#c9c3b8', '#b9b4aa', '#d6d0c4', '#a8a59e', '#c2b6a3', '#b3aea6', '#d9d5cc', '#9fa3a6'].map((c) => Cesium.Color.fromCssColorString(c));
+// Window style per building: 0 none (sheds, warehouses), 1 houses, 2 offices and towers.
+const NO_WINDOWS = /^(garage|garages|shed|roof|carport|warehouse|industrial|hangar|parking|silo|storage_tank|service|transformer_tower|hut|cabin|barn|greenhouse|bunker|ruins|construction)$/;
+const HOUSE = /^(house|detached|semidetached_house|terrace|bungalow|residential|farm|static_caravan)$/;
+function styleOf(tags: Record<string, string>, h: number) {
+  if (NO_WINDOWS.test(tags.building)) return 0;
+  if (HOUSE.test(tags.building) || h < 10) return 1;
+  return 2;
+}
 
 function heightOf(tags: Record<string, string>) {
   const num = (v?: string) => { const n = parseFloat(v ?? ''); return isFinite(n) ? n : NaN; };
@@ -74,32 +82,27 @@ export class Buildings {
         return Cesium.Cartographic.fromDegrees(o / wy.geometry.length, a / wy.geometry.length);
       });
       await Cesium.sampleTerrain(this.scene.terrainProvider, 13, centroids).catch(() => {});
-      const instances: Cesium.GeometryInstance[] = [];
+      // One mesh per tile in a local east-north-up frame at the tile centre, so float positions stay precise.
+      const center = Cesium.Cartesian3.fromDegrees(t.lon, t.lat);
+      const frame = Cesium.Transforms.eastNorthUpToFixedFrame(center);
+      const mesh = new MeshBuilder();
+      const mLat = 110540, mLon = 111320 * Math.cos(Cesium.Math.toRadians(t.lat));
+      let built = 0;
       ways.forEach((wy, k) => {
-        const pts = wy.geometry.map((g: any) => Cesium.Cartesian3.fromDegrees(g.lon, g.lat));
-        if (pts.length > 1 && Cesium.Cartesian3.equalsEpsilon(pts[0], pts[pts.length - 1], 0, 0.01)) pts.pop();
-        if (pts.length < 3) return;
+        const pts = wy.geometry.map((g: any) => new Cesium.Cartesian2((g.lon - t.lon) * mLon, (g.lat - t.lat) * mLat));
         const base = centroids[k].height ?? 0;
         const { h, minH } = heightOf(wy.tags);
-        // Sink the base a few metres so sloped ground never shows a gap under the walls.
-        instances.push(new Cesium.GeometryInstance({
-          geometry: new Cesium.PolygonGeometry({
-            polygonHierarchy: new Cesium.PolygonHierarchy(pts), height: base + (minH || -3), extrudedHeight: base + h,
-            vertexFormat: Cesium.PerInstanceColorAppearance.VERTEX_FORMAT,
-          }),
-          attributes: { color: Cesium.ColorGeometryInstanceAttribute.fromColor(PALETTE[wy.id % PALETTE.length]) },
-        }));
+        if (mesh.building(pts, base, minH, h, PALETTE[wy.id % PALETTE.length], styleOf(wy.tags, h), (wy.id % 997) * 7.31)) built++;
       });
-      if (!instances.length || !this.tiles.has(t.key)) return;
+      if (!built || !this.tiles.has(t.key)) return;
       const prim = new Cesium.Primitive({
-        geometryInstances: instances,
-        appearance: new Cesium.PerInstanceColorAppearance({ flat: false, translucent: false, closed: true }),
-        asynchronous: true, releaseGeometryInstances: true, allowPicking: false, compressVertices: true,
-        shadows: Cesium.ShadowMode.DISABLED,
+        geometryInstances: new Cesium.GeometryInstance({ geometry: mesh.geometry() }),
+        appearance: buildingAppearance(), modelMatrix: frame,
+        asynchronous: false, allowPicking: false, compressVertices: false, shadows: Cesium.ShadowMode.DISABLED,
       });
-      (prim as any)._gpCount = instances.length;
+      (prim as any)._gpCount = built;
       t.prim = this.scene.primitives.add(prim);
-      this.count += instances.length;
+      this.count += built;
     } catch (e) {
       t.failedAt = performance.now();
       console.warn('[buildings] tile failed', t.key, e);
@@ -107,4 +110,195 @@ export class Buildings {
       t.loading = false; this.busy = false;
     }
   }
+}
+
+/** Smallest rectangle around a footprint (edge-aligned search), if the footprint fills most of it. */
+function boxOf(p: Cesium.Cartesian2[], area: number): Cesium.Cartesian2[] | null {
+  let best: Cesium.Cartesian2[] | null = null, bestA = Infinity;
+  for (let i = 0; i < p.length; i++) {
+    const a = p[i], b = p[(i + 1) % p.length];
+    const len = Cesium.Cartesian2.distance(a, b);
+    if (len < 0.5) continue;
+    const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len;
+    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+    for (const q of p) {
+      const u = q.x * ux + q.y * uy, v = -q.x * uy + q.y * ux;
+      u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v);
+    }
+    const A = (u1 - u0) * (v1 - v0);
+    if (A < bestA) {
+      bestA = A;
+      const at = (u: number, v: number) => new Cesium.Cartesian2(u * ux - v * uy, u * uy + v * ux);
+      best = [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)];
+    }
+  }
+  return best && area / bestA > 0.82 ? best : null;
+}
+
+const ROOFS = ['#8a4b3c', '#6e6a66', '#5b4a42', '#7d5a45', '#4f5359', '#94634c'].map((c) => {
+  const x = Cesium.Color.fromCssColorString(c); return [x.red, x.green, x.blue];
+});
+
+/** Builds walls and flat roofs for many footprints into one geometry. Walls carry (metres along the
+ * wall, metres above ground) texture coordinates so the shader can draw windows. */
+class MeshBuilder {
+  private pos: number[] = []; private nrm: number[] = []; private st: number[] = [];
+  private col: number[] = []; private info: number[] = []; private idx: number[] = [];
+
+  building(ring: Cesium.Cartesian2[], base: number, minH: number, h: number, color: Cesium.Color, style: number, seed: number) {
+    const pts = ring.slice();
+    if (pts.length > 1 && Cesium.Cartesian2.distance(pts[0], pts[pts.length - 1]) < 0.05) pts.pop();
+    if (pts.length < 3) return false;
+    let area = 0;
+    for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; area += a.x * b.y - b.x * a.y; }
+    if (Math.abs(area) < 4) return false;
+    if (area < 0) pts.reverse(); // counter-clockwise, so the outward side of each wall is on its right
+    // Sink the base a few metres so sloped ground never shows a gap under the walls.
+    const z0 = base + (minH || -3), z1 = base + h;
+    const c = [color.red, color.green, color.blue];
+    const roof = c.map((x) => x * 0.72);
+    let u = seed;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      const len = Cesium.Cartesian2.distance(a, b);
+      if (len < 0.05) continue;
+      const nx = (b.y - a.y) / len, ny = -(b.x - a.x) / len;
+      const v = this.pos.length / 3;
+      for (const [p, z, su] of [[a, z0, u], [b, z0, u + len], [b, z1, u + len], [a, z1, u]] as [Cesium.Cartesian2, number, number][]) {
+        this.pos.push(p.x, p.y, z); this.nrm.push(nx, ny, 0); this.st.push(su, z - base);
+        this.col.push(...c); this.info.push(h, style, seed);
+      }
+      this.idx.push(v, v + 1, v + 2, v, v + 2, v + 3);
+      u += len;
+    }
+    if (style === 1 && pts.length <= 12) {
+      const box = pts.length === 4 ? pts : boxOf(pts, Math.abs(area) / 2);
+      if (box && this.gable(box, z1, h, seed, c)) return true;
+    }
+    const tri = Cesium.PolygonPipeline.triangulate(pts);
+    const v = this.pos.length / 3;
+    for (const p of pts) {
+      this.pos.push(p.x, p.y, z1); this.nrm.push(0, 0, 1); this.st.push(p.x, -1);
+      this.col.push(...roof); this.info.push(h, 0, seed);
+    }
+    for (const i of tri) this.idx.push(v + i);
+    return true;
+  }
+
+  /** Gabled roof over a near-rectangular house, ridge along the long side. */
+  private gable(p: Cesium.Cartesian2[], z1: number, h: number, seed: number, wall: number[]) {
+    const e = (i: number) => Cesium.Cartesian2.subtract(p[(i + 1) % 4], p[i % 4], new Cesium.Cartesian2());
+    for (let i = 0; i < 4; i++) {
+      const a = e(i), b = e(i + 1);
+      if (Math.abs(Cesium.Cartesian2.dot(a, b)) > 0.2 * Cesium.Cartesian2.magnitude(a) * Cesium.Cartesian2.magnitude(b)) return false;
+    }
+    // Rotate so p0->p1 is a short side.
+    if (Cesium.Cartesian2.magnitude(e(0)) > Cesium.Cartesian2.magnitude(e(1))) p = [p[1], p[2], p[3], p[0]];
+    const [a, b, c, d] = p;
+    const short = Cesium.Cartesian2.distance(a, b);
+    if (short > 16) return false;
+    const rise = Math.min(short * 0.38, 4);
+    const mid = (x: Cesium.Cartesian2, y: Cesium.Cartesian2) => new Cesium.Cartesian2((x.x + y.x) / 2, (x.y + y.y) / 2);
+    const m1 = mid(a, b), m2 = mid(c, d), zr = z1 + rise;
+    const roof = ROOFS[Math.floor(seed) % ROOFS.length];
+    const face = (q: [number, number, number][], col: number[], style: number) => {
+      const [p0, p1, p2] = q.map((x) => new Cesium.Cartesian3(...x));
+      const n = Cesium.Cartesian3.normalize(Cesium.Cartesian3.cross(Cesium.Cartesian3.subtract(p1, p0, new Cesium.Cartesian3()),
+        Cesium.Cartesian3.subtract(p2, p0, new Cesium.Cartesian3()), new Cesium.Cartesian3()), new Cesium.Cartesian3());
+      const v = this.pos.length / 3;
+      for (const x of q) { this.pos.push(...x); this.nrm.push(n.x, n.y, n.z); this.st.push(0, -1); this.col.push(...col); this.info.push(h, style, seed); }
+      this.idx.push(v, v + 1, v + 2);
+      if (q.length === 4) this.idx.push(v, v + 2, v + 3);
+    };
+    // Counter-clockwise footprint: b->c and d->a are the long sides.
+    face([[b.x, b.y, z1], [c.x, c.y, z1], [m2.x, m2.y, zr], [m1.x, m1.y, zr]], roof, 0);
+    face([[d.x, d.y, z1], [a.x, a.y, z1], [m1.x, m1.y, zr], [m2.x, m2.y, zr]], roof, 0);
+    face([[a.x, a.y, z1], [b.x, b.y, z1], [m1.x, m1.y, zr]], wall, 0);
+    face([[c.x, c.y, z1], [d.x, d.y, z1], [m2.x, m2.y, zr]], wall, 0);
+    return true;
+  }
+
+  geometry() {
+    const n = this.pos.length / 3;
+    const attr = (values: ArrayLike<number> & ArrayBufferView, size: number, type = Cesium.ComponentDatatype.FLOAT) =>
+      new Cesium.GeometryAttribute({ componentDatatype: type, componentsPerAttribute: size, values: values as any });
+    return new Cesium.Geometry({
+      attributes: {
+        position: attr(new Float64Array(this.pos), 3, Cesium.ComponentDatatype.DOUBLE),
+        normal: attr(new Float32Array(this.nrm), 3),
+        st: attr(new Float32Array(this.st), 2),
+        color: attr(new Float32Array(this.col), 3),
+        info: attr(new Float32Array(this.info), 3),
+      } as any,
+      indices: n > 65535 ? new Uint32Array(this.idx) : new Uint16Array(this.idx),
+      primitiveType: Cesium.PrimitiveType.TRIANGLES,
+      boundingSphere: Cesium.BoundingSphere.fromVertices(this.pos),
+    });
+  }
+}
+
+const VS = `
+in vec3 position3DHigh;
+in vec3 position3DLow;
+in vec3 normal;
+in vec2 st;
+in vec3 color;
+in vec3 info;
+in float batchId;
+out vec3 v_normalEC;
+out vec2 v_st;
+out vec3 v_color;
+out vec3 v_info;
+out float v_wall;
+void main() {
+  vec4 p = czm_computePosition();
+  v_normalEC = czm_normal * normal;
+  v_st = st; v_color = color; v_info = info; v_wall = 1.0 - normal.z;
+  gl_Position = czm_modelViewProjectionRelativeToEye * p;
+}`;
+
+// Windows: a grid of panes on every wall, dark glass by day and a random share lit warm at night.
+// Far away the grid fades to its average so it doesn't shimmer.
+const FS = `
+in vec3 v_normalEC;
+in vec2 v_st;
+in vec3 v_color;
+in vec3 v_info;
+in float v_wall;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+void main() {
+  vec3 n = normalize(v_normalEC);
+  vec3 upWC = normalize((czm_model * vec4(0.0, 0.0, 1.0, 0.0)).xyz);
+  float day = smoothstep(-0.1, 0.12, dot(normalize(czm_sunDirectionWC), upWC));
+  float sun = max(dot(n, czm_lightDirectionEC), 0.0) * day;
+  vec3 col = v_color * (0.16 + 0.22 * day + 0.62 * sun);
+  float style = v_info.y;
+  if (v_wall > 0.5 && style > 0.5) {
+    bool office = style > 1.5;
+    float levelH = office ? 3.5 : 2.9, bayW = office ? 2.2 : 3.4;
+    vec2 cell = vec2(v_st.x / bayW, (v_st.y - (office ? 0.6 : 0.9)) / levelH);
+    vec2 f = fract(cell), id = floor(cell);
+    vec2 lo = office ? vec2(0.08, 0.18) : vec2(0.25, 0.3), hi = office ? vec2(0.92, 0.92) : vec2(0.75, 0.78);
+    float pane = step(lo.x, f.x) * step(f.x, hi.x) * step(lo.y, f.y) * step(f.y, hi.y);
+    float inside = step(0.0, cell.y) * step(v_st.y, v_info.x - 1.2);
+    float fill = (hi.x - lo.x) * (hi.y - lo.y);
+    float fw = max(fwidth(cell.x), fwidth(cell.y));
+    float w = mix(pane, fill, clamp(fw * 1.6 - 0.4, 0.0, 1.0)) * inside;
+    float lit = step(office ? 0.62 : 0.5, hash(id + v_info.z));
+    vec3 glass = mix(vec3(0.05, 0.06, 0.08), vec3(0.22, 0.28, 0.34), day) + vec3(0.1) * sun;
+    vec3 light = vec3(1.0, 0.78, 0.45) * (0.75 + 0.5 * hash(id.yx + v_info.z)) * (1.0 - day);
+    float far = clamp(fw * 1.6 - 0.4, 0.0, 1.0);
+    vec3 pcol = glass + light * mix(lit, 0.4, far);
+    col = mix(col, pcol, w);
+  }
+  out_FragColor = vec4(col, 1.0);
+}`;
+
+let appearance: Cesium.Appearance | null = null;
+function buildingAppearance() {
+  appearance ??= new Cesium.Appearance({
+    vertexShaderSource: VS, fragmentShaderSource: FS, translucent: false, closed: false,
+    renderState: { depthTest: { enabled: true }, depthMask: true, cull: { enabled: false } },
+  } as any);
+  return appearance;
 }
