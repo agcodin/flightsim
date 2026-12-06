@@ -1,0 +1,4 @@
+node_modules
+.venv
+dist
+vendor/jsbsim/build-wasm
