@@ -26,9 +26,11 @@ export class QualityManager {
   private get preset() { return PRESETS[this.quality]; }
   private get maxRatio() { return Math.min(this.preset.maxScale, devicePixelRatio); }
 
-  cycle() {
-    this.quality = ORDER[(ORDER.indexOf(this.quality) + 1) % ORDER.length];
-    localStorage.setItem('quality', this.quality);
+  cycle() { this.set(ORDER[(ORDER.indexOf(this.quality) + 1) % ORDER.length]); }
+
+  set(q: Quality) {
+    this.quality = q;
+    localStorage.setItem('quality', q);
     this.apply();
   }
 

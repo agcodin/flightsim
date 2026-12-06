@@ -5,7 +5,7 @@ Starting at a model XML it follows nested <model><path> entries, adds up their
 
 usage: fg_fetch.py owner/repo Aircraft/Name Models/root.xml out_dir [skip_regex] [--dry]
 """
-import json, re, sys, pathlib, urllib.request, posixpath
+import json, os, re, sys, pathlib, urllib.request, posixpath
 import xml.etree.ElementTree as ET
 
 repo, fg_prefix, root_xml, out = sys.argv[1:5]
@@ -24,7 +24,7 @@ def get(path):
 def resolve(path, base_dir):
     path = path.strip()
     if path.startswith('Aircraft/'):
-        p = path.split('/', 2)[2]
+        p = os.environ.get('FG_SUBDIR', '') + path.split('/', 2)[2]
     else:
         p = posixpath.normpath(posixpath.join(base_dir, path))
     return p if p in files else None

@@ -10,13 +10,16 @@ import { maybeProfile } from './profiler';
 import { QualityManager } from './quality';
 import { AircraftLights } from './aircraftLights';
 import { startAirportLights } from './lighting/airportLights.js';
+import { AIRCRAFT, aircraftById, type AircraftDef } from './aircraft';
+import { TopBar, type App, type Placement } from './ui/topbar';
+import { loadSession, saveSession } from './session';
 
-const START = { airport: 'KEWR', runway: '22R' };
 const FT = 0.3048;
 
 async function main() {
   maybeProfile();
   const loading = document.getElementById('loading')!;
+  const session = loadSession();
   const viewer = new Cesium.Viewer('globe', {
     baseLayer: Cesium.ImageryLayer.fromProviderAsync(
       Cesium.ArcGisMapServerImageryProvider.fromUrl(
@@ -37,43 +40,32 @@ async function main() {
   scene.fog.enabled = true;
   scene.screenSpaceCameraController.enableInputs = false;
   (viewer.cesiumWidget.creditContainer as HTMLElement).style.display = 'block';
+  if (session.hourOffset) viewer.clock.currentTime = Cesium.JulianDate.addHours(viewer.clock.currentTime, session.hourOffset, new Cesium.JulianDate());
 
-  const fdm = new FDM();
-  const [, start] = await Promise.all([fdm.init('777-300ER'), runwayStart(START.airport, START.runway)]);
-
-  // Terrain height at the start point, at full detail, before the aircraft is placed.
   const terrainAt = async (lat: number, lon: number) => {
     const [c] = await Cesium.sampleTerrainMostDetailed(scene.terrainProvider, [Cesium.Cartographic.fromDegrees(lon, lat)]);
     return c.height ?? 0;
   };
-  let groundM = await terrainAt(start.lat, start.lon);
-  fdm.placeOnGround(start.lat, start.lon, start.heading, groundM);
 
-  const model = await Cesium.Model.fromGltfAsync({ url: '/models/777-300ER/model.gltf', scene, backFaceCulling: false });
-  scene.primitives.add(model);
-  const acLights = new AircraftLights(scene, model, viewer.clock);
+  let ac: AircraftDef = aircraftById(session.aircraft);
+  const fdm = new FDM();
+  const rs = await runwayStart(session.airport, session.runway).catch(() => runwayStart('KEWR', '22R'));
+  let place: Placement = { kind: 'runway', airport: rs.airport, label: rs.runway, lat: rs.lat, lon: rs.lon, heading: rs.heading };
+  await fdm.load(ac);
+  let groundM = await terrainAt(place.lat, place.lon);
+  fdm.placeOnGround(place.lat, place.lon, place.heading, groundM);
 
-  const controls = new Controls();
+  const loadModel = (a: AircraftDef) => Cesium.Model.fromGltfAsync({ url: `/models/${a.id}/model.gltf`, scene, backFaceCulling: false });
+  let model = scene.primitives.add(await loadModel(ac)) as Cesium.Model;
+  const acLights = new AircraftLights(scene, model, viewer.clock, ac);
+
+  const controls = new Controls(ac);
   const cam = new ChaseCamera(scene);
+  cam.setAircraft(ac.eye, ac.chaseRange);
   const hud = new Hud(document.getElementById('hud')!);
   const help = document.getElementById('help')!;
   help.textContent = HELP;
   let paused = false;
-  controls.onAction = (a) => {
-    if (a === 'c') cam.cycle();
-    else if (a === 'p') paused = !paused;
-    else if (a === 'q') quality.cycle();
-    else if (a === 'o') buildings.enabled = !buildings.enabled;
-    else if (a === 'i') traffic.enabled = !traffic.enabled;
-    else if (a === 'k') traffic.renderer.showLabels = !traffic.renderer.showLabels;
-    else if (a === 'h') help.hidden = !help.hidden;
-    else if (a === 'l') { const order = ['auto', 'on', 'off'] as const; lights.settings.lights = order[(order.indexOf(lights.settings.lights) + 1) % 3]; lights.refresh(); }
-    else if (a === 't') viewer.clock.currentTime = Cesium.JulianDate.addHours(viewer.clock.currentTime, 1, new Cesium.JulianDate());
-    else if (a === 'reset') {
-      fdm.placeOnGround(start.lat, start.lon, start.heading, groundM);
-      Object.assign(controls, { throttle: 0, trim: 0, parkingBrake: true, gearDown: true, reverse: false, speedbrake: 0 });
-    }
-  };
 
   // Runway, taxiway, approach and street lights plus taxiway signs from OpenStreetMap around the aircraft.
   const lights = startAirportLights({
@@ -81,16 +73,101 @@ async function main() {
     getLLA: () => [fdm.get('position/lat-geod-deg'), fdm.get('position/long-gc-deg'), fdm.get('position/h-sl-ft') * FT],
     getGroundElevation: () => groundM,
   });
-
+  if (session.lights) { lights.settings.lights = session.lights; lights.refresh(); }
 
   const buildings = new Buildings(scene);
-  const traffic = new TrafficManager(scene, START.airport);
-  runwayEnds(START.airport).then((ends) => traffic.setRunways(ends, START.runway));
-  let slowTimer = 0;
+  buildings.enabled = session.buildings ?? true;
+  const traffic = new TrafficManager(scene, place.airport);
+  traffic.enabled = session.traffic ?? true;
+  const setTrafficAirport = (icao: string, runway?: string) =>
+    runwayEnds(icao).then((ends) => traffic.setAirport(icao, ends, runway ?? longest(ends), { lat: place.lat, lon: place.lon }));
+  const longest = (ends: { ident: string; lengthM: number }[]) => [...ends].sort((a, b) => b.lengthM - a.lengthM)[0]?.ident ?? '';
+  setTrafficAirport(place.airport, place.kind === 'runway' ? place.label : undefined);
 
+  const persist = () => saveSession({
+    aircraft: ac.id, airport: place.airport, runway: place.kind === 'runway' ? place.label : '',
+    lights: lights.settings.lights, buildings: buildings.enabled, traffic: traffic.enabled, hourOffset: session.hourOffset,
+  });
+
+  const app: App = {
+    viewer, aircraftList: AIRCRAFT,
+    get aircraft() { return ac; },
+    get placement() { return place; },
+    get paused() { return paused; },
+    setPaused(p) { paused = p; },
+    position: () => ({ lat: fdm.get('position/lat-geod-deg'), lon: fdm.get('position/long-gc-deg'), heading: (fdm.get('attitude/psi-deg') + 360) % 360, altFt: fdm.get('position/h-sl-ft'), kts: fdm.get('velocities/vc-kts') }),
+    traffic: () => traffic.list(),
+    async setAircraft(id) {
+      const next = aircraftById(id);
+      if (next.id === ac.id) return;
+      paused = true;
+      const m = await loadModel(next);
+      await fdm.load(next);
+      scene.primitives.remove(model);
+      model = scene.primitives.add(m) as Cesium.Model;
+      ac = next;
+      acLights.setAircraft(model, ac);
+      controls.setAircraft(ac);
+      cam.setAircraft(ac.eye, ac.chaseRange);
+      await app.placeAt(place);
+      paused = false;
+      persist();
+    },
+    async placeAt(p) {
+      place = p;
+      if (p.kind === 'air') {
+        groundM = await terrainAt(p.lat, p.lon).catch(() => groundM);
+        fdm.placeInAir(p.lat, p.lon, p.heading, Math.max(p.altFt ?? 3000, groundM / FT + 1000), p.kts ?? ac.vref + 60, groundM);
+        controls.setAircraft(ac);
+        Object.assign(controls, { gearDown: false, parkingBrake: false, throttle: ac.kind === 'piston' ? 0.75 : 0.6, flapIndex: 0 });
+      } else {
+        groundM = await terrainAt(p.lat, p.lon);
+        fdm.placeOnGround(p.lat, p.lon, p.heading, groundM);
+        controls.setAircraft(ac);
+        if (p.kind === 'gate') controls.flapIndex = 0;
+      }
+      setTrafficAirport(p.airport, p.kind === 'runway' ? p.label : undefined);
+      persist();
+    },
+    settings: {
+      get quality() { return quality.quality; }, set quality(v) { quality.set(v); },
+      get lights() { return lights.settings.lights; }, set lights(v) { lights.settings.lights = v; lights.refresh(); persist(); },
+      get buildings() { return buildings.enabled; }, set buildings(v) { buildings.enabled = v; persist(); },
+      get traffic() { return traffic.enabled; }, set traffic(v) { traffic.enabled = v; persist(); },
+      get labels() { return traffic.renderer.showLabels; }, set labels(v) { traffic.renderer.showLabels = v; },
+      get hour() { return session.hourOffset ?? 0; },
+      set hour(v) {
+        const d = v - (session.hourOffset ?? 0); session.hourOffset = v;
+        viewer.clock.currentTime = Cesium.JulianDate.addHours(viewer.clock.currentTime, d, new Cesium.JulianDate()); persist();
+      },
+      get camera() { return cam.mode; }, set camera(v) { cam.mode = v; },
+      get hud() { return !hudEl.hidden; }, set hud(v) { hudEl.hidden = !v; },
+    },
+  };
+  const hudEl = document.getElementById('hud')!;
+  const topbar = new TopBar(app);
+
+  controls.onAction = (a) => {
+    if (a === 'c') cam.cycle();
+    else if (a === 'p') paused = !paused;
+    else if (a === 'q') quality.cycle();
+    else if (a === 'o') app.settings.buildings = !buildings.enabled;
+    else if (a === 'i') app.settings.traffic = !traffic.enabled;
+    else if (a === 'k') traffic.renderer.showLabels = !traffic.renderer.showLabels;
+    else if (a === 'h') help.hidden = !help.hidden;
+    else if (a === 'm') topbar.toggle('map');
+    else if (a === 'l') { const order = ['auto', 'on', 'off'] as const; app.settings.lights = order[(order.indexOf(lights.settings.lights) + 1) % 3]; }
+    else if (a === 't') app.settings.hour = (app.settings.hour + 1) % 24;
+    else if (a === 'Escape') topbar.closeAll();
+    else if (a === 'reset') app.placeAt(place);
+  };
+
+  let slowTimer = 0;
   // Aircraft pose, reused every frame.
   const pos = new Cesium.Cartesian3();
   const hpr = new Cesium.HeadingPitchRoll();
+  const frame = new Cesium.Matrix4();
+  const offset = new Cesium.Cartesian3();
   let terrainTimer = 0;
   let sampling = false;
   let last = performance.now();
@@ -122,17 +199,22 @@ async function main() {
     hpr.heading = fdm.get('attitude/psi-rad') - Math.PI / 2;
     hpr.pitch = fdm.get('attitude/theta-rad');
     hpr.roll = fdm.get('attitude/phi-rad');
-    Cesium.Transforms.headingPitchRollToFixedFrame(pos, hpr, Cesium.Ellipsoid.WGS84, Cesium.Transforms.eastNorthUpToFixedFrame, model.modelMatrix);
+    Cesium.Transforms.headingPitchRollToFixedFrame(pos, hpr, Cesium.Ellipsoid.WGS84, Cesium.Transforms.eastNorthUpToFixedFrame, frame);
+    // The glTF origin sits at an offset from JSBSim's reference point (model frame: forward, left, up).
+    const mo = ac.modelOffset;
+    Cesium.Matrix4.multiplyByTranslation(frame, Cesium.Cartesian3.fromElements(mo[2], mo[0], mo[1], offset), model.modelMatrix);
     const gear = model.ready ? model.getNode('gear') : undefined;
     if (gear) gear.show = fdm.get('gear/gear-pos-norm') > 0.02;
+    const onGround = fdm.get('gear/unit[1]/WOW') > 0 || fdm.get('gear/unit[2]/WOW') > 0;
     acLights.update(dt, pos, {
-      ias: fdm.get('velocities/vc-kts'), onGround: fdm.get('gear/unit[1]/WOW') > 0 || fdm.get('gear/unit[2]/WOW') > 0,
-      gearDown: fdm.get('gear/gear-pos-norm') > 0.9, enginesOn: fdm.get('propulsion/engine[0]/n1') > 15,
+      ias: fdm.get('velocities/vc-kts'), onGround,
+      gearDown: fdm.get('gear/gear-pos-norm') > 0.9,
+      enginesOn: ac.kind === 'piston' ? fdm.get('propulsion/engine[0]/engine-rpm') > 400 : fdm.get('propulsion/engine[0]/n1') > 15,
     });
     lights.setSpots(acLights.spots());
     traffic.update(paused ? 0 : dt, {
       id: 'player', lat: fdm.get('position/lat-geod-deg'), lon: fdm.get('position/long-gc-deg'),
-      alt: fdm.get('position/h-sl-ft') * FT, onGround: fdm.get('gear/unit[1]/WOW') > 0,
+      alt: fdm.get('position/h-sl-ft') * FT, onGround,
     }, scene.camera.positionWC, acLights.day);
     if ((slowTimer -= dt) <= 0) {
       slowTimer = 0.5;
@@ -143,11 +225,12 @@ async function main() {
     frameTimes.push(dt * 1000);
     quality.frame(dt * 1000);
     if (frameTimes.length > 60) frameTimes.shift();
-    hud.update(fdm, controls, start, frameTimes, paused, quality, `${traffic.status}   buildings ${buildings.count}`);
+    hud.update(ac, fdm, controls, place, frameTimes, paused, quality, `${traffic.status}   buildings ${buildings.count}`);
+    topbar.frame(dt);
   });
 
   loading.remove();
-  Object.assign(window, { viewer, fdm, controls, model, Cesium, lights, traffic, buildings });
+  Object.assign(window, { viewer, fdm, controls, get model() { return model; }, Cesium, lights, traffic, buildings, app });
 }
 
 main().catch((e) => {

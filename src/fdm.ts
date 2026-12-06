@@ -1,12 +1,9 @@
 // Runs JSBSim (compiled to WebAssembly) at a fixed rate, decoupled from the render loop.
 
-const FILES = [
-  'aircraft/777-300ER/777-300ER.xml',
-  'engine/GE90-115B.xml',
-  'engine/direct.xml',
-];
+import type { AircraftDef } from './aircraft';
 
 export interface JSBSim {
+  delete(): void;
   load(model: string): boolean;
   get(name: string): number;
   set(name: string, v: number): boolean;
@@ -20,20 +17,32 @@ const MAX_STEPS_PER_FRAME = PHYSICS_HZ / 4; // never try to catch up more than 2
 
 export class FDM {
   sim!: JSBSim;
+  ac!: AircraftDef;
+  private M: any;
+  private written = new Set<string>();
   private acc = 0;
   lastStepMs = 0;
 
-  async init(model: string) {
-    const { default: create } = await import('./wasm/jsbsim.mjs');
-    const M = await create({ locateFile: (f: string) => '/wasm/' + f, print: () => {}, printErr: console.warn });
-    const texts = await Promise.all(FILES.map((f) => fetch('/fdm/' + f).then((r) => r.text())));
-    FILES.forEach((f, i) => {
+  /** Loads an aircraft, replacing the current one. The WASM module is created once and reused. */
+  async load(ac: AircraftDef) {
+    if (!this.M) {
+      const { default: create } = await import('./wasm/jsbsim.mjs');
+      this.M = await create({ locateFile: (f: string) => '/wasm/' + f, print: () => {}, printErr: console.warn });
+    }
+    const M = this.M;
+    const todo = ac.files.filter((f) => !this.written.has(f));
+    const texts = await Promise.all(todo.map((f) => fetch('/fdm/' + f).then((r) => r.text())));
+    todo.forEach((f, i) => {
       M.FS.mkdirTree('/jsb/' + f.slice(0, f.lastIndexOf('/')));
       M.FS.writeFile('/jsb/' + f, texts[i]);
+      this.written.add(f);
     });
-    this.sim = new M.Sim();
-    if (!this.sim.load(model)) throw new Error('JSBSim could not load ' + model);
-    this.sim.setDt(1 / PHYSICS_HZ);
+    const sim: JSBSim = new M.Sim();
+    if (!sim.load(ac.id)) { sim.delete(); throw new Error('JSBSim could not load ' + ac.id); }
+    sim.setDt(1 / PHYSICS_HZ);
+    this.sim?.delete();
+    this.sim = sim;
+    this.ac = ac;
   }
 
   get(p: string) { return this.sim.get(p); }
@@ -45,19 +54,46 @@ export class FDM {
     s.set('ic/lat-geod-deg', lat);
     s.set('ic/long-gc-deg', lon);
     s.set('ic/terrain-elevation-ft', terrainM * 3.28084);
-    // CG sits 15.5 ft above the wheel contact points; starting lower would launch the aircraft off its gear.
-    s.set('ic/h-agl-ft', 15.6);
+    // Start with the wheels just touching: starting lower would launch the aircraft off its compressed gear.
+    s.set('ic/h-agl-ft', this.ac.startAglFt);
     s.set('ic/psi-true-deg', headingDeg);
     s.set('ic/vc-kts', 0);
     s.set('ic/theta-deg', 0);
     s.set('ic/phi-deg', 0);
     s.runIC();
-    for (let e = 0; e < 2; e++) s.set(`propulsion/engine[${e}]/set-running`, 1);
+    for (let e = 0; e < this.ac.engines; e++) s.set(`propulsion/engine[${e}]/set-running`, 1);
+    if (this.ac.kind === 'piston') {
+      // A piston engine needs about 3 s of cranking with the throttle cracked open before it catches.
+      s.set('fcs/mixture-cmd-norm', 1); s.set('propulsion/magneto_cmd', 3); s.set('propulsion/starter_cmd', 1);
+      s.set('fcs/throttle-cmd-norm', 0.15);
+    }
     s.set('gear/gear-cmd-norm', 1);
     s.set('gear/gear-pos-norm', 1);
     // Let the gear settle before the first frame.
     s.set('fcs/left-brake-cmd-norm', 1); s.set('fcs/right-brake-cmd-norm', 1);
-    s.step(PHYSICS_HZ * 2);
+    s.step(PHYSICS_HZ * (this.ac.kind === 'piston' ? 4 : 2));
+    s.set('propulsion/starter_cmd', 0);
+    this.acc = 0;
+  }
+
+  /** Starts in flight, level, gear up, at a height above sea level and an indicated airspeed. */
+  placeInAir(lat: number, lon: number, headingDeg: number, altFt: number, kts: number, terrainM: number) {
+    const s = this.sim;
+    s.set('ic/lat-geod-deg', lat);
+    s.set('ic/long-gc-deg', lon);
+    s.set('ic/terrain-elevation-ft', terrainM * 3.28084);
+    s.set('ic/h-sl-ft', altFt);
+    s.set('ic/psi-true-deg', headingDeg);
+    s.set('ic/vc-kts', kts);
+    s.set('ic/gamma-deg', 0);
+    s.set('ic/theta-deg', 2);
+    s.set('ic/phi-deg', 0);
+    s.runIC();
+    for (let e = 0; e < this.ac.engines; e++) s.set(`propulsion/engine[${e}]/set-running`, 1);
+    if (this.ac.kind === 'piston') { s.set('fcs/mixture-cmd-norm', 1); s.set('propulsion/magneto_cmd', 3); }
+    s.set('gear/gear-cmd-norm', 0);
+    s.set('gear/gear-pos-norm', 0);
+    s.set('fcs/left-brake-cmd-norm', 0); s.set('fcs/right-brake-cmd-norm', 0);
     this.acc = 0;
   }
 

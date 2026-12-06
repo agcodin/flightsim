@@ -1,0 +1,249 @@
+// Top menu bar with the aircraft picker, location picker, nav map and settings.
+import type * as Cesium from 'cesium';
+import type { AircraftDef } from '../aircraft';
+import type { Traffic } from '../traffic/types';
+import type { Quality } from '../quality';
+import { airportIndex, runwayStart, type AirportInfo } from '../airports';
+import { airportLayout } from '../airportData';
+import { NavMap } from './map';
+
+export interface Placement {
+  kind: 'runway' | 'gate' | 'air';
+  airport: string; label: string;
+  lat: number; lon: number; heading: number;
+  altFt?: number; kts?: number;
+}
+
+export interface App {
+  viewer: Cesium.Viewer;
+  aircraftList: AircraftDef[];
+  readonly aircraft: AircraftDef;
+  readonly placement: Placement;
+  readonly paused: boolean;
+  setPaused(p: boolean): void;
+  position(): { lat: number; lon: number; heading: number; altFt: number; kts: number };
+  traffic(): Traffic[];
+  setAircraft(id: string): Promise<void>;
+  placeAt(p: Placement): Promise<void>;
+  settings: {
+    quality: Quality; lights: 'auto' | 'on' | 'off'; buildings: boolean; traffic: boolean; labels: boolean;
+    hour: number; camera: 'chase' | 'cockpit'; hud: boolean;
+  };
+}
+
+type PanelName = 'aircraft' | 'location' | 'map' | 'settings' | 'help';
+
+const h = <K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, any> = {}, ...kids: (Node | string)[]) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : v);
+  }
+  el.append(...kids);
+  return el;
+};
+
+export class TopBar {
+  private bar: HTMLElement;
+  private panels = new Map<PanelName, HTMLElement>();
+  private buttons = new Map<PanelName, HTMLElement>();
+  private status: HTMLElement;
+  private map: NavMap | null = null;
+  private busy: HTMLElement;
+
+  constructor(private app: App) {
+    this.bar = h('nav', { id: 'topbar' });
+    const brand = h('div', { class: 'brand' }, h('span', { class: 'logo' }, '✈'), 'FlightSim');
+    this.bar.append(brand);
+    const items: [PanelName, string][] = [['aircraft', 'Aircraft'], ['location', 'Location'], ['map', 'Map'], ['settings', 'Settings'], ['help', 'Keys']];
+    for (const [name, label] of items) {
+      const b = h('button', { class: 'tb', onclick: () => this.toggle(name) }, label);
+      this.buttons.set(name, b);
+      this.bar.append(b);
+    }
+    this.status = h('div', { class: 'status' });
+    this.busy = h('div', { id: 'busy', hidden: true }, 'Loading…');
+    this.bar.append(h('div', { class: 'spacer' }), this.status,
+      h('button', { class: 'tb icon', title: 'Pause (P)', onclick: () => this.app.setPaused(!this.app.paused) }, '❚❚'));
+    document.body.append(this.bar, this.busy);
+    this.panels.set('aircraft', this.aircraftPanel());
+    this.panels.set('location', this.locationPanel());
+    this.panels.set('map', this.mapPanel());
+    this.panels.set('settings', this.settingsPanel());
+    this.panels.set('help', this.helpPanel());
+    for (const p of this.panels.values()) { p.hidden = true; document.body.append(p); }
+  }
+
+  toggle(name: PanelName) {
+    const p = this.panels.get(name)!;
+    const open = p.hidden;
+    if (name !== 'map') this.closeAll();
+    p.hidden = !open;
+    this.buttons.get(name)!.classList.toggle('on', !!open);
+    if (name === 'map' && open) this.map?.show();
+    p.dispatchEvent(new Event(open ? 'open' : 'close'));
+  }
+
+  closeAll() {
+    for (const [n, p] of this.panels) if (n !== 'map') { p.hidden = true; this.buttons.get(n)!.classList.remove('on'); }
+  }
+
+  private async run(label: string, f: () => Promise<void>) {
+    this.busy.textContent = label; this.busy.hidden = false;
+    try { await f(); } catch (e: any) { console.error(e); alert(e.message ?? e); }
+    finally { this.busy.hidden = true; }
+  }
+
+  private statusT = 0;
+  frame(dt: number) {
+    if ((this.statusT -= dt) > 0) return;
+    this.statusT = 0.25;
+    const p = this.app.placement, ac = this.app.aircraft;
+    this.status.textContent = `${ac.name} · ${p.airport} ${p.kind === 'gate' ? 'Gate ' : ''}${p.label}${this.app.paused ? ' · PAUSED' : ''}`;
+    this.map?.frame();
+  }
+
+  // ---------- Aircraft ----------
+  private aircraftPanel() {
+    const list = h('div', { class: 'cards' });
+    const render = () => {
+      list.replaceChildren(...this.app.aircraftList.map((a) => h('button', {
+        class: 'card' + (a.id === this.app.aircraft.id ? ' sel' : ''),
+        onclick: () => this.run(`Loading ${a.name}…`, async () => { await this.app.setAircraft(a.id); render(); this.closeAll(); }),
+      },
+      h('div', { class: 'card-t' }, a.name),
+      h('div', { class: 'card-s' }, `${a.engines} × ${a.kind === 'jet' ? 'turbofan' : 'piston'} · Vr ${a.vr} kt · Vref ${a.vref} kt`),
+      h('div', { class: 'card-c' }, a.credit))));
+    };
+    render();
+    return h('section', { class: 'panel', id: 'p-aircraft' }, h('h3', {}, 'Choose aircraft'), list);
+  }
+
+  // ---------- Location ----------
+  private locationPanel() {
+    const input = h('input', { type: 'search', placeholder: 'Airport: ICAO, IATA, name or city (e.g. KJFK, LHR, Tokyo)', autocomplete: 'off' }) as HTMLInputElement;
+    const results = h('div', { class: 'results' });
+    const detail = h('div', { class: 'detail' });
+    let all: AirportInfo[] = [];
+    airportIndex().then((x) => (all = x));
+    const search = () => {
+      const q = input.value.trim().toLowerCase();
+      if (q.length < 2) { results.replaceChildren(); return; }
+      const scored = all.map((a) => {
+        let s = 0;
+        if (a.icao.toLowerCase() === q || a.iata.toLowerCase() === q) s = 100;
+        else if (a.icao.toLowerCase().startsWith(q)) s = 60;
+        else if (a.name.toLowerCase().includes(q) || a.city.toLowerCase().includes(q)) s = 30;
+        return [s ? s + Math.min(20, a.longestFt / 700) : 0, a] as const;
+      }).filter(([s]) => s > 0).sort((x, y) => y[0] - x[0]).slice(0, 12);
+      results.replaceChildren(...scored.map(([, a]) => h('button', { class: 'row', onclick: () => this.showAirport(a, detail) },
+        h('b', {}, a.icao), a.iata ? ` ${a.iata}` : '', h('span', { class: 'dim' }, ` ${a.name}${a.city ? ', ' + a.city : ''}`))));
+    };
+    input.addEventListener('input', search);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') (results.firstChild as HTMLElement | null)?.click(); });
+    const panel = h('section', { class: 'panel wide', id: 'p-location' }, h('h3', {}, 'Location'), input, results, detail);
+    panel.addEventListener('open', () => { input.focus(); input.select(); if (!detail.childElementCount) this.showCurrent(detail, all); });
+    return panel;
+  }
+
+  private async showCurrent(detail: HTMLElement, all: AirportInfo[]) {
+    const idx = all.length ? all : await airportIndex();
+    const a = idx.find((x) => x.icao === this.app.placement.airport);
+    if (a) this.showAirport(a, detail);
+  }
+
+  async showAirport(a: AirportInfo, detail: HTMLElement) {
+    const rw = h('div', { class: 'chips' }, ...a.runways.map((r) => h('button', {
+      class: 'chip', onclick: () => this.run(`Moving to ${a.icao} ${r}…`, async () => {
+        const s = await runwayStart(a.icao, r);
+        await this.app.placeAt({ kind: 'runway', airport: a.icao, label: r, lat: s.lat, lon: s.lon, heading: s.heading });
+        this.closeAll();
+      }),
+    }, r)));
+    const gates = h('div', { class: 'chips gates' }, h('span', { class: 'dim' }, 'Loading gates from OpenStreetMap…'));
+    const pos = this.app.position();
+    const air = h('div', { class: 'chips' }, ...[[10, 3000], [15, 5000], [0, 10000]].map(([nm, ft]) => h('button', {
+      class: 'chip', onclick: () => this.run('Moving…', async () => {
+        // In the air on a long final to the longest runway, or overhead for the high option.
+        const s = await runwayStart(a.icao, '');
+        const back = (s.heading + 180) * Math.PI / 180, d = nm * 1852;
+        const lat = s.lat + (d * Math.cos(back)) / 6378137 * 180 / Math.PI;
+        const lon = s.lon + (d * Math.sin(back)) / (6378137 * Math.cos(s.lat * Math.PI / 180)) * 180 / Math.PI;
+        await this.app.placeAt({ kind: 'air', airport: a.icao, label: nm ? `${nm} nm final ${s.runway}` : 'overhead', lat, lon, heading: s.heading, altFt: ft, kts: nm ? undefined : 250 });
+        this.closeAll();
+      }),
+    }, nm ? `${nm} nm final, ${ft} ft` : `Overhead, ${ft} ft`)));
+    detail.replaceChildren(
+      h('h4', {}, `${a.icao}${a.iata ? ' / ' + a.iata : ''} — ${a.name}`),
+      h('div', { class: 'lbl' }, 'Runway'), rw,
+      h('div', { class: 'lbl' }, 'Gate / stand'), gates,
+      h('div', { class: 'lbl' }, 'In the air'), air);
+    void pos;
+    const L = await airportLayout(a.icao);
+    if (!L || !L.stands.length) { gates.replaceChildren(h('span', { class: 'dim' }, 'No gates mapped in OpenStreetMap for this airport.')); return; }
+    gates.replaceChildren(...L.stands.slice(0, 400).map((s) => h('button', {
+      class: 'chip', title: s.terminal ? `Terminal ${s.terminal}` : '', onclick: () => this.run(`Moving to gate ${s.ref}…`, async () => {
+        // The stand point marks the nose; park the reference point a bit behind it.
+        const back = (s.heading + 180) * Math.PI / 180, d = this.app.aircraft.eye[0] * 0.75;
+        const lat = s.lat + (d * Math.cos(back)) / 6378137 * 180 / Math.PI;
+        const lon = s.lon + (d * Math.sin(back)) / (6378137 * Math.cos(s.lat * Math.PI / 180)) * 180 / Math.PI;
+        await this.app.placeAt({ kind: 'gate', airport: a.icao, label: s.ref, lat, lon, heading: s.heading });
+        this.closeAll();
+      }),
+    }, s.ref)));
+  }
+
+  // ---------- Map ----------
+  private mapPanel() {
+    const el = h('section', { class: 'panel map', id: 'p-map' });
+    const close = h('button', { class: 'x', onclick: () => this.toggle('map') }, '×');
+    const holder = h('div', { class: 'map-holder' });
+    el.append(close, holder);
+    el.addEventListener('open', () => {
+      this.map ??= new NavMap(holder, this.app, (a) => {
+        this.toggle('location');
+        this.showAirport(a, this.panels.get('location')!.querySelector('.detail') as HTMLElement);
+      }, (p) => this.run('Moving…', () => this.app.placeAt(p)));
+      this.map.show();
+    });
+    return el;
+  }
+
+  // ---------- Settings ----------
+  private settingsPanel() {
+    const s = this.app.settings;
+    const seg = <T extends string>(label: string, opts: [T, string][], get: () => T, set: (v: T) => void) => {
+      const row = h('div', { class: 'seg' });
+      const draw = () => row.replaceChildren(...opts.map(([v, l]) => h('button', { class: get() === v ? 'on' : '', onclick: () => { set(v); draw(); } }, l)));
+      draw();
+      return h('div', { class: 'set' }, h('span', {}, label), row);
+    };
+    const tog = (label: string, get: () => boolean, set: (v: boolean) => void) =>
+      seg(label, [['on', 'On'], ['off', 'Off']], () => (get() ? 'on' : 'off'), (v) => set(v === 'on'));
+    const hour = h('input', { type: 'range', min: 0, max: 23, step: 1 }) as HTMLInputElement;
+    const hourLbl = h('span', { class: 'dim' });
+    const showHour = () => {
+      const d = new Date(Date.now() + s.hour * 3600e3);
+      hourLbl.textContent = `+${s.hour} h (UTC ${d.toISOString().slice(11, 16)})`;
+    };
+    hour.value = String(s.hour); showHour();
+    hour.addEventListener('input', () => { s.hour = +hour.value; showHour(); });
+    return h('section', { class: 'panel', id: 'p-settings' }, h('h3', {}, 'Settings'),
+      seg('Graphics', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], () => s.quality, (v) => (s.quality = v)),
+      seg('Camera', [['chase', 'Chase'], ['cockpit', 'Cockpit']], () => s.camera, (v) => (s.camera = v)),
+      seg('Airport lights', [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']], () => s.lights, (v) => (s.lights = v)),
+      tog('3D buildings', () => s.buildings, (v) => (s.buildings = v)),
+      tog('Traffic', () => s.traffic, (v) => (s.traffic = v)),
+      tog('Traffic labels', () => s.labels, (v) => (s.labels = v)),
+      tog('Flight data', () => s.hud, (v) => (s.hud = v)),
+      h('div', { class: 'set' }, h('span', {}, 'Time of day'), h('div', { class: 'col' }, hour, hourLbl)));
+  }
+
+  private helpPanel() {
+    const txt = document.getElementById('help')!.textContent || '';
+    const el = h('section', { class: 'panel', id: 'p-help' }, h('h3', {}, 'Keys'), h('pre', {}, txt));
+    el.addEventListener('open', () => { el.querySelector('pre')!.textContent = document.getElementById('help')!.textContent; });
+    return el;
+  }
+}

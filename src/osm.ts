@@ -10,7 +10,8 @@ const MIRRORS = [
 const CACHE_NAME = 'osm-overpass-v1';
 let queue: Promise<unknown> = Promise.resolve();
 
-export async function overpass(q: string, maxAgeDays = 30): Promise<{ elements: any[] }> {
+/** priority requests skip the queue: they are user-facing (gate lists) and must not wait behind building tiles. */
+export async function overpass(q: string, maxAgeDays = 30, priority = false): Promise<{ elements: any[] }> {
   const key = 'https://overpass-cache.invalid/?data=' + encodeURIComponent(q);
   const cache = 'caches' in self ? await caches.open(CACHE_NAME).catch(() => null) : null;
   const cached = cache && (await cache.match(key));
@@ -34,6 +35,7 @@ export async function overpass(q: string, maxAgeDays = 30): Promise<{ elements: 
     if (cached) return cached.json();
     throw new Error('all Overpass mirrors failed');
   };
+  if (priority) return run();
   const p = queue.then(run, run);
   queue = p.catch(() => {});
   return p;

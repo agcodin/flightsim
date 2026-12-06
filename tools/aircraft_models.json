@@ -1,0 +1,31 @@
+{
+  "777-300ER": {
+    "src": "vendor/fg-models/777",
+    "parts": [{"ac": "777-300.ac", "tex": {}}],
+    "texOverride": {},
+    "texDir": "tex",
+    "copyright": "Boeing 777-300ER model from FlightGear (franck-vmd/Boeing-777-Flightgear), GPL-2.0",
+    "skipTex": ["bar.png", "bouteille 3.png", "cafetiere.png", "canette1.png", "canette2.png", "canette3.png", "cloison.png", "galley-cart.png", "placar.png", "plafond.png", "plancher.png", "rideau.png", "wall.png", "wctoilette.png", "wctoilettelumiere.png", "light_spot.png", "lumiere auto  porte.png"],
+    "skip": "^(mur|plancher|plafond|cloison|galleycart|cafetiere|coca|fanta|bar$|bouteille|cage|placar|rideau|sortiewc|portecloison|window mix interieur|porte automatique|lumiere|sprite|spot ext|Cube|entry\\d+[lr][ACGP]|.*flare|.*flash|.*nav|redlight|rlight|Beacon|Strobe|taxi-on|CTRLND|WingsLight|Fuselagelumiere|.*lines$)",
+    "gear": "^(FrtGear|FrtStrut|FrtWheel|[LR]Hwheel|[LR]axle|[LR]gear|[LR]strut|[LR]lbrace|[LR]lockbrace|[LRF][LUB]damper|[LR]brake)"
+  },
+  "737-800": {
+    "src": "vendor/fg-models/737",
+    "copyright": "Boeing 737-800 model from FlightGear (YV3399/737-800YV), GPL-2.0",
+    "skip": "^(windows\\.int|rearwindows\\.int|Circle\\.006)$",
+    "gear": "^(Bearing|Tires|collar|[lr]hngdoor|[lr]hsteercyl|nlink|nlowerstrut|nouterstrut|mg[lr]h|mgouterstrut|[lr]hdragstrut|[lr]hsidestrut|sidestrut|[lr]hww|ngww|geardoor|[lr]hgdmid|[lr]hmgdouter|[lr]hgdouter)"
+  },
+  "A320": {
+    "src": "vendor/fg-models/a320",
+    "copyright": "Airbus A320 model from FlightGear (legoboyvdlp/A320-family), GPL-2.0",
+    "skip": "(\\.Inner$|^Light|^Rat$|^RatSpinner|^NurbsPath|^FanLCFM)",
+    "gear": "^(MLG|NLG|SideStay|GearLDoor)"
+  },
+  "c172p": {
+    "src": "vendor/fg-models/c172",
+    "copyright": "Cessna 172P model from FlightGear (c172p-team/c172p), GPL-2.0",
+    "skip": "(HotSpot|Hotspot|blocker|courtesy|BeaconOff|^Beacon$|NavLight|Propeller\\.Fast|PropellerCowlPlugs|TieDown|_interior|^lightlanding|^lighttaxi$|carpethole)",
+    "gear": "^(Axle|BottomLink|TopLink|LeftWheel|RightWheel|NoseWheel)",
+    "maxTex": 2048
+  }
+}

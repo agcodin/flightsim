@@ -2,3 +2,4 @@ node_modules
 .venv
 dist
 vendor/jsbsim/build-wasm
+vendor/fg-models

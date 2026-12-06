@@ -1,4 +1,6 @@
-"""Converts the FlightGear 777-300ER (AC3D) into a glTF that Cesium can load.
+"""Converts a FlightGear aircraft (AC3D parts) into a glTF that Cesium can load.
+
+usage: ac2gltf.py tools/aircraft_models.json <id>   (writes public/models/<id>/)
 
 Cabin interior and FlightGear light-effect objects are dropped. Geometry is merged
 per material, except landing gear, which stays a separate node so it can be hidden
@@ -10,19 +12,26 @@ from PIL import Image
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from ac3d import read_ac
 
-src_ac, tex_dir, out_dir = map(pathlib.Path, sys.argv[1:4])
+CFG = json.loads(pathlib.Path(sys.argv[1]).read_text())[sys.argv[2]]
+SRC = pathlib.Path(__file__).resolve().parent.parent / CFG['src']
+out_dir = pathlib.Path(__file__).resolve().parent.parent / 'public/models' / sys.argv[2]
 out_dir.mkdir(parents=True, exist_ok=True)
-materials, objs = read_ac(src_ac)
+materials, objs = [], []
+for part in CFG.get('parts') or json.loads((SRC / 'manifest.json').read_text()):  # each part: AC file, offset in FG metres (x aft, y right, z up), texture lookup
+    m, o = read_ac(SRC / part['ac'])
+    base = len(materials); materials += m
+    dx, dy, dz = part.get('offset', (0, 0, 0))
+    for ob in o:
+        ob['verts'] = ob['verts'] + np.array([dx, dz, -dy])
+        ob['surfs'] = [(f, mat + base, refs) for f, mat, refs in ob['surfs']]
+        t = ob['tex']
+        ob['texpath'] = None if not t else SRC / CFG.get('texDir', '') / CFG.get('texOverride', {}).get(t, part.get('tex', {}).get(t) or t)
+    objs += o
 
-INTERIOR_TEX = {'bar.png', 'bouteille 3.png', 'cafetiere.png', 'canette1.png', 'canette2.png', 'canette3.png',
-                'cloison.png', 'galley-cart.png', 'placar.png', 'plafond.png', 'plancher.png', 'rideau.png',
-                'wall.png', 'wctoilette.png', 'wctoilettelumiere.png', 'light_spot.png', 'lumiere auto  porte.png'}
-SKIP_NAME = re.compile(r'^(mur|plancher|plafond|cloison|galleycart|cafetiere|coca|fanta|bar$|bouteille|cage|placar|rideau|'
-                       r'sortiewc|portecloison|window mix interieur|porte automatique|lumiere|sprite|spot ext|Cube|'
-                       r'entry\d+[lr][ACGP]|.*flare|.*flash|.*nav|redlight|rlight|Beacon|Strobe|taxi-on|CTRLND|'
-                       r'WingsLight|Fuselagelumiere|.*lines$)', re.I)
-GEAR = re.compile(r'^(FrtGear|FrtStrut|FrtWheel|[LR]Hwheel|[LR]axle|[LR]gear|[LR]strut|[LR]lbrace|[LR]lockbrace|'
-                  r'[LRF][LUB]damper|[LR]brake)', re.I)
+INTERIOR_TEX = set(CFG.get('skipTex', []))
+SKIP_NAME = re.compile(CFG.get('skip', '^$'), re.I)
+GEAR = re.compile(CFG['gear'], re.I)
+MAXTEX = CFG.get('maxTex', 2048)
 
 def to_gltf(v):  # AC3D (x aft, y up, z left) -> glTF (x left, y up, z forward)
     return np.stack([v[:, 2], v[:, 1], -v[:, 0]], axis=1)
@@ -40,7 +49,7 @@ for o in objs:
         if flags & 0xF or len(refs) < 3:  # lines / closed lines
             continue
         smooth, two = bool(flags & 0x10), bool(flags & 0x20)
-        key = (node, mat, o['tex'], two)
+        key = (node, mat, o['texpath'], two)
         g = groups.setdefault(key, dict(pos=[], uv=[], nrm=[], smooth=[], vid=[]))
         idx = np.array([r[0] for r in refs])
         uv = np.array([[off[0] + r[1] * rep[0], 1 - (off[1] + r[2] * rep[1])] for r in refs])
@@ -67,12 +76,13 @@ def add_view(data, target):
 
 def texture_for(name):
     if name in tex_index: return tex_index[name]
-    im = Image.open(tex_dir / name)
+    im = Image.open(name)
     im = im.convert('RGBA')
-    if max(im.size) > 2048: im = im.resize((min(2048, im.size[0]), min(2048, im.size[1])), Image.LANCZOS)
+    if max(im.size) > MAXTEX: im = im.resize((min(MAXTEX, im.size[0]), min(MAXTEX, im.size[1])), Image.LANCZOS)
     a = np.asarray(im)[:, :, 3]
     has_alpha = (a < 250).mean() > 0.001
     base = re.sub(r'[^A-Za-z0-9]+', '_', pathlib.Path(name).stem)
+    while (base + '.png') in [i['uri'] for i in images] or (base + '.jpg') in [i['uri'] for i in images]: base += '_'
     if has_alpha:
         fn = base + '.png'; im.save(out_dir / fn, optimize=True)
     else:
@@ -120,7 +130,7 @@ for (node, mat, tex, two), g in sorted(groups.items(), key=lambda kv: (kv[0][0],
 
 nodes = [dict(name='body', mesh=0), dict(name='gear', mesh=1)]
 gltf = dict(asset=dict(version='2.0', generator='flightsim ac2gltf',
-                       copyright='Boeing 777-300ER model from FlightGear (franck-vmd/Boeing-777-Flightgear), GPL-2.0'),
+                       copyright=CFG['copyright']),
             scene=0, scenes=[dict(nodes=[0, 1])], nodes=nodes,
             meshes=[dict(name='body', primitives=meshes_by_node['body']), dict(name='gear', primitives=meshes_by_node['gear'])],
             materials=gl_mats, images=images, textures=textures,
@@ -128,5 +138,7 @@ gltf = dict(asset=dict(version='2.0', generator='flightsim ac2gltf',
             accessors=accessors, bufferViews=views, buffers=[dict(uri='model.bin', byteLength=len(buf))])
 (out_dir / 'model.bin').write_bytes(buf)
 (out_dir / 'model.gltf').write_text(json.dumps(gltf))
+gv = np.concatenate([to_gltf(o['verts']) for o in objs if GEAR.match(o['name']) and not SKIP_NAME.match(o['name']) and len(o['verts'])] or [np.zeros((1, 3))])
+print('gear bottom y %.2f, gear z range %.2f..%.2f (glTF, m)' % (gv[:, 1].min(), gv[:, 2].min(), gv[:, 2].max()))
 tri = sum(accessors[p['indices']]['count'] for ms in meshes_by_node.values() for p in ms) // 3
 print(f'kept {kept} objects, dropped {dropped}, {tri} triangles, {len(gl_mats)} primitives, bin {len(buf)/1e6:.1f} MB, {len(images)} images')

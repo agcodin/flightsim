@@ -3,7 +3,7 @@
 import * as Cesium from 'cesium';
 import type { Traffic } from './types';
 
-const MAX_DRAWN = 60;
+const MAX_DRAWN = 80;
 const MAX_RANGE = 45000;
 const LABEL_RANGE = 12000;
 // Light positions on the 777 model (x forward, y left, z up), scaled with the aircraft.

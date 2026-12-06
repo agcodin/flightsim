@@ -4,6 +4,7 @@ import { LiveTraffic } from './live';
 import { AITraffic, type RunwayEnd, type OtherAircraft } from './ai';
 import { TrafficRenderer } from './renderer';
 import { TerrainCache } from './terrainCache';
+import { airportLayout } from '../airportData';
 
 export class TrafficManager {
   live: LiveTraffic;
@@ -21,6 +22,21 @@ export class TrafficManager {
   }
 
   setRunways(ends: RunwayEnd[], playerRunway: string) { this.ai.setRunways(ends, playerRunway); }
+
+  /** Moves AI operations to another airport. Live traffic follows the player by itself. */
+  setAirport(icao: string, ends: RunwayEnd[], playerRunway: string, player: { lat: number; lon: number }) {
+    const changed = icao !== this.airport || !this.layoutFor;
+    if (icao !== this.airport) { this.ai.aircraft.clear(); this.metarAt = 0; this.airport = icao; }
+    this.ai.setRunways(ends, playerRunway);
+    if (changed) {
+      this.layoutFor = icao;
+      airportLayout(icao).then((L) => { if (this.airport === icao) this.ai.setLayout(L, player); });
+    }
+  }
+  private layoutFor = '';
+
+  /** Everything currently tracked, for the map. */
+  list() { return [...this.live.aircraft.values(), ...this.ai.aircraft.values()]; }
 
   /** Altimeter from the METAR turns ADS-B pressure altitude into height above sea level. */
   private async refreshMetar() {
@@ -45,6 +61,8 @@ export class TrafficManager {
   }
 
   get status() {
-    return `${this.live.status}, ${this.ai.aircraft.size} AI, ${this.renderer.drawnCount} drawn`;
+    let parked = 0, taxi = 0;
+    for (const a of this.ai.aircraft.values()) { if (a.phase === 'parked') parked++; else if (a.onGround) taxi++; }
+    return `${this.live.status}, ${this.ai.aircraft.size} AI (${parked} parked, ${taxi} on ground), ${this.renderer.drawnCount} drawn`;
   }
 }

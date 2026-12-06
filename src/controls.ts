@@ -1,20 +1,21 @@
 // Keyboard and gamepad input mapped to JSBSim control properties.
 import type { FDM } from './fdm';
-
-const FLAP_DETENTS = [0, 1, 5, 15, 20, 25, 30];
+import type { AircraftDef } from './aircraft';
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const approach = (v: number, target: number, rate: number) =>
   v < target ? Math.min(target, v + rate) : Math.max(target, v - rate);
 
 export class Controls {
   elevator = 0; aileron = 0; rudder = 0; throttle = 0; trim = 0;
-  flapIndex = 3; gearDown = true; parkingBrake = true; speedbrake = 0; reverse = false;
+  flapIndex = 0; gearDown = true; parkingBrake = true; speedbrake = 0; reverse = false;
   private keys = new Set<string>();
   onAction: (a: string) => void = () => {};
 
-  constructor() {
+  constructor(public ac: AircraftDef) {
+    this.setAircraft(ac);
+    const typing = (e: KeyboardEvent) => e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement;
     addEventListener('keydown', (e) => {
-      if (e.metaKey || e.ctrlKey) return;
+      if (e.metaKey || e.ctrlKey || typing(e)) return;
       const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
       if (!e.repeat) this.press(k, e.shiftKey);
       this.keys.add(k);
@@ -24,19 +25,26 @@ export class Controls {
     addEventListener('blur', () => this.keys.clear());
   }
 
+  /** Resets the controls for a newly loaded aircraft, with takeoff flaps preselected. */
+  setAircraft(ac: AircraftDef) {
+    this.ac = ac;
+    Object.assign(this, { elevator: 0, aileron: 0, rudder: 0, throttle: 0, trim: 0, gearDown: true, parkingBrake: true, speedbrake: 0, reverse: false });
+    this.flapIndex = ac.kind === 'piston' ? 0 : Math.min(ac.flaps.length - 1, Math.max(1, Math.round(ac.flaps.length * 0.4)));
+  }
+
   private press(k: string, shift: boolean) {
     switch (k) {
       case 'g': this.gearDown = !this.gearDown; break;
-      case 'f': this.flapIndex = clamp(this.flapIndex + (shift ? -1 : 1), 0, FLAP_DETENTS.length - 1); break;
-      case 'v': this.flapIndex = clamp(this.flapIndex - 1, 0, FLAP_DETENTS.length - 1); break;
+      case 'f': this.flapIndex = clamp(this.flapIndex + (shift ? -1 : 1), 0, this.ac.flaps.length - 1); break;
+      case 'v': this.flapIndex = clamp(this.flapIndex - 1, 0, this.ac.flaps.length - 1); break;
       case 'b': if (shift) this.parkingBrake = !this.parkingBrake; break;
       case '/': this.speedbrake = this.speedbrake > 0 ? 0 : 1; break;
-      case 'r': if (shift) this.onAction('reset'); else this.reverse = !this.reverse; break;
+      case 'r': if (shift) this.onAction('reset'); else if (this.ac.kind === 'jet') this.reverse = !this.reverse; break;
       default: this.onAction(k);
     }
   }
 
-  get flapsDeg() { return FLAP_DETENTS[this.flapIndex]; }
+  get flapLabel() { return this.ac.flaps[this.flapIndex].label; }
 
   update(dt: number, fdm: FDM) {
     const K = this.keys;
@@ -69,11 +77,11 @@ export class Controls {
     fdm.set('fcs/rudder-cmd-norm', -this.rudder);
     fdm.set('fcs/steer-cmd-norm', this.rudder);
     fdm.set('fcs/pitch-trim-cmd-norm', this.trim);
-    for (let e = 0; e < 2; e++) {
+    for (let e = 0; e < this.ac.engines; e++) {
       fdm.set(`fcs/throttle-cmd-norm[${e}]`, this.throttle);
       fdm.set(`propulsion/engine[${e}]/reverser-angle-rad`, this.reverse ? Math.PI / 2 : 0);
     }
-    fdm.set('fcs/flap-cmd-norm', this.flapsDeg / 30);
+    fdm.set('fcs/flap-cmd-norm', this.ac.flaps[this.flapIndex].norm);
     fdm.set('gear/gear-cmd-norm', this.gearDown ? 1 : 0);
     fdm.set('fcs/speedbrake-cmd-norm', this.speedbrake);
     const brake = braking || this.parkingBrake ? 1 : 0;

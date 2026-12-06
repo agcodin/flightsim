@@ -2,7 +2,7 @@
 
 // [leIdent, leLat, leLon, leElevFt, leDispFt, heIdent, heLat, heLon, heElevFt, heDispFt, lengthFt, widthFt]
 type RunwayRow = [string, number, number, number, number, string, number, number, number, number, number, number];
-type Db = Record<string, { name: string; rwy: RunwayRow[] }>;
+type Db = Record<string, { name: string; iata?: string; city?: string; rwy: RunwayRow[] }>;
 
 let db: Db | null = null;
 export async function loadRunways() {
@@ -27,6 +27,8 @@ function offset(lat: number, lon: number, brgDeg: number, m: number): [number, n
 export async function runwayStart(icao: string, runway: string): Promise<RunwayStart> {
   const a = (await loadRunways())[icao];
   if (!a) throw new Error('Unknown airport ' + icao);
+  // No runway given: the first end of the longest runway.
+  if (!runway) runway = [...a.rwy].sort((x, y) => y[10] - x[10])[0][0];
   for (const r of a.rwy) {
     for (const end of [0, 1]) {
       const [id, lat, lon, , disp] = end ? r.slice(5) as any : r;
@@ -55,4 +57,19 @@ export async function runwayEnds(icao: string) {
     }
   }
   return out;
+}
+
+export interface AirportInfo { icao: string; iata: string; city: string; name: string; lat: number; lon: number; longestFt: number; runways: string[] }
+let index: AirportInfo[] | null = null;
+/** Every airport in the runway table with a centre point, for search and the map. */
+export async function airportIndex() {
+  if (index) return index;
+  const d = await loadRunways();
+  index = Object.entries(d).map(([icao, a]) => {
+    let lat = 0, lon = 0;
+    for (const r of a.rwy) { lat += r[1] + r[6]; lon += r[2] + r[7]; }
+    const n = a.rwy.length * 2;
+    return { icao, iata: a.iata ?? '', city: a.city ?? '', name: a.name, lat: lat / n, lon: lon / n, longestFt: Math.max(...a.rwy.map((r) => r[10])), runways: a.rwy.flatMap((r) => [r[0], r[5]]) };
+  });
+  return index;
 }

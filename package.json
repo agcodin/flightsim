@@ -11,9 +11,11 @@
     "testflight": "node tools/testflight.mjs"
   },
   "dependencies": {
-    "cesium": "^1.148.1"
+    "cesium": "^1.148.1",
+    "leaflet": "^1.9.4"
   },
   "devDependencies": {
+    "@types/leaflet": "^1.9.23",
     "sirv": "^3.0.2",
     "typescript": "^7.0.2",
     "vite": "^8.4.1"

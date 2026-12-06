@@ -1,14 +1,8 @@
 // Sun-driven model shading plus the aircraft's own exterior lights (nav, beacons, strobes, landing/taxi).
 import * as Cesium from 'cesium';
 
-// Positions in the model frame (x forward, y left, z up, metres), measured from the 777 model.
-type Kind = 'navRed' | 'navGreen' | 'tail' | 'beacon' | 'strobe' | 'landing' | 'taxi';
-const LIGHTS: [Kind, number, number, number][] = [
-  ['navRed', -15.4, 31.3, 1.64], ['navGreen', -15.4, -31.3, 1.64], ['tail', -42.9, 0, 1.28],
-  ['beacon', 0, 0, 3.6], ['beacon', 4, 0, -3.5],
-  ['strobe', -15.7, 31.5, 1.64], ['strobe', -15.7, -31.5, 1.64], ['strobe', -43.0, 0, 1.2],
-  ['landing', 3.6, 3.9, -1.5], ['landing', 3.6, -3.9, -1.5], ['taxi', 25.0, 0, -3.2],
-];
+import type { AircraftDef, LightKind as Kind } from './aircraft';
+
 const COLOR: Record<Kind, string> = {
   navRed: '#ff2a1a', navGreen: '#2bff5a', tail: '#ffffff', beacon: '#ff1a10', strobe: '#ffffff', landing: '#fff6e0', taxi: '#fff6e0',
 };
@@ -25,20 +19,15 @@ function glow(color: string) {
 
 export interface Spot { pos: Cesium.Cartesian3; dir: Cesium.Cartesian3; range: number; cosHalf: number; color: [number, number, number] }
 
-// Beams in the model frame: landing lights aim 2 deg down along the nose, the taxi light wider and lower.
-const BEAMS = [
-  { kind: 'landing' as Kind, at: [3.6, 3.9, -1.5], dir: [1, 0.02, -0.035], range: 700, half: 11, color: [2.6, 2.5, 2.2] as [number, number, number] },
-  { kind: 'landing' as Kind, at: [3.6, -3.9, -1.5], dir: [1, -0.02, -0.035], range: 700, half: 11, color: [2.6, 2.5, 2.2] as [number, number, number] },
-  { kind: 'taxi' as Kind, at: [25.0, 0, -3.2], dir: [1, 0, -0.09], range: 160, half: 24, color: [1.8, 1.75, 1.6] as [number, number, number] },
-];
+const BEAM_COLOR = { landing: [2.6, 2.5, 2.2], taxi: [1.8, 1.75, 1.6] } as Record<string, [number, number, number]>;
 
 export class AircraftLights {
-  private spotList: Spot[] = BEAMS.map((b) => ({ pos: new Cesium.Cartesian3(), dir: new Cesium.Cartesian3(), range: b.range, cosHalf: Math.cos(b.half * Math.PI / 180), color: b.color }));
+  private spotList: Spot[] = [];
   private beamOn: Record<string, boolean> = {};
   /** Landing and taxi light beams in world space, for the ground-lighting shader. */
   spots(): Spot[] {
     const out: Spot[] = [];
-    BEAMS.forEach((b, i) => {
+    this.ac.beams.forEach((b, i) => {
       if (!this.beamOn[b.kind]) return;
       const s = this.spotList[i];
       Cesium.Matrix4.multiplyByPoint(this.model.modelMatrix, Cesium.Cartesian3.fromArray(b.at, 0, s.pos), s.pos);
@@ -55,14 +44,24 @@ export class AircraftLights {
   private lightColor = new Cesium.Cartesian3();
   private ibl = new Cesium.Cartesian2(1, 1);
 
-  constructor(private scene: Cesium.Scene, private model: Cesium.Model, private clock: Cesium.Clock) {
+  constructor(private scene: Cesium.Scene, private model: Cesium.Model, private clock: Cesium.Clock, private ac: AircraftDef) {
     this.bb = scene.primitives.add(new Cesium.BillboardCollection({ scene }));
-    for (const [kind, x, y, z] of LIGHTS) {
+    this.setAircraft(model, ac);
+  }
+
+  /** Rebuilds the light set for another aircraft model. */
+  setAircraft(model: Cesium.Model, ac: AircraftDef) {
+    this.model = model; this.ac = ac;
+    this.bb.removeAll(); this.items = [];
+    this.sunTimer = 0;
+    this.spotList = ac.beams.map((b) => ({ pos: new Cesium.Cartesian3(), dir: new Cesium.Cartesian3(), range: b.range, cosHalf: Math.cos(b.half * Math.PI / 180), color: BEAM_COLOR[b.kind] }));
+    const small = ac.chaseRange < 30 ? 0.6 : 1;
+    for (const [kind, x, y, z] of ac.lights) {
       const b = this.bb.add({
-        position: new Cesium.Cartesian3(x, y, z), image: glow(COLOR[kind]), width: SIZE[kind], height: SIZE[kind],
+        position: new Cesium.Cartesian3(x, y, z), image: glow(COLOR[kind]), width: SIZE[kind] * small, height: SIZE[kind] * small,
         scaleByDistance: new Cesium.NearFarScalar(50, 1, 8000, 0.25),
         // Slightly in front of the fuselage so the airframe doesn't hide its own lights.
-        eyeOffset: new Cesium.Cartesian3(0, 0, -1.5),
+        eyeOffset: new Cesium.Cartesian3(0, 0, -1.5 * small),
       });
       this.items.push({ kind, b });
     }
