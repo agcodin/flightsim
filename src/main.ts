@@ -14,6 +14,7 @@ import { AIRCRAFT, aircraftById, type AircraftDef } from './aircraft';
 import { TopBar, type App, type Placement } from './ui/topbar';
 import { loadSession, saveSession } from './session';
 import { Cockpit } from './cockpit/cockpit';
+import { Exterior } from './exterior';
 import type { FlightData } from './cockpit/displays';
 import { airportIndex, type AirportInfo } from './airports';
 
@@ -60,6 +61,7 @@ async function main() {
 
   const loadModel = (a: AircraftDef) => Cesium.Model.fromGltfAsync({ url: `/models/${a.id}/model.gltf`, scene, backFaceCulling: false });
   let model = scene.primitives.add(await loadModel(ac)) as Cesium.Model;
+  let exterior = new Exterior(ac.id);
   const acLights = new AircraftLights(scene, model, viewer.clock, ac);
 
   let cockpit = new Cockpit(scene, ac.id);
@@ -111,6 +113,7 @@ async function main() {
       model = scene.primitives.add(m) as Cesium.Model;
       ac = next;
       cockpit.destroy(); cockpit = new Cockpit(scene, ac.id);
+      exterior = new Exterior(ac.id);
       acLights.setAircraft(model, ac);
       controls.setAircraft(ac);
       cam.setAircraft(ac.eye, ac.chaseRange);
@@ -163,6 +166,7 @@ async function main() {
     else if (a === 'm') topbar.toggle('map');
     else if (a === 'l') { const order = ['auto', 'on', 'off'] as const; app.settings.lights = order[(order.indexOf(lights.settings.lights) + 1) % 3]; }
     else if (a === 't') app.settings.hour = (app.settings.hour + 1) % 24;
+    else if (a === 'd') { const s = exterior.state; s.doors = s.cargo = !s.doors; }
     else if (a === 'Escape') topbar.closeAll();
     else if (a === 'reset') app.placeAt(place);
   };
@@ -208,8 +212,10 @@ async function main() {
     // The glTF origin sits at an offset from JSBSim's reference point (model frame: forward, left, up).
     const mo = ac.modelOffset;
     Cesium.Matrix4.multiplyByTranslation(frame, Cesium.Cartesian3.fromElements(mo[2], mo[0], mo[1], offset), model.modelMatrix);
+    // Models without gear animations hide their gear once it is up.
     const gear = model.ready ? model.getNode('gear') : undefined;
-    if (gear) gear.show = fdm.get('gear/gear-pos-norm') > 0.02;
+    if (gear) gear.show = exterior.hasGearAnims || fdm.get('gear/gear-pos-norm') > 0.02;
+    if (model.show) exterior.update(paused ? 0 : dt, model, fdm, controls, ac);
     const onGround = fdm.get('gear/unit[1]/WOW') > 0 || fdm.get('gear/unit[2]/WOW') > 0;
     acLights.update(dt, pos, {
       ias: fdm.get('velocities/vc-kts'), onGround,
@@ -346,7 +352,7 @@ async function main() {
   loading.remove();
   Object.assign(window, { viewer, fdm, controls, cam, Cesium, lights, traffic, buildings, app });
   // Live getters (Object.assign would copy the values once).
-  Object.defineProperties(window, { model: { get: () => model, configurable: true }, cockpit: { get: () => cockpit, configurable: true } });
+  Object.defineProperties(window, { model: { get: () => model, configurable: true }, cockpit: { get: () => cockpit, configurable: true }, exterior: { get: () => exterior, configurable: true } });
 }
 
 main().catch((e) => {

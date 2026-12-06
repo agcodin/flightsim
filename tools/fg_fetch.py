@@ -6,6 +6,7 @@ Starting at a model XML it follows nested <model><path> entries, adds up their
 usage: fg_fetch.py owner/repo Aircraft/Name Models/root.xml out_dir [skip_regex] [--dry]
 """
 import json, os, re, sys, pathlib, urllib.request, posixpath
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import xml.etree.ElementTree as ET
 
 repo, fg_prefix, root_xml, out = sys.argv[1:5]
@@ -31,61 +32,7 @@ def resolve(path, base_dir):
             p = os.environ.get('FG_SUBDIR', '') + posixpath.normpath(path)
     return p if p in files else None
 
-import math
-def num(el, k, d=0.0):
-    t = el.findtext(k) if el is not None else None
-    try: return float(t.strip()) if t and t.strip() else d
-    except ValueError: return d
-
-def rot(axis, deg):
-    c, s_ = math.cos(math.radians(deg)), math.sin(math.radians(deg))
-    x, y, z = axis
-    return [[c + x*x*(1-c), x*y*(1-c) - z*s_, x*z*(1-c) + y*s_, 0],
-            [y*x*(1-c) + z*s_, c + y*y*(1-c), y*z*(1-c) - x*s_, 0],
-            [z*x*(1-c) - y*s_, z*y*(1-c) + x*s_, c + z*z*(1-c), 0], [0, 0, 0, 1]]
-
-def mul(a, b):
-    return [[sum(a[i][k] * b[k][j] for k in range(4)) for j in range(4)] for i in range(4)]
-
-I4 = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
-
-def offsets(el):
-    # FlightGear: v' = T * Rz(heading) * Rx(roll) * Ry(pitch) * v  (column vectors, FG frame x aft, y right, z up)
-    o = el.find('offsets')
-    if o is None: return I4
-    T = [[1, 0, 0, num(o, 'x-m')], [0, 1, 0, num(o, 'y-m')], [0, 0, 1, num(o, 'z-m')], [0, 0, 0, 1]]
-    R = mul(rot((0, 0, 1), num(o, 'heading-deg')), mul(rot((1, 0, 0), num(o, 'roll-deg')), rot((0, 1, 0), num(o, 'pitch-deg'))))
-    return mul(T, R)
-
-def anims(root):
-    out = []
-    for a in root.findall('animation'):
-        t = (a.findtext('type') or '').strip()
-        if t not in ('rotate', 'translate', 'knob', 'slider'): continue
-        names = [n.text.strip() for n in a.findall('object-name') if n.text]
-        pe = a.find('property')
-        prop = (pe.text or '').strip() if pe is not None and pe.text else ''
-        if pe is not None and pe.get('alias'):  # <property alias="/params/x"/> points into the file's <params>
-            prop = (root.findtext(pe.get('alias').strip('/')) or '').strip()
-        if not names or not prop: continue
-        ax = a.find('axis'); c = a.find('center')
-        d = dict(type='translate' if t in ('translate', 'slider') else 'rotate', objects=names, property=prop.lstrip('/'),
-                 factor=num(a, 'factor', 1.0), offset=num(a, 'offset-deg', num(a, 'offset-m', 0.0)))
-        for k in ('min-deg', 'max-deg', 'min-m', 'max-m', 'min', 'max'):
-            if a.find(k) is not None: d[k.split('-')[0]] = num(a, k)
-        if ax is not None and ax.findtext('object-name'):  # axis given by a two-point line object in the model
-            d['axisObject'] = ax.findtext('object-name').strip(); d['center'] = [0, 0, 0]; d['axis'] = [0, 0, 0]
-        elif ax is not None and ax.find('x1-m') is not None:
-            p1 = [num(ax, 'x1-m'), num(ax, 'y1-m'), num(ax, 'z1-m')]; p2 = [num(ax, 'x2-m'), num(ax, 'y2-m'), num(ax, 'z2-m')]
-            d['center'] = p1; d['axis'] = [p2[i] - p1[i] for i in range(3)]
-        else:
-            d['center'] = [num(c, 'x-m'), num(c, 'y-m'), num(c, 'z-m')]
-            d['axis'] = [num(ax, 'x'), num(ax, 'y'), num(ax, 'z')] if ax is not None else [0, 0, 1]
-        interp = a.find('interpolation')
-        if interp is not None:
-            d['table'] = [[num(e, 'ind'), num(e, 'dep')] for e in interp.findall('entry')]
-        out.append(d)
-    return out
+from fg_anims import num, rot, mul, I4, offsets, anims
 
 parts = []
 animations = []

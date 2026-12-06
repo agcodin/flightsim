@@ -1,12 +1,9 @@
 // 3D cockpit: the flight deck model with moving controls, plus our glass displays on its screens.
 // Only loaded and drawn in the cockpit camera.
 import * as Cesium from 'cesium';
+import { NodeAnimator, type Anim } from '../anim';
 import { drawPFD, drawND, drawEICAS, drawMFD, type FlightData } from './displays';
 
-interface Anim {
-  type: 'rotate' | 'translate'; nodes: string[]; property: string; factor: number; offset: number;
-  center: number[]; axis: number[]; min?: number; max?: number; table?: [number, number][];
-}
 interface Screen { name: string; kind: 'pfd' | 'nd' | 'eicas' | 'mfd'; center: number[]; right: number[]; up: number[]; width: number; height: number }
 
 const TILE = 512, COLS = 4;
@@ -16,15 +13,13 @@ const toFrame = (v: number[]) => [v[2], v[0], v[1]];
 
 export class Cockpit {
   model: Cesium.Model | null = null;
-  private anims: Anim[] = [];
-  private nodeAnims = new Map<string, number[]>();
+  private animator = new NodeAnimator([]);
   private screens: Screen[] = [];
   private canvas = document.createElement('canvas');
   private ctx: CanvasRenderingContext2D;
   private texture: any = null; // Cesium.Texture is internal (not in the public typings)
   private primitive: Cesium.Primitive | null = null;
   private drawT = 0;
-  private m = new Cesium.Matrix4(); private tmp = new Cesium.Matrix4(); private tmp2 = new Cesium.Matrix4();
   private loading: Promise<void> | null = null;
   visible = false;
 
@@ -39,8 +34,7 @@ export class Cockpit {
       const r = await fetch(`/models/${this.id}/cockpit.json`);
       if (!r.ok || !(r.headers.get('content-type') ?? '').includes('json')) return;
       const j = await r.json();
-      this.anims = j.animations; this.screens = j.screens;
-      this.anims.forEach((a, i) => a.nodes.forEach((n) => { const l = this.nodeAnims.get(n) ?? []; l.push(i); this.nodeAnims.set(n, l); }));
+      this.animator = new NodeAnimator(j.animations as Anim[]); this.screens = j.screens;
       const model = await Cesium.Model.fromGltfAsync({ url: `/models/${this.id}/cockpit.gltf`, scene: this.scene, backFaceCulling: false });
       model.show = this.visible;
       this.model = this.scene.primitives.add(model);
@@ -101,53 +95,11 @@ export class Cockpit {
     this.texture?.destroy();
   }
 
-  private value(a: Anim, prop: (p: string) => number | undefined) {
-    const raw = prop(a.property);
-    if (raw === undefined) return 0;
-    let v: number;
-    if (a.table?.length) {
-      const t = a.table;
-      if (raw <= t[0][0]) v = t[0][1];
-      else if (raw >= t[t.length - 1][0]) v = t[t.length - 1][1];
-      else {
-        let i = 0; while (raw > t[i + 1][0]) i++;
-        const f = (raw - t[i][0]) / (t[i + 1][0] - t[i][0]);
-        v = t[i][1] + f * (t[i + 1][1] - t[i][1]);
-      }
-    } else v = raw * a.factor + a.offset;
-    if (a.min !== undefined) v = Math.max(a.min, v);
-    if (a.max !== undefined) v = Math.min(a.max, v);
-    return v;
-  }
-
   update(dt: number, modelMatrix: Cesium.Matrix4, prop: (p: string) => number | undefined, data: () => FlightData) {
     if (!this.visible || !this.model) return;
     Cesium.Matrix4.clone(modelMatrix, this.model.modelMatrix);
     if (this.primitive) this.primitive.modelMatrix = Cesium.Matrix4.clone(modelMatrix, this.primitive.modelMatrix);
-    if (this.model.ready) {
-      for (const [name, list] of this.nodeAnims) {
-        const node = this.model.getNode(name);
-        if (!node) continue;
-        // Animations listed first act first (innermost), as in FlightGear.
-        Cesium.Matrix4.clone(Cesium.Matrix4.IDENTITY, this.m);
-        for (const i of list) {
-          const a = this.anims[i], v = this.value(a, prop);
-          const ax = Cesium.Cartesian3.fromArray(a.axis);
-          if (a.type === 'translate') {
-            Cesium.Matrix4.fromTranslation(Cesium.Cartesian3.multiplyByScalar(ax, v, ax), this.tmp);
-          } else {
-            const c = Cesium.Cartesian3.fromArray(a.center);
-            // Checked against the yoke: positive angles follow the right-hand rule in glTF axes.
-            const R = Cesium.Matrix3.fromQuaternion(Cesium.Quaternion.fromAxisAngle(ax, v * Math.PI / 180));
-            Cesium.Matrix4.fromRotationTranslation(R, c, this.tmp);
-            Cesium.Matrix4.multiplyByTranslation(this.tmp, Cesium.Cartesian3.negate(c, c), this.tmp);
-          }
-          Cesium.Matrix4.multiply(this.tmp, this.m, this.tmp2);
-          Cesium.Matrix4.clone(this.tmp2, this.m);
-        }
-        node.matrix = Cesium.Matrix4.clone(this.m, node.matrix ?? new Cesium.Matrix4());
-      }
-    }
+    this.animator.apply(this.model, prop, dt);
     // Redraw the displays at 15 Hz.
     if ((this.drawT -= dt) > 0 || !this.texture) return;
     this.drawT = 1 / 15;

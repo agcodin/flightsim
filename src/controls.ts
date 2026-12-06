@@ -101,6 +101,7 @@ B, Space      brakes (hold)
 Shift+B       parking brake
 /             speedbrake
 R             reversers
+D             passenger and cargo doors open / closed
 Shift+R       reset to runway
 C             camera (chase / cockpit)
 L             airport lights auto / on / off

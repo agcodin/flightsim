@@ -1,0 +1,7248 @@
+{
+ "animations": [
+  {
+   "type": "translate",
+   "nodes": [
+    "0:FrtStrut",
+    "0:FrtWheel"
+   ],
+   "property": "sim/multiplay/generic/float[0]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:FLdamper",
+    "0:FUdamper",
+    "0:FrtGear.001",
+    "0:FrtStrut",
+    "0:FrtWheel"
+   ],
+   "property": "controls/gear/nosegear-steering-cmd-norm",
+   "factor": 70.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    -2.347,
+    24.65082
+   ],
+   "axis": [
+    0.0,
+    -1.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:FLdamper",
+    "0:FUdamper",
+    "0:FrtGear",
+    "0:FrtGear.001",
+    "0:FrtGear.002",
+    "0:FrtGear.003",
+    "0:FrtGear.008",
+    "0:FrtGear.010",
+    "0:FrtStrut",
+    "0:FrtWheel"
+   ],
+   "property": "gear/gear[0]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    -2.347,
+    24.65082
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     110.0
+    ],
+    [
+     0.2,
+     110.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:FrtGear.008",
+    "0:FrtGear.010"
+   ],
+   "property": "gear/gear[0]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -0.63677,
+    -2.623,
+    24.76242
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     -110.0
+    ],
+    [
+     0.2,
+     -110.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:FrtGear.010"
+   ],
+   "property": "gear/gear[0]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -0.63677,
+    -2.623,
+    24.76242
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     -0.158
+    ],
+    [
+     0.2,
+     -0.158
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "spin",
+   "nodes": [
+    "0:FrtWheel"
+   ],
+   "property": "sim/multiplay/generic/float[49]",
+   "factor": 10.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    -5.06754,
+    24.53992
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:LFdoor"
+   ],
+   "property": "gear/gear[0]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.72047,
+    -2.55208,
+    26.13712
+   ],
+   "axis": [
+    0.0,
+    0.230313,
+    0.973117
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.2,
+     90.0
+    ],
+    [
+     0.8,
+     90.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:RFdoor"
+   ],
+   "property": "gear/gear[0]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -0.72047,
+    -2.55208,
+    26.13712
+   ],
+   "axis": [
+    0.0,
+    0.230313,
+    0.973117
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.2,
+     -90.0
+    ],
+    [
+     0.8,
+     -90.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:LRdoor"
+   ],
+   "property": "gear/gear[0]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.72047,
+    -2.81661,
+    24.28832
+   ],
+   "axis": [
+    0.0,
+    0.128112,
+    0.99176
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.2,
+     90.0
+    ],
+    [
+     1.0,
+     90.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:RRdoor"
+   ],
+   "property": "gear/gear[0]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -0.72047,
+    -2.81661,
+    24.28832
+   ],
+   "axis": [
+    0.0,
+    0.128112,
+    0.99176
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.2,
+     -90.0
+    ],
+    [
+     1.0,
+     -90.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:FrtGear.009"
+   ],
+   "property": "gear/gear[0]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.2,
+     0.0
+    ],
+    [
+     0.3,
+     0.05
+    ],
+    [
+     0.4,
+     0.03
+    ],
+    [
+     0.5,
+     0.03
+    ],
+    [
+     0.6,
+     0.03
+    ],
+    [
+     0.7,
+     0.05
+    ],
+    [
+     0.8,
+     0.05
+    ],
+    [
+     0.9,
+     0.05
+    ],
+    [
+     0.95,
+     0.05
+    ],
+    [
+     0.97,
+     0.05
+    ],
+    [
+     0.98,
+     0.05
+    ],
+    [
+     0.99,
+     0.05
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Lmain.geardoor",
+    "0:Lmain.geardoor.001"
+   ],
+   "property": "sim/multiplay/generic/float[55]",
+   "factor": 80.0,
+   "offset": 0.0,
+   "center": [
+    1.12196,
+    -3.43624,
+    -6.34297
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:LBdamper.001",
+    "0:Lstrut"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": -12.5,
+   "center": [
+    5.61966,
+    -5.10007,
+    -6.99646
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:LBdamper",
+    "0:LUdamper",
+    "0:Lgear",
+    "0:Llbrace",
+    "0:Llbrace.001",
+    "0:Llbrace1",
+    "0:Llbrace1.001",
+    "0:Llockbrace",
+    "0:Llockbrace.001",
+    "0:Llockbrace1",
+    "0:Llockbrace1.001"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": -10.0,
+   "center": [
+    5.61966,
+    -5.10007,
+    -6.99646
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Lmain.geardoor",
+    "0:Lmain.geardoor.001"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    1.12196,
+    -3.43624,
+    -6.34297
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.3,
+     90.0
+    ],
+    [
+     0.7,
+     90.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:LHwheel.1",
+    "0:LHwheel.2",
+    "0:LHwheel.3",
+    "0:Laxle",
+    "0:Laxle.001",
+    "0:Laxle.002",
+    "0:Laxle.003"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    5.61966,
+    -5.10007,
+    -6.99646
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.95,
+     -18.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:LBdamper.001",
+    "0:LHwheel.1",
+    "0:LHwheel.2",
+    "0:LHwheel.3",
+    "0:Laxle",
+    "0:Laxle.001",
+    "0:Laxle.002",
+    "0:Laxle.003",
+    "0:Lstrut"
+   ],
+   "property": "sim/multiplay/generic/float[1]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Laxle.002"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    5.61966,
+    -5.10008,
+    -5.50892
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.95,
+     0.0
+    ],
+    [
+     1.0,
+     -6.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Laxle.003"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    5.61966,
+    -5.10008,
+    -8.49012
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.95,
+     0.0
+    ],
+    [
+     1.0,
+     -18.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:LBdamper",
+    "0:LBdamper.001",
+    "0:LHwheel.1",
+    "0:LHwheel.2",
+    "0:LHwheel.3",
+    "0:LUdamper",
+    "0:Laxle",
+    "0:Laxle.001",
+    "0:Laxle.002",
+    "0:Laxle.003",
+    "0:Lgear",
+    "0:Llbrace",
+    "0:Llbrace.001",
+    "0:Llbrace1",
+    "0:Llbrace1.001",
+    "0:Llockbrace",
+    "0:Llockbrace.001",
+    "0:Llockbrace1",
+    "0:Llockbrace1.001",
+    "0:Lstrut"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    5.616,
+    -1.262,
+    -6.407
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     80.0
+    ],
+    [
+     0.2,
+     80.0
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Fuselage.008"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    -1.32793,
+    -33.9523
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.2,
+     0.0
+    ],
+    [
+     0.8,
+     52.2
+    ],
+    [
+     1.0,
+     52.2
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:queu pointe"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    -0.93009,
+    -34.4329
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.52
+    ],
+    [
+     0.2,
+     0.52
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Lgear1"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    5.616,
+    -1.262,
+    -6.407
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     82.0
+    ],
+    [
+     0.2,
+     82.0
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Lgear1"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": -82.0,
+   "center": [
+    5.616,
+    -1.262,
+    -6.407
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:LBdamper",
+    "0:LBdamper.001",
+    "0:LHwheel.1",
+    "0:LHwheel.2",
+    "0:LHwheel.3",
+    "0:LUdamper",
+    "0:Laxle",
+    "0:Laxle.001",
+    "0:Laxle.002",
+    "0:Laxle.003",
+    "0:Lgear",
+    "0:Llbrace",
+    "0:Llbrace.001",
+    "0:Llbrace1",
+    "0:Llbrace1.001",
+    "0:Llockbrace",
+    "0:Llockbrace.001",
+    "0:Llockbrace1",
+    "0:Llockbrace1.001",
+    "0:Lstrut"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    5.616,
+    -1.262,
+    -6.407
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     10.0
+    ],
+    [
+     0.4,
+     10.0
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Llbrace.001",
+    "0:Llbrace1.001",
+    "0:Llockbrace",
+    "0:Llockbrace1"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    5.3655,
+    -3.26217,
+    -7.26108
+   ],
+   "axis": [
+    -0.257703,
+    0.104796,
+    0.960524
+   ],
+   "table": [
+    [
+     0.0,
+     -60.0
+    ],
+    [
+     0.3,
+     -60.0
+    ],
+    [
+     0.6,
+     -23.0
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Llbrace.001",
+    "0:Llbrace1.001",
+    "0:Llockbrace1"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    4.34788,
+    -2.66217,
+    -7.56848
+   ],
+   "axis": [
+    -0.225343,
+    0.073101,
+    0.971533
+   ],
+   "table": [
+    [
+     0.0,
+     175.0
+    ],
+    [
+     0.3,
+     175.0
+    ],
+    [
+     0.6,
+     100.0
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Llbrace",
+    "0:Llbrace1",
+    "0:Llockbrace.001",
+    "0:Llockbrace1.001"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    5.3189,
+    -3.24322,
+    -6.95767
+   ],
+   "axis": [
+    0.257703,
+    -0.104796,
+    0.960524
+   ],
+   "table": [
+    [
+     0.0,
+     -60.0
+    ],
+    [
+     0.3,
+     -60.0
+    ],
+    [
+     0.6,
+     -23.0
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Llbrace",
+    "0:Llbrace1",
+    "0:Llockbrace1.001"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    4.29267,
+    -2.64426,
+    -6.71462
+   ],
+   "axis": [
+    0.225343,
+    -0.073101,
+    0.971533
+   ],
+   "table": [
+    [
+     0.0,
+     175.0
+    ],
+    [
+     0.3,
+     175.0
+    ],
+    [
+     0.6,
+     100.0
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Llbrace",
+    "0:Llbrace1"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    4.25757,
+    -2.62909,
+    -6.73973
+   ],
+   "axis": [
+    0.309856,
+    0.065818,
+    0.948503
+   ],
+   "table": [
+    [
+     0.0,
+     -220.0
+    ],
+    [
+     0.3,
+     -220.0
+    ],
+    [
+     0.6,
+     -120.0
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Llbrace"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    4.87303,
+    -2.55154,
+    -6.88968
+   ],
+   "axis": [
+    0.139865,
+    0.0,
+    0.990171
+   ],
+   "table": [
+    [
+     0.0,
+     180.0
+    ],
+    [
+     0.3,
+     180.0
+    ],
+    [
+     0.6,
+     90.0
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Llbrace.001",
+    "0:Llbrace1.001"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    4.28425,
+    -2.63026,
+    -7.33264
+   ],
+   "axis": [
+    -0.310128,
+    -0.065812,
+    0.948414
+   ],
+   "table": [
+    [
+     0.0,
+     -220.0
+    ],
+    [
+     0.3,
+     -220.0
+    ],
+    [
+     0.6,
+     -120.0
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Llbrace.001"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    4.87668,
+    -2.55154,
+    -7.18248
+   ],
+   "axis": [
+    -0.139865,
+    0.0,
+    0.990171
+   ],
+   "table": [
+    [
+     0.0,
+     180.0
+    ],
+    [
+     0.3,
+     180.0
+    ],
+    [
+     0.6,
+     90.0
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Lwing.geardoor"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    6.028,
+    -1.589,
+    -6.794
+   ],
+   "axis": [
+    0.00917,
+    -0.106112,
+    0.994312
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.2,
+     0.0
+    ],
+    [
+     0.5,
+     90.0
+    ],
+    [
+     1.0,
+     90.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Lramdoor"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    3.065,
+    -2.224,
+    -5.608
+   ],
+   "axis": [
+    0.0,
+    0.193022,
+    -0.981194
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.3,
+     80.0
+    ],
+    [
+     1.0,
+     80.0
+    ]
+   ]
+  },
+  {
+   "type": "spin",
+   "nodes": [
+    "0:LHwheel.1"
+   ],
+   "property": "sim/multiplay/generic/float[47]",
+   "factor": 10.0,
+   "offset": 0.0,
+   "center": [
+    5.61966,
+    -5.10008,
+    -5.50892
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "spin",
+   "nodes": [
+    "0:LHwheel.2"
+   ],
+   "property": "sim/multiplay/generic/float[47]",
+   "factor": 10.0,
+   "offset": 0.0,
+   "center": [
+    5.61966,
+    -5.10007,
+    -6.99646
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:LHwheel.3",
+    "0:Laxle.001"
+   ],
+   "property": "controls/gear/maingear-steering-cmd-norm",
+   "factor": -8.0,
+   "offset": 0.0,
+   "center": [
+    5.61966,
+    -5.10008,
+    -8.49012
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "type": "spin",
+   "nodes": [
+    "0:LHwheel.3"
+   ],
+   "property": "sim/multiplay/generic/float[47]",
+   "factor": 10.0,
+   "offset": 0.0,
+   "center": [
+    5.61966,
+    -5.10008,
+    -8.49012
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rmain.geardoor",
+    "0:Rmain.geardoor.001"
+   ],
+   "property": "sim/multiplay/generic/float[55]",
+   "factor": -80.0,
+   "offset": 0.0,
+   "center": [
+    -1.12196,
+    -3.43624,
+    -6.34297
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:RBdamper.001",
+    "0:Rstrut"
+   ],
+   "property": "gear/gear[2]/position-norm",
+   "factor": 1.0,
+   "offset": -12.5,
+   "center": [
+    -5.61966,
+    -5.10007,
+    -6.99646
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:RBdamper",
+    "0:RUdamper",
+    "0:Rgear",
+    "0:Rlbrace",
+    "0:Rlbrace.001",
+    "0:Rlbrace1",
+    "0:Rlbrace1.001",
+    "0:Rlockbrace",
+    "0:Rlockbrace.001",
+    "0:Rlockbrace1",
+    "0:Rlockbrace1.001"
+   ],
+   "property": "gear/gear[2]/position-norm",
+   "factor": 1.0,
+   "offset": -10.0,
+   "center": [
+    -5.61966,
+    -5.10007,
+    -6.99646
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rmain.geardoor",
+    "0:Rmain.geardoor.001"
+   ],
+   "property": "gear/gear[2]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -1.12196,
+    -3.43624,
+    -6.34297
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.3,
+     -90.0
+    ],
+    [
+     0.7,
+     -90.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:RBdamper.001",
+    "0:RHwheel.1",
+    "0:RHwheel.2",
+    "0:RHwheel.3",
+    "0:Raxle",
+    "0:Raxle.001",
+    "0:Raxle.002",
+    "0:Raxle.003",
+    "0:Rstrut"
+   ],
+   "property": "sim/multiplay/generic/float[2]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:RHwheel.1",
+    "0:RHwheel.2",
+    "0:RHwheel.3",
+    "0:Raxle",
+    "0:Raxle.001",
+    "0:Raxle.002",
+    "0:Raxle.003"
+   ],
+   "property": "gear/gear[2]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -5.61966,
+    -5.10007,
+    -6.99646
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.95,
+     -18.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Raxle.002"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -5.61966,
+    -5.10008,
+    -5.50892
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.95,
+     0.0
+    ],
+    [
+     1.0,
+     -6.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Raxle.003"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -5.61966,
+    -5.10008,
+    -8.49012
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.95,
+     0.0
+    ],
+    [
+     1.0,
+     -18.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:RBdamper",
+    "0:RBdamper.001",
+    "0:RHwheel.1",
+    "0:RHwheel.2",
+    "0:RHwheel.3",
+    "0:RUdamper",
+    "0:Raxle",
+    "0:Raxle.001",
+    "0:Raxle.002",
+    "0:Raxle.003",
+    "0:Rgear",
+    "0:Rgear1",
+    "0:Rlbrace",
+    "0:Rlbrace.001",
+    "0:Rlbrace1",
+    "0:Rlbrace1.001",
+    "0:Rlockbrace",
+    "0:Rlockbrace.001",
+    "0:Rlockbrace1",
+    "0:Rlockbrace1.001",
+    "0:Rstrut"
+   ],
+   "property": "gear/gear[2]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -5.616,
+    -1.262,
+    -6.407
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     -80.0
+    ],
+    [
+     0.2,
+     -80.0
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rgear1"
+   ],
+   "property": "gear/gear[2]/position-norm",
+   "factor": 1.0,
+   "offset": 80.0,
+   "center": [
+    -5.616,
+    -1.262,
+    -6.407
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:RBdamper",
+    "0:RBdamper.001",
+    "0:RHwheel.1",
+    "0:RHwheel.2",
+    "0:RHwheel.3",
+    "0:RUdamper",
+    "0:Raxle",
+    "0:Raxle.001",
+    "0:Raxle.002",
+    "0:Raxle.003",
+    "0:Rgear",
+    "0:Rlbrace",
+    "0:Rlbrace.001",
+    "0:Rlbrace1",
+    "0:Rlbrace1.001",
+    "0:Rlockbrace",
+    "0:Rlockbrace.001",
+    "0:Rlockbrace1",
+    "0:Rlockbrace1.001",
+    "0:Rstrut"
+   ],
+   "property": "gear/gear[2]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -5.616,
+    -1.262,
+    -6.407
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     10.0
+    ],
+    [
+     0.4,
+     10.0
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rlbrace.001",
+    "0:Rlbrace1.001",
+    "0:Rlockbrace",
+    "0:Rlockbrace1"
+   ],
+   "property": "gear/gear[2]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -5.3655,
+    -3.26217,
+    -7.26108
+   ],
+   "axis": [
+    0.257703,
+    0.104796,
+    0.960524
+   ],
+   "table": [
+    [
+     0.0,
+     60.0
+    ],
+    [
+     0.3,
+     60.0
+    ],
+    [
+     0.6,
+     23.0
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rlbrace.001",
+    "0:Rlbrace1.001",
+    "0:Rlockbrace1"
+   ],
+   "property": "gear/gear[2]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -4.34788,
+    -2.66217,
+    -7.56848
+   ],
+   "axis": [
+    0.225343,
+    0.073101,
+    0.971533
+   ],
+   "table": [
+    [
+     0.0,
+     -175.0
+    ],
+    [
+     0.3,
+     -175.0
+    ],
+    [
+     0.6,
+     -100.0
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rlbrace",
+    "0:Rlbrace1",
+    "0:Rlockbrace.001",
+    "0:Rlockbrace1.001"
+   ],
+   "property": "gear/gear[2]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -5.3189,
+    -3.24322,
+    -6.95767
+   ],
+   "axis": [
+    -0.257703,
+    -0.104796,
+    0.960524
+   ],
+   "table": [
+    [
+     0.0,
+     60.0
+    ],
+    [
+     0.3,
+     60.0
+    ],
+    [
+     0.6,
+     23.0
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rlbrace",
+    "0:Rlbrace1",
+    "0:Rlockbrace1.001"
+   ],
+   "property": "gear/gear[2]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -4.29267,
+    -2.64426,
+    -6.71462
+   ],
+   "axis": [
+    -0.225343,
+    -0.073101,
+    0.971533
+   ],
+   "table": [
+    [
+     0.0,
+     -175.0
+    ],
+    [
+     0.3,
+     -175.0
+    ],
+    [
+     0.6,
+     -100.0
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rlbrace",
+    "0:Rlbrace1"
+   ],
+   "property": "gear/gear[2]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -4.25757,
+    -2.62909,
+    -6.73973
+   ],
+   "axis": [
+    -0.309856,
+    0.065818,
+    0.948503
+   ],
+   "table": [
+    [
+     0.0,
+     220.0
+    ],
+    [
+     0.3,
+     220.0
+    ],
+    [
+     0.6,
+     120.0
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rlbrace"
+   ],
+   "property": "gear/gear[2]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -4.87303,
+    -2.55154,
+    -6.88968
+   ],
+   "axis": [
+    -0.139865,
+    0.0,
+    0.990171
+   ],
+   "table": [
+    [
+     0.0,
+     -180.0
+    ],
+    [
+     0.3,
+     -180.0
+    ],
+    [
+     0.6,
+     -90.0
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rlbrace.001",
+    "0:Rlbrace1.001"
+   ],
+   "property": "gear/gear[2]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -4.28425,
+    -2.63026,
+    -7.33264
+   ],
+   "axis": [
+    0.310128,
+    -0.065812,
+    0.948414
+   ],
+   "table": [
+    [
+     0.0,
+     220.0
+    ],
+    [
+     0.3,
+     220.0
+    ],
+    [
+     0.6,
+     120.0
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rlbrace.001"
+   ],
+   "property": "gear/gear[2]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -4.87668,
+    -2.55154,
+    -7.18248
+   ],
+   "axis": [
+    0.139865,
+    0.0,
+    0.990171
+   ],
+   "table": [
+    [
+     0.0,
+     -180.0
+    ],
+    [
+     0.3,
+     -180.0
+    ],
+    [
+     0.6,
+     -90.0
+    ],
+    [
+     0.8,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rwing.geardoor"
+   ],
+   "property": "gear/gear[2]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -6.028,
+    -1.589,
+    -6.794
+   ],
+   "axis": [
+    -0.00917,
+    -0.106112,
+    0.994312
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.2,
+     0.0
+    ],
+    [
+     0.5,
+     -90.0
+    ],
+    [
+     1.0,
+     -90.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rramdoor"
+   ],
+   "property": "gear/gear[2]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -3.065,
+    -2.224,
+    -5.608
+   ],
+   "axis": [
+    0.0,
+    0.193022,
+    -0.981194
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.3,
+     -80.0
+    ],
+    [
+     1.0,
+     -80.0
+    ]
+   ]
+  },
+  {
+   "type": "spin",
+   "nodes": [
+    "0:RHwheel.1"
+   ],
+   "property": "sim/multiplay/generic/float[48]",
+   "factor": 10.0,
+   "offset": 0.0,
+   "center": [
+    -5.61966,
+    -5.10008,
+    -5.50892
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "spin",
+   "nodes": [
+    "0:RHwheel.2"
+   ],
+   "property": "sim/multiplay/generic/float[48]",
+   "factor": 10.0,
+   "offset": 0.0,
+   "center": [
+    -5.61966,
+    -5.10007,
+    -6.99646
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:RHwheel.3",
+    "0:Raxle.001"
+   ],
+   "property": "controls/gear/maingear-steering-cmd-norm",
+   "factor": -8.0,
+   "offset": 0.0,
+   "center": [
+    -5.61966,
+    -5.10008,
+    -8.49012
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "type": "spin",
+   "nodes": [
+    "0:RHwheel.3"
+   ],
+   "property": "sim/multiplay/generic/float[48]",
+   "factor": 10.0,
+   "offset": 0.0,
+   "center": [
+    -5.61966,
+    -5.10008,
+    -8.49012
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:ApuG",
+    "0:ApuG.001"
+   ],
+   "property": "sim/multiplay/generic/float[53]",
+   "factor": -50.0,
+   "offset": 0.0,
+   "center": [
+    0.98822,
+    0.604,
+    -38.0663
+   ],
+   "axis": [
+    -0.230891,
+    0.106937,
+    -0.967085
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:ApuD",
+    "0:ApuD.001"
+   ],
+   "property": "sim/multiplay/generic/float[54]",
+   "factor": 50.0,
+   "offset": 0.0,
+   "center": [
+    -0.98822,
+    0.604,
+    -38.0663
+   ],
+   "axis": [
+    0.230891,
+    0.106937,
+    -0.967085
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:entry1l"
+   ],
+   "property": "sim/multiplay/generic/float[10]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.05
+    ],
+    [
+     0.5,
+     0.05
+    ],
+    [
+     1.0,
+     0.05
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry1l"
+   ],
+   "property": "sim/multiplay/generic/float[10]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    2.59909,
+    0.7927,
+    24.1676
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     -143.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry1l"
+   ],
+   "property": "sim/multiplay/generic/float[10]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    2.67422,
+    0.64324,
+    23.3925
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     138.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:entry1l"
+   ],
+   "property": "sim/multiplay/generic/float[10]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     0.2
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:entry1r"
+   ],
+   "property": "sim/multiplay/generic/float[11]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.05
+    ],
+    [
+     0.5,
+     0.05
+    ],
+    [
+     1.0,
+     0.05
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry1r"
+   ],
+   "property": "sim/multiplay/generic/float[11]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -2.59909,
+    0.7927,
+    24.1676
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     143.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry1r"
+   ],
+   "property": "sim/multiplay/generic/float[11]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -2.67422,
+    0.64324,
+    23.3925
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     -138.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:entry1r"
+   ],
+   "property": "sim/multiplay/generic/float[11]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     0.2
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:entry2l"
+   ],
+   "property": "sim/multiplay/generic/float[20]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.05
+    ],
+    [
+     0.5,
+     0.05
+    ],
+    [
+     1.0,
+     0.05
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry2l"
+   ],
+   "property": "sim/multiplay/generic/float[20]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    2.91403,
+    0.77978,
+    13.65778
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     -143.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry2l"
+   ],
+   "property": "sim/multiplay/generic/float[20]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    2.90772,
+    0.7927,
+    12.87907
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     143.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:entry2l"
+   ],
+   "property": "sim/multiplay/generic/float[20]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     0.2
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:entry2r"
+   ],
+   "property": "sim/multiplay/generic/float[21]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.05
+    ],
+    [
+     0.5,
+     0.05
+    ],
+    [
+     1.0,
+     0.05
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry2r"
+   ],
+   "property": "sim/multiplay/generic/float[21]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -2.91403,
+    0.77978,
+    13.65778
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     143.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry2r"
+   ],
+   "property": "sim/multiplay/generic/float[21]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -2.90772,
+    0.7927,
+    12.87907
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     -143.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:entry2r"
+   ],
+   "property": "sim/multiplay/generic/float[21]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     0.2
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:entry3l"
+   ],
+   "property": "sim/multiplay/generic/float[22]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.05
+    ],
+    [
+     0.5,
+     0.05
+    ],
+    [
+     1.0,
+     0.05
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry3l"
+   ],
+   "property": "sim/multiplay/generic/float[22]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    2.91402,
+    0.77978,
+    -1.8875
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     -143.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry3l"
+   ],
+   "property": "sim/multiplay/generic/float[22]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    2.90771,
+    0.7927,
+    -2.6662
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     143.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:entry3l"
+   ],
+   "property": "sim/multiplay/generic/float[22]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     0.2
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:entry3r"
+   ],
+   "property": "sim/multiplay/generic/float[23]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.05
+    ],
+    [
+     0.5,
+     0.05
+    ],
+    [
+     1.0,
+     0.05
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry3r"
+   ],
+   "property": "sim/multiplay/generic/float[23]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -2.91402,
+    0.77978,
+    -1.8875
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     143.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry3r"
+   ],
+   "property": "sim/multiplay/generic/float[23]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -2.90771,
+    0.7927,
+    -2.6662
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     -143.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:entry3r"
+   ],
+   "property": "sim/multiplay/generic/float[23]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     0.2
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:entry4l"
+   ],
+   "property": "sim/multiplay/generic/float[24]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.05
+    ],
+    [
+     0.5,
+     0.05
+    ],
+    [
+     1.0,
+     0.05
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry4l"
+   ],
+   "property": "sim/multiplay/generic/float[24]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    2.91402,
+    0.77978,
+    -16.0375
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     -130.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry4l"
+   ],
+   "property": "sim/multiplay/generic/float[24]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    2.90771,
+    0.7927,
+    -16.8162
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     130.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:entry4l"
+   ],
+   "property": "sim/multiplay/generic/float[24]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     0.2
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:entry4r"
+   ],
+   "property": "sim/multiplay/generic/float[25]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.05
+    ],
+    [
+     0.5,
+     0.05
+    ],
+    [
+     1.0,
+     0.05
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry4r"
+   ],
+   "property": "sim/multiplay/generic/float[25]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -2.91402,
+    0.77978,
+    -16.0375
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     130.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry4r"
+   ],
+   "property": "sim/multiplay/generic/float[25]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -2.90771,
+    0.7927,
+    -16.8162
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     -130.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:entry4r"
+   ],
+   "property": "sim/multiplay/generic/float[25]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     0.2
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:entry5l"
+   ],
+   "property": "sim/multiplay/generic/float[73]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.05
+    ],
+    [
+     0.5,
+     0.05
+    ],
+    [
+     1.0,
+     0.05
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry5l"
+   ],
+   "property": "sim/multiplay/generic/float[73]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    2.42541,
+    0.77978,
+    -29.1335
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     -130.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry5l"
+   ],
+   "property": "sim/multiplay/generic/float[73]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    2.4191,
+    0.7927,
+    -29.9122
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     130.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:entry5l"
+   ],
+   "property": "sim/multiplay/generic/float[73]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     0.2
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:entry5r.001"
+   ],
+   "property": "sim/multiplay/generic/float[74]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.05
+    ],
+    [
+     0.5,
+     0.05
+    ],
+    [
+     1.0,
+     0.05
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry5r.001"
+   ],
+   "property": "sim/multiplay/generic/float[74]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -2.42541,
+    0.77978,
+    -29.1335
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     130.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry5r.001"
+   ],
+   "property": "sim/multiplay/generic/float[74]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -2.4191,
+    0.7927,
+    -29.9122
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     -130.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:entry5r.001"
+   ],
+   "property": "sim/multiplay/generic/float[74]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.25,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     0.2
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Reversers1",
+    "0:Reversers1.001",
+    "0:Reversers1.002",
+    "0:clapetDG1",
+    "0:clapetDG2",
+    "0:clapetDG3",
+    "0:clapetDG4",
+    "0:clapetDG5",
+    "0:clapetDG6",
+    "0:clapetDG7"
+   ],
+   "property": "sim/multiplay/generic/float[16]",
+   "factor": 35.0,
+   "offset": 0.0,
+   "center": [
+    9.54727,
+    -1.23495,
+    -0.29672
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Reversers2",
+    "0:Reversers2.001",
+    "0:Reversers2.002",
+    "0:clapetDD1",
+    "0:clapetDD2",
+    "0:clapetDD3",
+    "0:clapetDD4",
+    "0:clapetDD5",
+    "0:clapetDD6",
+    "0:clapetDD7"
+   ],
+   "property": "sim/multiplay/generic/float[17]",
+   "factor": 45.0,
+   "offset": 0.0,
+   "center": [
+    10.2407,
+    -1.23495,
+    -0.29672
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Reversers3",
+    "0:Reversers3.001",
+    "0:Reversers3.002",
+    "0:clapetGG1",
+    "0:clapetGG2",
+    "0:clapetGG3",
+    "0:clapetGG4",
+    "0:clapetGG5",
+    "0:clapetGG6",
+    "0:clapetGG7"
+   ],
+   "property": "sim/multiplay/generic/float[18]",
+   "factor": 45.0,
+   "offset": 0.0,
+   "center": [
+    -10.2407,
+    -1.23495,
+    -0.29672
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Reversers4",
+    "0:Reversers4.001",
+    "0:Reversers4.002",
+    "0:clapetGD1",
+    "0:clapetGD2",
+    "0:clapetGD3",
+    "0:clapetGD4",
+    "0:clapetGD5",
+    "0:clapetGD6",
+    "0:clapetGD7"
+   ],
+   "property": "sim/multiplay/generic/float[19]",
+   "factor": 35.0,
+   "offset": 0.0,
+   "center": [
+    -9.54727,
+    -1.23495,
+    -0.29672
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry5r"
+   ],
+   "property": "sim/multiplay/generic/float[26]",
+   "factor": 135.0,
+   "offset": 0.0,
+   "center": [
+    -3.00771,
+    -0.75213,
+    18.3567
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry6r"
+   ],
+   "property": "sim/multiplay/generic/float[27]",
+   "factor": 135.0,
+   "offset": 0.0,
+   "center": [
+    -3.0077,
+    -0.75213,
+    -20.9798
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry7r"
+   ],
+   "property": "sim/multiplay/generic/float[28]",
+   "factor": 50.0,
+   "offset": 0.0,
+   "center": [
+    -2.77379,
+    -0.97606,
+    -26.1854
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry10r"
+   ],
+   "property": "sim/multiplay/generic/float[29]",
+   "factor": 25.0,
+   "offset": 0.0,
+   "center": [
+    -0.00018,
+    -1.58639,
+    29.7823
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry10r",
+    "0:entry8r",
+    "0:entry8r.001"
+   ],
+   "property": "sim/multiplay/generic/float[29]",
+   "factor": -80.0,
+   "offset": 0.0,
+   "center": [
+    0.22074,
+    -0.54967,
+    29.8414
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:entry10r",
+    "0:entry8r",
+    "0:entry8r.001",
+    "0:entry9r"
+   ],
+   "property": "sim/multiplay/generic/float[29]",
+   "factor": 165.0,
+   "offset": 0.0,
+   "center": [
+    0.80327,
+    -0.54493,
+    29.8414
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:LRudder",
+    "0:Rudder"
+   ],
+   "property": "fcs/rudder/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    2.557,
+    -36.215
+   ],
+   "axis": [
+    0.0,
+    0.873307,
+    -0.487171
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:LRudder"
+   ],
+   "property": "fcs/rudder/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.00016,
+    3.95193,
+    -38.5461
+   ],
+   "axis": [
+    0.0,
+    0.932655,
+    -0.360769
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:LHelevator",
+    "0:LHstab"
+   ],
+   "property": "fcs/stabilizer/final-deg",
+   "factor": -1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    1.245,
+    -36.479
+   ],
+   "axis": [
+    0.969572,
+    0.132078,
+    -0.206122
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:LHelevator"
+   ],
+   "property": "fcs/left-elevator/final-deg",
+   "factor": -1.0,
+   "offset": 0.0,
+   "center": [
+    1.02359,
+    1.10814,
+    -37.87
+   ],
+   "axis": [
+    0.882298,
+    0.136781,
+    -0.450379
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:RHelevator",
+    "0:RHstab"
+   ],
+   "property": "fcs/stabilizer/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -1.25,
+    1.246,
+    -37.101
+   ],
+   "axis": [
+    -0.969572,
+    0.132078,
+    -0.206122
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:RHelevator"
+   ],
+   "property": "fcs/right-elevator/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -1.02359,
+    1.10814,
+    -37.87
+   ],
+   "axis": [
+    -0.882298,
+    0.136781,
+    -0.450379
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Raileron",
+    "0:Railerona",
+    "0:Raileronb"
+   ],
+   "property": "fcs/right-out-aileron/final-deg",
+   "factor": -1.0,
+   "offset": 0.0,
+   "center": [
+    -29.538,
+    1.469,
+    -16.127
+   ],
+   "axis": [
+    0.921856,
+    -0.089986,
+    0.376941
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rflaperon"
+   ],
+   "property": "fcs/right-in-aileron/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -7.92046,
+    -0.87001,
+    -7.77445
+   ],
+   "axis": [
+    -0.990067,
+    0.140594,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rflap1",
+    "0:Rflap1.001",
+    "0:Rflap2",
+    "0:Rflap2.001"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": -35.0,
+   "offset": 0.0,
+   "center": [
+    -7.87875,
+    -1.24409,
+    -7.42721
+   ],
+   "axis": [
+    0.990441,
+    -0.13794,
+    0.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Rflap1",
+    "0:Rflap1.001"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.033,
+     0.071666667
+    ],
+    [
+     0.166,
+     0.143333334
+    ],
+    [
+     0.5,
+     0.215000001
+    ],
+    [
+     0.666,
+     0.286666668
+    ],
+    [
+     0.833,
+     0.358333335
+    ],
+    [
+     1.0,
+     0.430000002
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Rflap1",
+    "0:Rflap1.001"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.033,
+     0.0
+    ],
+    [
+     0.166,
+     0.0
+    ],
+    [
+     0.5,
+     0.1
+    ],
+    [
+     0.666,
+     0.15
+    ],
+    [
+     0.833,
+     0.25
+    ],
+    [
+     1.0,
+     0.36
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Rflap1",
+    "0:Rflap1.001"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.033,
+     0.0
+    ],
+    [
+     0.166,
+     0.0125
+    ],
+    [
+     0.5,
+     0.05
+    ],
+    [
+     0.666,
+     0.06
+    ],
+    [
+     0.833,
+     0.07
+    ],
+    [
+     1.0,
+     0.075
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rflap2",
+    "0:Rflap2.001"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": -35.0,
+   "offset": 0.0,
+   "center": [
+    -7.87875,
+    -1.24409,
+    -7.42721
+   ],
+   "axis": [
+    0.990441,
+    -0.13794,
+    0.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Rflap2",
+    "0:Rflap2.001"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.033,
+     0.0792
+    ],
+    [
+     0.166,
+     0.1584
+    ],
+    [
+     0.5,
+     0.2376
+    ],
+    [
+     0.666,
+     0.3168
+    ],
+    [
+     0.833,
+     0.396
+    ],
+    [
+     1.0,
+     0.6
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Rflap2",
+    "0:Rflap2.001"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.033,
+     0.0
+    ],
+    [
+     0.166,
+     0.15
+    ],
+    [
+     0.5,
+     0.55
+    ],
+    [
+     0.666,
+     0.75
+    ],
+    [
+     0.833,
+     1.0
+    ],
+    [
+     1.0,
+     1.4
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Rflap2",
+    "0:Rflap2.001"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.033,
+     0.0
+    ],
+    [
+     0.166,
+     0.05
+    ],
+    [
+     0.5,
+     0.12
+    ],
+    [
+     0.666,
+     0.15
+    ],
+    [
+     0.833,
+     0.18
+    ],
+    [
+     1.0,
+     0.21
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rflap4",
+    "0:Rflap4a",
+    "0:Rflap4b"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": -30.0,
+   "offset": 0.0,
+   "center": [
+    -21.049,
+    0.561,
+    -12.293
+   ],
+   "axis": [
+    0.899775,
+    -0.094976,
+    0.425893
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Rflap4",
+    "0:Rflap4a",
+    "0:Rflap4b"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.666,
+     0.0
+    ],
+    [
+     1.0,
+     0.8
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Wings.002",
+    "0:Wings.007",
+    "0:Wings.008"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": -20.0,
+   "offset": 0.0,
+   "center": [
+    -21.049,
+    0.561,
+    -12.293
+   ],
+   "axis": [
+    0.899775,
+    -0.094976,
+    0.425893
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Wings.002",
+    "0:Wings.007",
+    "0:Wings.008"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.666,
+     0.0
+    ],
+    [
+     1.0,
+     0.8
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rflap5"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": -25.0,
+   "offset": 0.0,
+   "center": [
+    -19.618,
+    -0.38018,
+    -10.9856
+   ],
+   "axis": [
+    0.899775,
+    -0.094976,
+    0.425893
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rflap6"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 25.0,
+   "offset": 0.0,
+   "center": [
+    -14.2277,
+    -1.20345,
+    -8.35213
+   ],
+   "axis": [
+    -0.899775,
+    -0.094976,
+    -0.425893
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rbrake",
+    "0:Rbrakea"
+   ],
+   "property": "sim/multiplay/generic/float[60]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -8.36381,
+    -0.5515,
+    -7.36553
+   ],
+   "axis": [
+    0.992375,
+    -0.122702,
+    0.011678
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rbrake1",
+    "0:Rbrake1a",
+    "0:Rbrake1b"
+   ],
+   "property": "sim/multiplay/generic/float[61]",
+   "factor": -1.0,
+   "offset": 0.0,
+   "center": [
+    -11.979,
+    -0.091,
+    -7.262
+   ],
+   "axis": [
+    -0.895689,
+    0.083387,
+    -0.436794
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Lflap1",
+    "0:Lflap1.001",
+    "0:Lflap2",
+    "0:Lflap2.001"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 35.0,
+   "offset": 0.0,
+   "center": [
+    7.87875,
+    -1.24409,
+    -7.42721
+   ],
+   "axis": [
+    -0.990441,
+    -0.13794,
+    0.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Lflap1",
+    "0:Lflap1.001"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.033,
+     0.071666667
+    ],
+    [
+     0.166,
+     0.143333334
+    ],
+    [
+     0.5,
+     0.215000001
+    ],
+    [
+     0.666,
+     0.286666668
+    ],
+    [
+     0.833,
+     0.358333335
+    ],
+    [
+     1.0,
+     0.430000002
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Lflap1",
+    "0:Lflap1.001"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.033,
+     0.0
+    ],
+    [
+     0.166,
+     0.0
+    ],
+    [
+     0.5,
+     0.1
+    ],
+    [
+     0.666,
+     0.15
+    ],
+    [
+     0.833,
+     0.25
+    ],
+    [
+     1.0,
+     0.36
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Lflap1",
+    "0:Lflap1.001"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.033,
+     0.0
+    ],
+    [
+     0.166,
+     0.0125
+    ],
+    [
+     0.5,
+     0.05
+    ],
+    [
+     0.666,
+     0.06
+    ],
+    [
+     0.833,
+     0.07
+    ],
+    [
+     1.0,
+     0.075
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Lflap2",
+    "0:Lflap2.001"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 35.0,
+   "offset": 0.0,
+   "center": [
+    7.87875,
+    -1.24409,
+    -7.42721
+   ],
+   "axis": [
+    -0.990441,
+    -0.13794,
+    0.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Lflap2",
+    "0:Lflap2.001"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.033,
+     0.0792
+    ],
+    [
+     0.166,
+     0.1584
+    ],
+    [
+     0.5,
+     0.2376
+    ],
+    [
+     0.666,
+     0.3168
+    ],
+    [
+     0.833,
+     0.396
+    ],
+    [
+     1.0,
+     0.6
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Lflap2",
+    "0:Lflap2.001"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.033,
+     0.0
+    ],
+    [
+     0.166,
+     0.15
+    ],
+    [
+     0.5,
+     0.55
+    ],
+    [
+     0.666,
+     0.75
+    ],
+    [
+     0.833,
+     1.0
+    ],
+    [
+     1.0,
+     1.4
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Lflap2",
+    "0:Lflap2.001"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.033,
+     0.0
+    ],
+    [
+     0.166,
+     0.05
+    ],
+    [
+     0.5,
+     0.12
+    ],
+    [
+     0.666,
+     0.15
+    ],
+    [
+     0.833,
+     0.18
+    ],
+    [
+     1.0,
+     0.21
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Lflap4",
+    "0:Lflap4a",
+    "0:Lflap4b"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 30.0,
+   "offset": 0.0,
+   "center": [
+    21.049,
+    0.561,
+    -12.293
+   ],
+   "axis": [
+    -0.899775,
+    -0.094976,
+    0.425893
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Lflap4",
+    "0:Lflap4a",
+    "0:Lflap4b"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.666,
+     0.0
+    ],
+    [
+     1.0,
+     0.8
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Wings.001",
+    "0:Wings.005",
+    "0:Wings.006"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 20.0,
+   "offset": 0.0,
+   "center": [
+    21.049,
+    0.561,
+    -12.293
+   ],
+   "axis": [
+    -0.899775,
+    -0.094976,
+    0.425893
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Wings.001",
+    "0:Wings.005",
+    "0:Wings.006"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.666,
+     0.0
+    ],
+    [
+     1.0,
+     0.8
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Lflap5"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 25.0,
+   "offset": 0.0,
+   "center": [
+    19.618,
+    -0.38018,
+    -10.9856
+   ],
+   "axis": [
+    -0.899775,
+    -0.094976,
+    0.425893
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Lflap6"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 25.0,
+   "offset": 0.0,
+   "center": [
+    14.2277,
+    -1.20345,
+    -8.35213
+   ],
+   "axis": [
+    -0.899775,
+    -0.094976,
+    0.425893
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Lbrake",
+    "0:Lbrakea"
+   ],
+   "property": "sim/multiplay/generic/float[50]",
+   "factor": -1.0,
+   "offset": 0.0,
+   "center": [
+    8.36381,
+    -0.5515,
+    -7.36553
+   ],
+   "axis": [
+    -0.992375,
+    -0.122702,
+    0.011678
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Lbrake1",
+    "0:Lbrake1a",
+    "0:Lbrake1b"
+   ],
+   "property": "sim/multiplay/generic/float[51]",
+   "factor": -1.0,
+   "offset": 0.0,
+   "center": [
+    20.368,
+    0.69,
+    -11.353
+   ],
+   "axis": [
+    -0.895689,
+    -0.083387,
+    0.436794
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Laileron",
+    "0:Lailerona",
+    "0:Laileronb"
+   ],
+   "property": "fcs/left-out-aileron/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    29.538,
+    1.469,
+    -16.127
+   ],
+   "axis": [
+    -0.921856,
+    -0.089986,
+    0.376941
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Lflaperon"
+   ],
+   "property": "fcs/left-in-aileron/final-deg",
+   "factor": -1.0,
+   "offset": 0.0,
+   "center": [
+    7.92046,
+    -0.87001,
+    -7.77445
+   ],
+   "axis": [
+    0.990067,
+    0.140594,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:hinge1"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 37.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    -2.155,
+    -6.718
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Reversers1",
+    "0:Reversers1.002"
+   ],
+   "property": "sim/multiplay/generic/float[6]",
+   "factor": 0.7,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Reversers2",
+    "0:Reversers2.002"
+   ],
+   "property": "sim/multiplay/generic/float[6]",
+   "factor": 0.7,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Reversers3",
+    "0:Reversers3.002"
+   ],
+   "property": "sim/multiplay/generic/float[76]",
+   "factor": 0.7,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Reversers4",
+    "0:Reversers4.002"
+   ],
+   "property": "sim/multiplay/generic/float[76]",
+   "factor": 0.7,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetDD1"
+   ],
+   "property": "sim/multiplay/generic/float[6]",
+   "factor": 1.0,
+   "offset": 22.5,
+   "center": [
+    9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetDD2"
+   ],
+   "property": "sim/multiplay/generic/float[6]",
+   "factor": 1.0,
+   "offset": 45.0,
+   "center": [
+    9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetDD3"
+   ],
+   "property": "sim/multiplay/generic/float[6]",
+   "factor": 1.0,
+   "offset": 67.5,
+   "center": [
+    9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetDD4"
+   ],
+   "property": "sim/multiplay/generic/float[6]",
+   "factor": 1.0,
+   "offset": 90.0,
+   "center": [
+    9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetDD5"
+   ],
+   "property": "sim/multiplay/generic/float[6]",
+   "factor": 1.0,
+   "offset": 112.5,
+   "center": [
+    9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetDD6"
+   ],
+   "property": "sim/multiplay/generic/float[6]",
+   "factor": 1.0,
+   "offset": 135.0,
+   "center": [
+    9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetDD7"
+   ],
+   "property": "sim/multiplay/generic/float[6]",
+   "factor": 1.0,
+   "offset": 157.5,
+   "center": [
+    9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetDG1"
+   ],
+   "property": "sim/multiplay/generic/float[6]",
+   "factor": 1.0,
+   "offset": -22.5,
+   "center": [
+    9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetDG2"
+   ],
+   "property": "sim/multiplay/generic/float[6]",
+   "factor": 1.0,
+   "offset": -45.0,
+   "center": [
+    9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetDG3"
+   ],
+   "property": "sim/multiplay/generic/float[6]",
+   "factor": 1.0,
+   "offset": -67.5,
+   "center": [
+    9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetDG4"
+   ],
+   "property": "sim/multiplay/generic/float[6]",
+   "factor": 1.0,
+   "offset": -90.0,
+   "center": [
+    9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetDG5"
+   ],
+   "property": "sim/multiplay/generic/float[6]",
+   "factor": 1.0,
+   "offset": -112.5,
+   "center": [
+    9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetDG6"
+   ],
+   "property": "sim/multiplay/generic/float[6]",
+   "factor": 1.0,
+   "offset": -135.0,
+   "center": [
+    9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetDG7"
+   ],
+   "property": "sim/multiplay/generic/float[6]",
+   "factor": 1.0,
+   "offset": -157.5,
+   "center": [
+    9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetGG1"
+   ],
+   "property": "sim/multiplay/generic/float[76]",
+   "factor": 1.0,
+   "offset": -22.5,
+   "center": [
+    -9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetGG2"
+   ],
+   "property": "sim/multiplay/generic/float[76]",
+   "factor": 1.0,
+   "offset": -45.0,
+   "center": [
+    -9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetGG3"
+   ],
+   "property": "sim/multiplay/generic/float[76]",
+   "factor": 1.0,
+   "offset": -67.5,
+   "center": [
+    -9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetGG4"
+   ],
+   "property": "sim/multiplay/generic/float[76]",
+   "factor": 1.0,
+   "offset": -90.0,
+   "center": [
+    -9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetGG5"
+   ],
+   "property": "sim/multiplay/generic/float[76]",
+   "factor": 1.0,
+   "offset": -112.5,
+   "center": [
+    -9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetGG6"
+   ],
+   "property": "sim/multiplay/generic/float[76]",
+   "factor": 1.0,
+   "offset": -135.0,
+   "center": [
+    -9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetGG7"
+   ],
+   "property": "sim/multiplay/generic/float[76]",
+   "factor": 1.0,
+   "offset": -157.5,
+   "center": [
+    -9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetGD1"
+   ],
+   "property": "sim/multiplay/generic/float[76]",
+   "factor": 1.0,
+   "offset": 22.5,
+   "center": [
+    -9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetGD2"
+   ],
+   "property": "sim/multiplay/generic/float[76]",
+   "factor": 1.0,
+   "offset": 45.0,
+   "center": [
+    -9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetGD3"
+   ],
+   "property": "sim/multiplay/generic/float[76]",
+   "factor": 1.0,
+   "offset": 67.5,
+   "center": [
+    -9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetGD4"
+   ],
+   "property": "sim/multiplay/generic/float[76]",
+   "factor": 1.0,
+   "offset": 90.0,
+   "center": [
+    -9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetGD5"
+   ],
+   "property": "sim/multiplay/generic/float[76]",
+   "factor": 1.0,
+   "offset": 112.5,
+   "center": [
+    -9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetGD6"
+   ],
+   "property": "sim/multiplay/generic/float[76]",
+   "factor": 1.0,
+   "offset": 135.0,
+   "center": [
+    -9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetGD7"
+   ],
+   "property": "sim/multiplay/generic/float[76]",
+   "factor": 1.0,
+   "offset": 157.5,
+   "center": [
+    -9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetDD1",
+    "0:clapetDD2",
+    "0:clapetDD3",
+    "0:clapetDD4",
+    "0:clapetDD5",
+    "0:clapetDD6",
+    "0:clapetDD7",
+    "0:clapetDG1",
+    "0:clapetDG2",
+    "0:clapetDG3",
+    "0:clapetDG4",
+    "0:clapetDG5",
+    "0:clapetDG6",
+    "0:clapetDG7"
+   ],
+   "property": "sim/multiplay/generic/float[6]",
+   "factor": 90.0,
+   "offset": 0.0,
+   "center": [
+    9.89412,
+    -1.16485,
+    2.14878
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:clapetGD1",
+    "0:clapetGD2",
+    "0:clapetGD3",
+    "0:clapetGD4",
+    "0:clapetGD5",
+    "0:clapetGD6",
+    "0:clapetGD7",
+    "0:clapetGG1",
+    "0:clapetGG2",
+    "0:clapetGG3",
+    "0:clapetGG4",
+    "0:clapetGG5",
+    "0:clapetGG6",
+    "0:clapetGG7"
+   ],
+   "property": "sim/multiplay/generic/float[76]",
+   "factor": 90.0,
+   "offset": 0.0,
+   "center": [
+    -9.89412,
+    -1.16485,
+    2.14878
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Lslat",
+    "0:Lslata",
+    "0:Lslatb",
+    "0:Lslatc",
+    "0:Lslatd",
+    "0:Lslate",
+    "0:Lslatf",
+    "0:Lslatg",
+    "0:Lslath",
+    "0:Rslat",
+    "0:Rslata",
+    "0:Rslatb",
+    "0:Rslatc",
+    "0:Rslatd",
+    "0:Rslate",
+    "0:Rslatf",
+    "0:Rslatg",
+    "0:Rslath"
+   ],
+   "property": "surface-positions/slats",
+   "factor": 0.4,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    -0.447214,
+    0.894427
+   ]
+  },
+  {
+   "type": "spin",
+   "nodes": [
+    "0:Lfan"
+   ],
+   "property": "engines/engine[0]/rpm",
+   "factor": 10.0,
+   "offset": 0.0,
+   "center": [
+    9.89412,
+    -2.8908,
+    4.14913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "type": "spin",
+   "nodes": [
+    "0:Rfan"
+   ],
+   "property": "engines/engine[1]/rpm",
+   "factor": 10.0,
+   "offset": 0.0,
+   "center": [
+    -9.89412,
+    -2.8908,
+    4.14913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "type": "spin",
+   "nodes": [
+    "0:RInlets"
+   ],
+   "property": "engines/engine[1]/rpm",
+   "factor": 10.0,
+   "offset": 0.0,
+   "center": [
+    -9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "type": "spin",
+   "nodes": [
+    "0:LInlets"
+   ],
+   "property": "engines/engine[0]/rpm",
+   "factor": 10.0,
+   "offset": 0.0,
+   "center": [
+    9.89412,
+    -2.8908,
+    4.10913
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  }
+ ],
+ "order": {
+  "0:ApuD": [
+   65
+  ],
+  "0:ApuD.001": [
+   65
+  ],
+  "0:ApuG": [
+   64
+  ],
+  "0:ApuG.001": [
+   64
+  ],
+  "0:FLdamper": [
+   1,
+   2
+  ],
+  "0:FUdamper": [
+   1,
+   2
+  ],
+  "0:FrtGear": [
+   2
+  ],
+  "0:FrtGear.001": [
+   1,
+   2
+  ],
+  "0:FrtGear.002": [
+   2
+  ],
+  "0:FrtGear.003": [
+   2
+  ],
+  "0:FrtGear.008": [
+   3,
+   2
+  ],
+  "0:FrtGear.009": [
+   10
+  ],
+  "0:FrtGear.010": [
+   4,
+   3,
+   2
+  ],
+  "0:FrtStrut": [
+   0,
+   1,
+   2
+  ],
+  "0:FrtWheel": [
+   5,
+   0,
+   1,
+   2
+  ],
+  "0:Fuselage.008": [
+   20
+  ],
+  "0:LBdamper": [
+   13,
+   19,
+   24
+  ],
+  "0:LBdamper.001": [
+   12,
+   16,
+   19,
+   24
+  ],
+  "0:LFdoor": [
+   6
+  ],
+  "0:LHelevator": [
+   118,
+   119
+  ],
+  "0:LHstab": [
+   118
+  ],
+  "0:LHwheel.1": [
+   35,
+   15,
+   16,
+   19,
+   24
+  ],
+  "0:LHwheel.2": [
+   36,
+   15,
+   16,
+   19,
+   24
+  ],
+  "0:LHwheel.3": [
+   37,
+   38,
+   15,
+   16,
+   19,
+   24
+  ],
+  "0:LInlets": [
+   197
+  ],
+  "0:LRdoor": [
+   8
+  ],
+  "0:LRudder": [
+   116,
+   117
+  ],
+  "0:LUdamper": [
+   13,
+   19,
+   24
+  ],
+  "0:Laileron": [
+   156
+  ],
+  "0:Lailerona": [
+   156
+  ],
+  "0:Laileronb": [
+   156
+  ],
+  "0:Laxle": [
+   15,
+   16,
+   19,
+   24
+  ],
+  "0:Laxle.001": [
+   37,
+   15,
+   16,
+   19,
+   24
+  ],
+  "0:Laxle.002": [
+   17,
+   15,
+   16,
+   19,
+   24
+  ],
+  "0:Laxle.003": [
+   18,
+   15,
+   16,
+   19,
+   24
+  ],
+  "0:Lbrake": [
+   154
+  ],
+  "0:Lbrake1": [
+   155
+  ],
+  "0:Lbrake1a": [
+   155
+  ],
+  "0:Lbrake1b": [
+   155
+  ],
+  "0:Lbrakea": [
+   154
+  ],
+  "0:Lfan": [
+   194
+  ],
+  "0:Lflap1": [
+   140,
+   141,
+   142,
+   143
+  ],
+  "0:Lflap1.001": [
+   140,
+   141,
+   142,
+   143
+  ],
+  "0:Lflap2": [
+   140,
+   144,
+   145,
+   146,
+   147
+  ],
+  "0:Lflap2.001": [
+   140,
+   144,
+   145,
+   146,
+   147
+  ],
+  "0:Lflap4": [
+   148,
+   149
+  ],
+  "0:Lflap4a": [
+   148,
+   149
+  ],
+  "0:Lflap4b": [
+   148,
+   149
+  ],
+  "0:Lflap5": [
+   152
+  ],
+  "0:Lflap6": [
+   153
+  ],
+  "0:Lflaperon": [
+   157
+  ],
+  "0:Lgear": [
+   13,
+   19,
+   24
+  ],
+  "0:Lgear1": [
+   22,
+   23
+  ],
+  "0:Llbrace": [
+   30,
+   29,
+   28,
+   27,
+   13,
+   19,
+   24
+  ],
+  "0:Llbrace.001": [
+   32,
+   31,
+   26,
+   25,
+   13,
+   19,
+   24
+  ],
+  "0:Llbrace1": [
+   29,
+   28,
+   27,
+   13,
+   19,
+   24
+  ],
+  "0:Llbrace1.001": [
+   31,
+   26,
+   25,
+   13,
+   19,
+   24
+  ],
+  "0:Llockbrace": [
+   25,
+   13,
+   19,
+   24
+  ],
+  "0:Llockbrace.001": [
+   27,
+   13,
+   19,
+   24
+  ],
+  "0:Llockbrace1": [
+   26,
+   25,
+   13,
+   19,
+   24
+  ],
+  "0:Llockbrace1.001": [
+   28,
+   27,
+   13,
+   19,
+   24
+  ],
+  "0:Lmain.geardoor": [
+   11,
+   14
+  ],
+  "0:Lmain.geardoor.001": [
+   11,
+   14
+  ],
+  "0:Lramdoor": [
+   34
+  ],
+  "0:Lslat": [
+   193
+  ],
+  "0:Lslata": [
+   193
+  ],
+  "0:Lslatb": [
+   193
+  ],
+  "0:Lslatc": [
+   193
+  ],
+  "0:Lslatd": [
+   193
+  ],
+  "0:Lslate": [
+   193
+  ],
+  "0:Lslatf": [
+   193
+  ],
+  "0:Lslatg": [
+   193
+  ],
+  "0:Lslath": [
+   193
+  ],
+  "0:Lstrut": [
+   12,
+   16,
+   19,
+   24
+  ],
+  "0:Lwing.geardoor": [
+   33
+  ],
+  "0:RBdamper": [
+   41,
+   47,
+   49
+  ],
+  "0:RBdamper.001": [
+   40,
+   43,
+   47,
+   49
+  ],
+  "0:RFdoor": [
+   7
+  ],
+  "0:RHelevator": [
+   120,
+   121
+  ],
+  "0:RHstab": [
+   120
+  ],
+  "0:RHwheel.1": [
+   60,
+   44,
+   43,
+   47,
+   49
+  ],
+  "0:RHwheel.2": [
+   61,
+   44,
+   43,
+   47,
+   49
+  ],
+  "0:RHwheel.3": [
+   62,
+   63,
+   44,
+   43,
+   47,
+   49
+  ],
+  "0:RInlets": [
+   196
+  ],
+  "0:RRdoor": [
+   9
+  ],
+  "0:RUdamper": [
+   41,
+   47,
+   49
+  ],
+  "0:Raileron": [
+   122
+  ],
+  "0:Railerona": [
+   122
+  ],
+  "0:Raileronb": [
+   122
+  ],
+  "0:Raxle": [
+   44,
+   43,
+   47,
+   49
+  ],
+  "0:Raxle.001": [
+   62,
+   44,
+   43,
+   47,
+   49
+  ],
+  "0:Raxle.002": [
+   45,
+   44,
+   43,
+   47,
+   49
+  ],
+  "0:Raxle.003": [
+   46,
+   44,
+   43,
+   47,
+   49
+  ],
+  "0:Rbrake": [
+   138
+  ],
+  "0:Rbrake1": [
+   139
+  ],
+  "0:Rbrake1a": [
+   139
+  ],
+  "0:Rbrake1b": [
+   139
+  ],
+  "0:Rbrakea": [
+   138
+  ],
+  "0:Reversers1": [
+   106,
+   159
+  ],
+  "0:Reversers1.001": [
+   106
+  ],
+  "0:Reversers1.002": [
+   106,
+   159
+  ],
+  "0:Reversers2": [
+   107,
+   160
+  ],
+  "0:Reversers2.001": [
+   107
+  ],
+  "0:Reversers2.002": [
+   107,
+   160
+  ],
+  "0:Reversers3": [
+   108,
+   161
+  ],
+  "0:Reversers3.001": [
+   108
+  ],
+  "0:Reversers3.002": [
+   108,
+   161
+  ],
+  "0:Reversers4": [
+   109,
+   162
+  ],
+  "0:Reversers4.001": [
+   109
+  ],
+  "0:Reversers4.002": [
+   109,
+   162
+  ],
+  "0:Rfan": [
+   195
+  ],
+  "0:Rflap1": [
+   124,
+   125,
+   126,
+   127
+  ],
+  "0:Rflap1.001": [
+   124,
+   125,
+   126,
+   127
+  ],
+  "0:Rflap2": [
+   124,
+   128,
+   129,
+   130,
+   131
+  ],
+  "0:Rflap2.001": [
+   124,
+   128,
+   129,
+   130,
+   131
+  ],
+  "0:Rflap4": [
+   132,
+   133
+  ],
+  "0:Rflap4a": [
+   132,
+   133
+  ],
+  "0:Rflap4b": [
+   132,
+   133
+  ],
+  "0:Rflap5": [
+   136
+  ],
+  "0:Rflap6": [
+   137
+  ],
+  "0:Rflaperon": [
+   123
+  ],
+  "0:Rgear": [
+   41,
+   47,
+   49
+  ],
+  "0:Rgear1": [
+   47,
+   48
+  ],
+  "0:Rlbrace": [
+   55,
+   54,
+   53,
+   52,
+   41,
+   47,
+   49
+  ],
+  "0:Rlbrace.001": [
+   57,
+   56,
+   51,
+   50,
+   41,
+   47,
+   49
+  ],
+  "0:Rlbrace1": [
+   54,
+   53,
+   52,
+   41,
+   47,
+   49
+  ],
+  "0:Rlbrace1.001": [
+   56,
+   51,
+   50,
+   41,
+   47,
+   49
+  ],
+  "0:Rlockbrace": [
+   50,
+   41,
+   47,
+   49
+  ],
+  "0:Rlockbrace.001": [
+   52,
+   41,
+   47,
+   49
+  ],
+  "0:Rlockbrace1": [
+   51,
+   50,
+   41,
+   47,
+   49
+  ],
+  "0:Rlockbrace1.001": [
+   53,
+   52,
+   41,
+   47,
+   49
+  ],
+  "0:Rmain.geardoor": [
+   39,
+   42
+  ],
+  "0:Rmain.geardoor.001": [
+   39,
+   42
+  ],
+  "0:Rramdoor": [
+   59
+  ],
+  "0:Rslat": [
+   193
+  ],
+  "0:Rslata": [
+   193
+  ],
+  "0:Rslatb": [
+   193
+  ],
+  "0:Rslatc": [
+   193
+  ],
+  "0:Rslatd": [
+   193
+  ],
+  "0:Rslate": [
+   193
+  ],
+  "0:Rslatf": [
+   193
+  ],
+  "0:Rslatg": [
+   193
+  ],
+  "0:Rslath": [
+   193
+  ],
+  "0:Rstrut": [
+   40,
+   43,
+   47,
+   49
+  ],
+  "0:Rudder": [
+   116
+  ],
+  "0:Rwing.geardoor": [
+   58
+  ],
+  "0:Wings.001": [
+   150,
+   151
+  ],
+  "0:Wings.002": [
+   134,
+   135
+  ],
+  "0:Wings.005": [
+   150,
+   151
+  ],
+  "0:Wings.006": [
+   150,
+   151
+  ],
+  "0:Wings.007": [
+   134,
+   135
+  ],
+  "0:Wings.008": [
+   134,
+   135
+  ],
+  "0:clapetDD1": [
+   163,
+   191,
+   107
+  ],
+  "0:clapetDD2": [
+   164,
+   191,
+   107
+  ],
+  "0:clapetDD3": [
+   165,
+   191,
+   107
+  ],
+  "0:clapetDD4": [
+   166,
+   191,
+   107
+  ],
+  "0:clapetDD5": [
+   167,
+   191,
+   107
+  ],
+  "0:clapetDD6": [
+   168,
+   191,
+   107
+  ],
+  "0:clapetDD7": [
+   169,
+   191,
+   107
+  ],
+  "0:clapetDG1": [
+   170,
+   191,
+   106
+  ],
+  "0:clapetDG2": [
+   171,
+   191,
+   106
+  ],
+  "0:clapetDG3": [
+   172,
+   191,
+   106
+  ],
+  "0:clapetDG4": [
+   173,
+   191,
+   106
+  ],
+  "0:clapetDG5": [
+   174,
+   191,
+   106
+  ],
+  "0:clapetDG6": [
+   175,
+   191,
+   106
+  ],
+  "0:clapetDG7": [
+   176,
+   191,
+   106
+  ],
+  "0:clapetGD1": [
+   184,
+   192,
+   109
+  ],
+  "0:clapetGD2": [
+   185,
+   192,
+   109
+  ],
+  "0:clapetGD3": [
+   186,
+   192,
+   109
+  ],
+  "0:clapetGD4": [
+   187,
+   192,
+   109
+  ],
+  "0:clapetGD5": [
+   188,
+   192,
+   109
+  ],
+  "0:clapetGD6": [
+   189,
+   192,
+   109
+  ],
+  "0:clapetGD7": [
+   190,
+   192,
+   109
+  ],
+  "0:clapetGG1": [
+   177,
+   192,
+   108
+  ],
+  "0:clapetGG2": [
+   178,
+   192,
+   108
+  ],
+  "0:clapetGG3": [
+   179,
+   192,
+   108
+  ],
+  "0:clapetGG4": [
+   180,
+   192,
+   108
+  ],
+  "0:clapetGG5": [
+   181,
+   192,
+   108
+  ],
+  "0:clapetGG6": [
+   182,
+   192,
+   108
+  ],
+  "0:clapetGG7": [
+   183,
+   192,
+   108
+  ],
+  "0:entry10r": [
+   113,
+   114,
+   115
+  ],
+  "0:entry1l": [
+   66,
+   67,
+   68,
+   69
+  ],
+  "0:entry1r": [
+   70,
+   71,
+   72,
+   73
+  ],
+  "0:entry2l": [
+   74,
+   75,
+   76,
+   77
+  ],
+  "0:entry2r": [
+   78,
+   79,
+   80,
+   81
+  ],
+  "0:entry3l": [
+   82,
+   83,
+   84,
+   85
+  ],
+  "0:entry3r": [
+   86,
+   87,
+   88,
+   89
+  ],
+  "0:entry4l": [
+   90,
+   91,
+   92,
+   93
+  ],
+  "0:entry4r": [
+   94,
+   95,
+   96,
+   97
+  ],
+  "0:entry5l": [
+   98,
+   99,
+   100,
+   101
+  ],
+  "0:entry5r": [
+   110
+  ],
+  "0:entry5r.001": [
+   102,
+   103,
+   104,
+   105
+  ],
+  "0:entry6r": [
+   111
+  ],
+  "0:entry7r": [
+   112
+  ],
+  "0:entry8r": [
+   114,
+   115
+  ],
+  "0:entry8r.001": [
+   114,
+   115
+  ],
+  "0:entry9r": [
+   115
+  ],
+  "0:hinge1": [
+   158
+  ],
+  "0:queu pointe": [
+   21
+  ]
+ }
+}

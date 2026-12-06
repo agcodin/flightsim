@@ -16,13 +16,31 @@ CFG = json.loads(pathlib.Path(sys.argv[1]).read_text())[sys.argv[2]]
 SRC = pathlib.Path(__file__).resolve().parent.parent / CFG['src']
 out_dir = pathlib.Path(__file__).resolve().parent.parent / 'public/models' / sys.argv[2]
 out_dir.mkdir(parents=True, exist_ok=True)
+def to_gltf(v):  # AC3D (x aft, y up, z left) -> glTF (x left, y up, z forward)
+    return np.stack([v[:, 2], v[:, 1], -v[:, 0]], axis=1)
+
+PARTS = CFG.get('parts') or json.loads((SRC / CFG.get('manifest', 'manifest.json')).read_text())
+FG2GL = np.array([[0, -1, 0], [0, 0, 1], [-1, 0, 0]], float)  # FG (x aft, y right, z up) -> glTF (x left, y up, z fwd)
+# Moving parts: animations whose property the sim can drive (see src/exterior.ts) get their objects split into nodes.
+anim_file = SRC / CFG.get('animations', 'animations.json')
+PROPS = re.compile(CFG.get('props', r'^$'))
+used = [a for a in (json.loads(anim_file.read_text()) if anim_file.exists() else []) if PROPS.search(a['property'])]
+by_obj = {}
+for k, a in enumerate(used):
+    for pi in a.get('parts', [a.get('part', 0)]):
+        for name in a['objects']: by_obj.setdefault((pi, name), []).append(k)
+# The root XML's own <offsets> (shared by every part) can be cancelled, keeping the placement that
+# src/aircraft.ts was tuned against.
+ROOT_INV = np.linalg.inv(np.array(PARTS[0]['matrix'], float)) if CFG.get('dropRootOffsets') and 'matrix' in PARTS[0] else np.eye(4)
+axis_names = {a['axisObject'] for a in used if 'axisObject' in a}
+axis_pts = {}
 materials, objs = [], []
-for part_i, part in enumerate(CFG.get('parts') or json.loads((SRC / CFG.get('manifest', 'manifest.json')).read_text())):  # each part: AC file, offset in FG metres (x aft, y right, z up), texture lookup
+for part_i, part in enumerate(PARTS):  # each part: AC file, offset in FG metres (x aft, y right, z up), texture lookup
     m, o = read_ac(SRC / part['ac'])
     base = len(materials); materials += m
     # Part transform in the FlightGear frame (x aft, y right, z up), applied in AC3D axes (x aft, y up, z left).
     if 'matrix' in part:
-        Mfg = np.array(part['matrix'])
+        Mfg = ROOT_INV @ np.array(part['matrix'])
     else:
         dx, dy, dz = part.get('offset', (0, 0, 0)); Mfg = np.eye(4); Mfg[:3, 3] = (dx, dy, dz)
     A = np.array([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1]], float)  # AC3D -> FG
@@ -30,6 +48,16 @@ for part_i, part in enumerate(CFG.get('parts') or json.loads((SRC / CFG.get('man
     for ob in o:
         ob['part'] = part_i
         ob['verts'] = ob['verts'] @ Mac[:3, :3].T + Mac[:3, 3]
+        if ob['name'] in axis_names and len(ob['verts']): axis_pts[(part_i, ob['name'])] = to_gltf(ob['verts'])
+        # An animation that names a group moves everything under it. Animations on the object itself
+        # act first, then those on enclosing groups, each level in FlightGear file order.
+        path = ob.get('path', [ob['name']])
+        ks = {}
+        for lvl, n in enumerate(reversed(path)):
+            for k in by_obj.get((part_i, n), []):
+                d = lvl + used[k].get('depth', {}).get(n, 0)
+                ks[k] = min(ks.get(k, 99), d)
+        ob['anims'] = sorted(ks, key=lambda k: (ks[k], k))
         ob['surfs'] = [(f, mat + base, refs) for f, mat, refs in ob['surfs']]
         t = ob['tex']
         ob['texpath'] = None if not t else SRC / CFG.get('texDir', '') / CFG.get('texOverride', {}).get(t, part.get('tex', {}).get(t) or t)
@@ -40,16 +68,15 @@ SKIP_NAME = re.compile(CFG.get('skip', '^$'), re.I)
 GEAR = re.compile(CFG['gear'], re.I)
 MAXTEX = CFG.get('maxTex', 2048)
 
-def to_gltf(v):  # AC3D (x aft, y up, z left) -> glTF (x left, y up, z forward)
-    return np.stack([v[:, 2], v[:, 1], -v[:, 0]], axis=1)
-
+node_anims = {}
 groups = {}  # (node, mat, tex, twosided) -> lists
 kept = dropped = 0
 for o in objs:
     if (o['tex'] in INTERIOR_TEX) or SKIP_NAME.match(o['name']):
         dropped += 1; continue
     kept += 1
-    node = 'gear' if GEAR.match(o['name']) else 'body'
+    node = f"{o['part']}:{o['name']}" if o['anims'] else 'gear' if GEAR.match(o['name']) else 'body'
+    node_anims[node] = o['anims']
     V = to_gltf(o['verts'])
     rep, off = o['texrep'], o['texoff']
     for flags, mat, refs in o['surfs']:
@@ -73,7 +100,7 @@ for o in objs:
                 g['smooth'].append(smooth); g['vid'].append((id(o), int(idx[j])))
 
 # AC3D winding is CCW, same as glTF after a proper rotation, so no flip is needed.
-buf = bytearray(); views = []; accessors = []; meshes_by_node = {'body': [], 'gear': []}
+buf = bytearray(); views = []; accessors = []; meshes_by_node = {}
 gl_mats = []; images = []; textures = []; tex_index = {}
 
 def add_view(data, target):
@@ -133,17 +160,40 @@ for (node, mat, tex, two), g in sorted(groups.items(), key=lambda kv: (kv[0][0],
         if alpha: gm['alphaMode'] = 'BLEND' if m['trans'] > 0 or 'verre' in m['name'] or 'glass' in m['name'].lower() else 'MASK'
     if m['trans'] > 0: gm['alphaMode'] = 'BLEND'
     gl_mats.append(gm)
-    meshes_by_node[node].append(dict(attributes=a, indices=len(accessors) - 1, material=len(gl_mats) - 1))
+    meshes_by_node.setdefault(node, []).append(dict(attributes=a, indices=len(accessors) - 1, material=len(gl_mats) - 1))
 
-nodes = [dict(name='body', mesh=0), dict(name='gear', mesh=1)]
+names = sorted(meshes_by_node, key=lambda n: (n not in ('body', 'gear'), n))
+nodes = [dict(name=n, mesh=i) for i, n in enumerate(names)]
 gltf = dict(asset=dict(version='2.0', generator='flightsim ac2gltf',
                        copyright=CFG['copyright']),
-            scene=0, scenes=[dict(nodes=[0, 1])], nodes=nodes,
-            meshes=[dict(name='body', primitives=meshes_by_node['body']), dict(name='gear', primitives=meshes_by_node['gear'])],
+            scene=0, scenes=[dict(nodes=list(range(len(nodes))))], nodes=nodes,
+            meshes=[dict(name=n, primitives=meshes_by_node[n]) for n in names],
             materials=gl_mats, images=images, textures=textures,
             samplers=[dict(magFilter=9729, minFilter=9987, wrapS=10497, wrapT=10497)],
             accessors=accessors, bufferViews=views, buffers=[dict(uri='model.bin', byteLength=len(buf))])
 (out_dir / 'model.bin').write_bytes(buf)
+out_anims = []; out_idx = {}
+for k, a in enumerate(used):
+    targets = [n for n in names if k in node_anims.get(n, [])]
+    if not targets: continue
+    M = ROOT_INV @ (np.array(a['matrix'], float) if 'matrix' in a else np.eye(4))
+    if 'axisObject' in a:
+        P = next((axis_pts[(pi, a['axisObject'])] for pi in a.get('parts', [a.get('part', 0)]) if (pi, a['axisObject']) in axis_pts), None)
+        if P is None: continue
+        c, ax = P[0], P[-1] - P[0]
+    else:
+        c = FG2GL @ (M @ np.array([*a['center'], 1.0]))[:3]
+        ax = FG2GL @ (M[:3, :3] @ np.array(a['axis'], float))
+    if np.linalg.norm(ax) < 1e-9: continue
+    d = dict(type=a['type'], nodes=targets, property=a['property'], factor=a['factor'], offset=a['offset'],
+             center=np.round(c, 5).tolist(), axis=np.round(ax / np.linalg.norm(ax), 6).tolist())
+    for key in ('min', 'max', 'table'):
+        if key in a: d[key] = a[key]
+    out_idx[k] = len(out_anims); out_anims.append(d)
+# Per node, the order to apply its animations in (innermost first).
+order = {n: [out_idx[k] for k in node_anims[n] if k in out_idx] for n in names if node_anims.get(n)}
+(out_dir / 'model.json').write_text(json.dumps(dict(animations=out_anims, order=order), indent=1))
+print(len(names) - 2, 'moving nodes,', len(out_anims), 'animations')
 (out_dir / 'model.gltf').write_text(json.dumps(gltf))
 gv = np.concatenate([to_gltf(o['verts']) for o in objs if GEAR.match(o['name']) and not SKIP_NAME.match(o['name']) and len(o['verts'])] or [np.zeros((1, 3))])
 print('gear bottom y %.2f, gear z range %.2f..%.2f (glTF, m)' % (gv[:, 1].min(), gv[:, 2].min(), gv[:, 2].max()))

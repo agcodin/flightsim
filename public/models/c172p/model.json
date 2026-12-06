@@ -1,0 +1,522 @@
+{
+ "animations": [
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:leftaileron"
+   ],
+   "property": "surface-positions/left-aileron-pos-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    5.464,
+    0.459,
+    -0.862
+   ],
+   "axis": [
+    -0.993741,
+    -0.042569,
+    -0.103282
+   ],
+   "table": [
+    [
+     -1.0,
+     -15.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     20.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:rightaileron"
+   ],
+   "property": "surface-positions/right-aileron-pos-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -2.616,
+    0.337,
+    -1.158
+   ],
+   "axis": [
+    -0.993741,
+    0.042569,
+    0.103282
+   ],
+   "table": [
+    [
+     -1.0,
+     20.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     -15.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:flaps"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 0.08,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:flaps"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": -0.1,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    -0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:flaps"
+   ],
+   "property": "surface-positions/flap-pos-norm",
+   "factor": 30.0,
+   "offset": 0.0,
+   "center": [
+    0.53,
+    0.32,
+    -1.152
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:elevatorleft"
+   ],
+   "property": "surface-positions/elevator-pos-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.135,
+    -0.42222,
+    -4.87869
+   ],
+   "axis": [
+    0.996439,
+    1.3e-05,
+    0.084318
+   ],
+   "table": [
+    [
+     -1.0,
+     28.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     -23.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:elevatorright",
+    "0:elevatortrim"
+   ],
+   "property": "surface-positions/elevator-pos-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -1.7279,
+    -0.4222,
+    -4.7439
+   ],
+   "axis": [
+    0.996439,
+    -1.3e-05,
+    -0.084318
+   ],
+   "table": [
+    [
+     -1.0,
+     28.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     -23.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:elevatortrim"
+   ],
+   "property": "controls/flight/elevator-trim",
+   "factor": -25.0,
+   "offset": 0.0,
+   "center": [
+    -0.40405,
+    -0.43873,
+    -5.37238
+   ],
+   "axis": [
+    -0.990566,
+    0.007877,
+    0.136809
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:RearNavLight",
+    "0:rudder_1",
+    "0:ruddercablelefthinge",
+    "0:ruddercablerighthinge"
+   ],
+   "property": "surface-positions/rudder-pos-norm",
+   "factor": 13.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    -0.31,
+    -4.918
+   ],
+   "axis": [
+    0.008187,
+    0.829397,
+    -0.558599
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:ruddercableleft"
+   ],
+   "property": "surface-positions/rudder-pos-norm",
+   "factor": 3.0,
+   "offset": 0.0,
+   "center": [
+    0.08369,
+    -0.54047,
+    -4.75597
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    -0.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:ruddercableleft"
+   ],
+   "property": "surface-positions/rudder-pos-norm",
+   "factor": 0.03,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:ruddercableleft"
+   ],
+   "property": "surface-positions/rudder-pos-norm",
+   "factor": -0.008,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    -0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:ruddercablelefthinge"
+   ],
+   "property": "surface-positions/rudder-pos-norm",
+   "factor": 40.0,
+   "offset": 0.0,
+   "center": [
+    0.03545,
+    -0.54239,
+    -4.97326
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    -0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:ruddercableright"
+   ],
+   "property": "surface-positions/rudder-pos-norm",
+   "factor": 3.0,
+   "offset": 0.0,
+   "center": [
+    -0.08448,
+    -0.54046,
+    -4.75019
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    -0.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:ruddercableright"
+   ],
+   "property": "surface-positions/rudder-pos-norm",
+   "factor": -0.03,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:ruddercableright"
+   ],
+   "property": "surface-positions/rudder-pos-norm",
+   "factor": 0.008,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    -0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:ruddercablerighthinge"
+   ],
+   "property": "surface-positions/rudder-pos-norm",
+   "factor": 40.0,
+   "offset": 0.0,
+   "center": [
+    -0.03545,
+    -0.54239,
+    -4.97487
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    -0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Axle",
+    "0:BottomLink",
+    "0:NoseWheel",
+    "0:NoseWheelStrut",
+    "0:TopLink",
+    "0:fairing1"
+   ],
+   "property": "fdm/jsbsim/fcs/steer-pos-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    -0.6781,
+    0.975
+   ],
+   "axis": [
+    0.0,
+    -0.957917,
+    0.287045
+   ]
+  },
+  {
+   "type": "spin",
+   "nodes": [
+    "0:Propeller",
+    "0:Spinner"
+   ],
+   "property": "engines/engine[2]/rpm",
+   "factor": -1.0,
+   "offset": 0.0,
+   "center": [
+    -0.00127,
+    -0.0519,
+    1.96139
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "spin",
+   "nodes": [
+    "0:Spinner"
+   ],
+   "property": "engines/engine[2]/rpm",
+   "factor": -0.001,
+   "offset": 0.0,
+   "center": [
+    -0.00127,
+    -0.0519,
+    1.96139
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  }
+ ],
+ "order": {
+  "0:Axle": [
+   17
+  ],
+  "0:BottomLink": [
+   17
+  ],
+  "0:NoseWheel": [
+   17
+  ],
+  "0:NoseWheelStrut": [
+   17
+  ],
+  "0:Propeller": [
+   18
+  ],
+  "0:RearNavLight": [
+   8
+  ],
+  "0:Spinner": [
+   18,
+   19
+  ],
+  "0:TopLink": [
+   17
+  ],
+  "0:elevatorleft": [
+   5
+  ],
+  "0:elevatorright": [
+   6
+  ],
+  "0:elevatortrim": [
+   6,
+   7
+  ],
+  "0:fairing1": [
+   17
+  ],
+  "0:flaps": [
+   2,
+   3,
+   4
+  ],
+  "0:leftaileron": [
+   0
+  ],
+  "0:rightaileron": [
+   1
+  ],
+  "0:rudder_1": [
+   8
+  ],
+  "0:ruddercableleft": [
+   9,
+   10,
+   11
+  ],
+  "0:ruddercablelefthinge": [
+   8,
+   12
+  ],
+  "0:ruddercableright": [
+   13,
+   14,
+   15
+  ],
+  "0:ruddercablerighthinge": [
+   8,
+   16
+  ]
+ }
+}

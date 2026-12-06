@@ -1,0 +1,3684 @@
+{
+ "animations": [
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:NLGFitting",
+    "0:NLGFitting.Placards",
+    "0:NLGFittingLower",
+    "0:NLGFittingLower.Placards",
+    "0:NLGFittingPanel",
+    "0:NLGSlidingTubeAxle",
+    "0:NLGTorqueLink1",
+    "0:NLGTorqueLink2",
+    "0:NLGWheels"
+   ],
+   "property": "gear/gear[0]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.47053,
+    -2.01238,
+    13.3241
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.2,
+     90.0
+    ],
+    [
+     0.8,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:MLGCablesL2",
+    "0:MLGFittingL",
+    "0:MLGFittingL.Placards",
+    "0:MLGLockStayL1",
+    "0:MLGSlaveLinkL1",
+    "0:MLGSlaveLinkL2",
+    "0:MLGSlidingTubeAxleL",
+    "0:MLGTorqueLinkL1",
+    "0:MLGTorqueLinkL2",
+    "0:MLGWheelsL",
+    "0:MLGWingDoorL1",
+    "0:MLGWingDoorL1.Inner",
+    "0:SideStayL2"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    3.84617,
+    -1.05491,
+    1.35004
+   ],
+   "axis": [
+    0.015443,
+    -0.174362,
+    0.984561
+   ],
+   "table": [
+    [
+     0.2,
+     -81.11
+    ],
+    [
+     0.8,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SideStayL2"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    3.71472,
+    -2.60187,
+    1.33776
+   ],
+   "axis": [
+    0.0,
+    0.170271,
+    -0.985397
+   ],
+   "table": [
+    [
+     0.2,
+     -81.11
+    ],
+    [
+     0.8,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:MLGWingDoorL2",
+    "0:MLGWingDoorL2.Inner"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    3.97265,
+    -1.31724,
+    1.92859
+   ],
+   "axis": [
+    -0.041186,
+    0.106754,
+    -0.993432
+   ],
+   "table": [
+    [
+     0.2,
+     0.0
+    ],
+    [
+     0.8,
+     -121.5
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:MLGGearDoorL",
+    "0:MLGGearDoorL.Inner"
+   ],
+   "property": "systems/hydraulic/gear/door-left",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.25466,
+    -2.39315,
+    0.9593
+   ],
+   "axis": [
+    -1e-06,
+    -0.000788,
+    1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     -90.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:GearLDoorActuatorRodL"
+   ],
+   "property": "gear/gear[1]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.34541,
+    -2.0954,
+    2.40532
+   ],
+   "axis": [
+    0.852126,
+    -0.523337,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.1,
+     0.25
+    ],
+    [
+     0.2,
+     0.3
+    ],
+    [
+     0.8,
+     0.3
+    ],
+    [
+     0.9,
+     0.25
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:MLGCablesR2",
+    "0:MLGFittingR",
+    "0:MLGFittingR.Placards",
+    "0:MLGLockStayR1",
+    "0:MLGSlaveLinkR1",
+    "0:MLGSlaveLinkR2",
+    "0:MLGSlidingTubeAxleR",
+    "0:MLGTorqueLinkR1",
+    "0:MLGTorqueLinkR2",
+    "0:MLGWheelsR",
+    "0:MLGWingDoorR1",
+    "0:MLGWingDoorR1.Inner",
+    "0:SideStayR2"
+   ],
+   "property": "gear/gear[2]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -3.84613,
+    -1.05492,
+    1.35004
+   ],
+   "axis": [
+    -0.015443,
+    -0.174362,
+    0.984561
+   ],
+   "table": [
+    [
+     0.2,
+     81.11
+    ],
+    [
+     0.8,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SideStayR2"
+   ],
+   "property": "gear/gear[2]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -3.71472,
+    -2.60187,
+    1.33776
+   ],
+   "axis": [
+    0.0,
+    0.170271,
+    -0.985397
+   ],
+   "table": [
+    [
+     0.2,
+     81.11
+    ],
+    [
+     0.8,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:MLGWingDoorR2",
+    "0:MLGWingDoorR2.Inner"
+   ],
+   "property": "gear/gear[2]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -3.97026,
+    -1.31724,
+    1.92859
+   ],
+   "axis": [
+    0.041186,
+    0.106754,
+    -0.993432
+   ],
+   "table": [
+    [
+     0.2,
+     0.0
+    ],
+    [
+     0.8,
+     121.5
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:MLGGearDoorR",
+    "0:MLGGearDoorR.Inner"
+   ],
+   "property": "systems/hydraulic/gear/door-right",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -0.25466,
+    -2.39315,
+    0.9593
+   ],
+   "axis": [
+    1e-06,
+    -0.000788,
+    1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     90.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:GearLDoorActuatorRodR"
+   ],
+   "property": "gear/gear[2]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -0.34541,
+    -2.0954,
+    2.40532
+   ],
+   "axis": [
+    -0.851124,
+    -0.524964,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.1,
+     0.25
+    ],
+    [
+     0.2,
+     0.3
+    ],
+    [
+     0.8,
+     0.3
+    ],
+    [
+     0.9,
+     0.25
+    ],
+    [
+     1.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:NLGFittingLower",
+    "0:NLGFittingLower.Placards",
+    "0:NLGSlidingTubeAxle",
+    "0:NLGTorqueLink1",
+    "0:NLGTorqueLink2",
+    "0:NLGWheels"
+   ],
+   "property": "sim/multiplay/generic/float[1]",
+   "factor": 75.0,
+   "offset": 0.0,
+   "center": [
+    0.02762,
+    -3.11144,
+    13.5256
+   ],
+   "axis": [
+    -0.087299,
+    -0.985025,
+    0.148679
+   ]
+  },
+  {
+   "type": "spin",
+   "nodes": [
+    "0:NLGWheels"
+   ],
+   "property": "gear/gear[0]/rollspeed-ms",
+   "factor": 25.3633375446,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    -3.96094,
+    13.6545
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "spin",
+   "nodes": [
+    "0:MLGWheelsL"
+   ],
+   "property": "gear/gear[1]/rollspeed-ms",
+   "factor": 17.2338866369,
+   "offset": 0.0,
+   "center": [
+    3.87098,
+    -3.84487,
+    1.12983
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "spin",
+   "nodes": [
+    "0:MLGWheelsR"
+   ],
+   "property": "gear/gear[2]/rollspeed-ms",
+   "factor": 17.2338866369,
+   "offset": 0.0,
+   "center": [
+    -3.85001,
+    -3.84487,
+    1.12983
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:NLGAftDoorL",
+    "0:NLGAftDoorL.Inner"
+   ],
+   "property": "gear/gear[0]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.51956,
+    -2.17508,
+    13.4018
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.2,
+     55.0
+    ],
+    [
+     0.8,
+     55.0
+    ],
+    [
+     1.0,
+     55.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:NLGAftDoorL",
+    "0:NLGAftDoorL.Inner"
+   ],
+   "property": "gear/gear[0]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.8,
+     0.04
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:NLGForewardDoorL",
+    "0:NLGForewardDoorL.Inner"
+   ],
+   "property": "systems/hydraulic/gear/door-nose",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.52032,
+    -2.00992,
+    15.6204
+   ],
+   "axis": [
+    -0.000254,
+    -0.083301,
+    -0.996524
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     -73.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:NLGForewardDoorL",
+    "0:NLGForewardDoorL.Inner"
+   ],
+   "property": "systems/hydraulic/gear/door-nose",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.04
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:NLGAftDoorR",
+    "0:NLGAftDoorR.Inner"
+   ],
+   "property": "gear/gear[0]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -0.51686,
+    -2.17508,
+    13.4018
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.2,
+     55.0
+    ],
+    [
+     0.8,
+     55.0
+    ],
+    [
+     1.0,
+     55.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:NLGAftDoorR",
+    "0:NLGAftDoorR.Inner"
+   ],
+   "property": "gear/gear[0]/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.8,
+     0.04
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:NLGForewardDoorR",
+    "0:NLGForewardDoorR.Inner"
+   ],
+   "property": "systems/hydraulic/gear/door-nose",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -0.51763,
+    -2.00992,
+    15.6204
+   ],
+   "axis": [
+    0.000254,
+    -0.083301,
+    -0.996524
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     73.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:NLGForewardDoorR",
+    "0:NLGForewardDoorR.Inner"
+   ],
+   "property": "systems/hydraulic/gear/door-nose",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     0.04
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Rudder"
+   ],
+   "property": "sim/multiplay/generic/float[8]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -0.0014,
+    3.88092,
+    -15.6479
+   ],
+   "axis": [
+    0.001,
+    0.918206,
+    -0.396102
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:ElevatorL",
+    "0:ElevatorR",
+    "0:Hstabs"
+   ],
+   "property": "sim/multiplay/generic/float[9]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.66935,
+    -15.1266
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:ElevatorL"
+   ],
+   "property": "sim/multiplay/generic/float[4]",
+   "factor": -1.0,
+   "offset": 0.0,
+   "center": [
+    0.90927,
+    0.6586,
+    -15.5724
+   ],
+   "axis": [
+    0.933171,
+    0.147549,
+    -0.327753
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:ElevatorR"
+   ],
+   "property": "sim/multiplay/generic/float[5]",
+   "factor": -1.0,
+   "offset": 0.0,
+   "center": [
+    -6.1085,
+    1.48068,
+    -17.3985
+   ],
+   "axis": [
+    0.933171,
+    -0.147549,
+    0.327753
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:AileronL"
+   ],
+   "property": "sim/multiplay/generic/float[6]",
+   "factor": -1.0,
+   "offset": 0.0,
+   "center": [
+    13.2833,
+    -0.00582,
+    -1.44774
+   ],
+   "axis": [
+    0.936492,
+    0.093197,
+    -0.338079
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:AileronR"
+   ],
+   "property": "sim/multiplay/generic/float[7]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -13.2833,
+    -0.00582,
+    -1.44774
+   ],
+   "axis": [
+    -0.936492,
+    0.093197,
+    -0.338079
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:FlapL1"
+   ],
+   "property": "sim/multiplay/generic/float[12]",
+   "factor": -40.0,
+   "offset": 0.0,
+   "center": [
+    1.96981,
+    -1.4725,
+    0.40897
+   ],
+   "axis": [
+    0.988419,
+    0.151748,
+    -2.7e-05
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:FlapL2"
+   ],
+   "property": "sim/multiplay/generic/float[12]",
+   "factor": -40.0,
+   "offset": 0.0,
+   "center": [
+    6.44122,
+    -0.78808,
+    0.40519
+   ],
+   "axis": [
+    0.940212,
+    0.100798,
+    -0.325332
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:FlapL1"
+   ],
+   "property": "sim/multiplay/generic/float[12]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    -0.447214,
+    -0.894427
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.2
+    ],
+    [
+     1.0,
+     0.3
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:FlapL2"
+   ],
+   "property": "sim/multiplay/generic/float[12]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    -0.17609,
+    -0.440225,
+    -0.880451
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.16
+    ],
+    [
+     1.0,
+     0.27
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:FairingL1"
+   ],
+   "property": "sim/multiplay/generic/float[12]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    5.04032,
+    -1.19595,
+    1.35375
+   ],
+   "axis": [
+    -0.990605,
+    -0.136755,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.25,
+     7.0
+    ],
+    [
+     0.375,
+     9.5
+    ],
+    [
+     0.5,
+     13.5
+    ],
+    [
+     1.0,
+     22.5
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:FairingL2"
+   ],
+   "property": "sim/multiplay/generic/float[12]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    8.46311,
+    -0.78995,
+    0.75735
+   ],
+   "axis": [
+    -0.993903,
+    -0.110255,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.2,
+     5.75
+    ],
+    [
+     0.5,
+     11.75
+    ],
+    [
+     0.75,
+     15.25
+    ],
+    [
+     1.0,
+     19.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:FairingL3"
+   ],
+   "property": "sim/multiplay/generic/float[12]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    12.0651,
+    -0.34449,
+    -0.60609
+   ],
+   "axis": [
+    -0.993898,
+    -0.110302,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.2,
+     5.75
+    ],
+    [
+     0.5,
+     11.75
+    ],
+    [
+     0.75,
+     15.25
+    ],
+    [
+     1.0,
+     19.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:FlapR1"
+   ],
+   "property": "sim/multiplay/generic/float[12]",
+   "factor": 40.0,
+   "offset": 0.0,
+   "center": [
+    -1.96981,
+    -1.4725,
+    0.40897
+   ],
+   "axis": [
+    -0.988419,
+    0.151748,
+    -2.7e-05
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:FlapR2"
+   ],
+   "property": "sim/multiplay/generic/float[12]",
+   "factor": 40.0,
+   "offset": 0.0,
+   "center": [
+    -6.44122,
+    -0.78808,
+    0.40519
+   ],
+   "axis": [
+    -0.940212,
+    0.100798,
+    -0.325332
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:FlapR1"
+   ],
+   "property": "sim/multiplay/generic/float[12]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    -0.447214,
+    -0.894427
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.2
+    ],
+    [
+     1.0,
+     0.3
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:FlapR2"
+   ],
+   "property": "sim/multiplay/generic/float[12]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.17609,
+    -0.440225,
+    -0.880451
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.16
+    ],
+    [
+     1.0,
+     0.27
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:FairingR1"
+   ],
+   "property": "sim/multiplay/generic/float[12]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -5.04032,
+    -1.19595,
+    1.35375
+   ],
+   "axis": [
+    0.990605,
+    -0.136755,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.25,
+     -7.0
+    ],
+    [
+     0.375,
+     -9.5
+    ],
+    [
+     0.5,
+     -13.5
+    ],
+    [
+     1.0,
+     -22.5
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:FairingR2"
+   ],
+   "property": "sim/multiplay/generic/float[12]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -8.46311,
+    -0.78995,
+    0.75735
+   ],
+   "axis": [
+    0.993903,
+    -0.110255,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.2,
+     -5.75
+    ],
+    [
+     0.5,
+     -11.75
+    ],
+    [
+     0.75,
+     -15.25
+    ],
+    [
+     1.0,
+     -19.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:FairingR3"
+   ],
+   "property": "sim/multiplay/generic/float[12]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -12.0651,
+    -0.34449,
+    -0.60609
+   ],
+   "axis": [
+    0.993898,
+    -0.110302,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.2,
+     -5.75
+    ],
+    [
+     0.5,
+     -11.75
+    ],
+    [
+     0.75,
+     -15.25
+    ],
+    [
+     1.0,
+     -19.0
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SlatL1"
+   ],
+   "property": "sim/multiplay/generic/float[11]",
+   "factor": -27.0,
+   "offset": 0.0,
+   "center": [
+    5.19121,
+    -1.27821,
+    3.79913
+   ],
+   "axis": [
+    -0.89575,
+    -0.06254,
+    0.440137
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SlatL2"
+   ],
+   "property": "sim/multiplay/generic/float[11]",
+   "factor": -27.0,
+   "offset": 0.0,
+   "center": [
+    16.34866,
+    -0.00821,
+    -1.76797
+   ],
+   "axis": [
+    -0.885915,
+    -0.090854,
+    0.454863
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SlatR1"
+   ],
+   "property": "sim/multiplay/generic/float[11]",
+   "factor": 27.0,
+   "offset": 0.0,
+   "center": [
+    -5.1891,
+    -1.27821,
+    3.79913
+   ],
+   "axis": [
+    0.89575,
+    -0.06254,
+    0.440137
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SlatR2"
+   ],
+   "property": "sim/multiplay/generic/float[11]",
+   "factor": 27.0,
+   "offset": 0.0,
+   "center": [
+    -16.3465,
+    -0.00821,
+    -1.76797
+   ],
+   "axis": [
+    0.885914,
+    -0.090854,
+    0.454865
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SpoilerL1"
+   ],
+   "property": "systems/fcs/spoiler-l1/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    4.56129,
+    -0.85415,
+    1.2047
+   ],
+   "axis": [
+    0.988554,
+    0.150848,
+    0.002364
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SpoilerActuatorL1",
+    "0:SpoilerActuatorRodL1"
+   ],
+   "property": "systems/fcs/spoiler-l1/final-deg",
+   "factor": -0.675,
+   "offset": 0.0,
+   "center": [
+    5.41613,
+    -0.82784,
+    1.23482
+   ],
+   "axis": [
+    -0.988081,
+    -0.149498,
+    -0.036678
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:SpoilerActuatorRodL1"
+   ],
+   "property": "systems/fcs/spoiler-l1/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    5.33617,
+    -0.81029,
+    1.16562
+   ],
+   "axis": [
+    -0.027294,
+    0.404602,
+    -0.914085
+   ],
+   "table": [
+    [
+     0.0,
+     -0.02
+    ],
+    [
+     10.0,
+     -0.008
+    ],
+    [
+     20.0,
+     0.004
+    ],
+    [
+     30.0,
+     0.016
+    ],
+    [
+     40.0,
+     0.024
+    ],
+    [
+     50.0,
+     0.033
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SpoilerL2"
+   ],
+   "property": "systems/fcs/spoiler-l2/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    6.96568,
+    -0.55671,
+    0.98886
+   ],
+   "axis": [
+    0.937471,
+    0.088459,
+    -0.336634
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SpoilerActuatorL2",
+    "0:SpoilerActuatorRodL2"
+   ],
+   "property": "systems/fcs/spoiler-l2/final-deg",
+   "factor": -0.8,
+   "offset": 0.0,
+   "center": [
+    7.80725,
+    -0.53389,
+    0.68752
+   ],
+   "axis": [
+    -0.937095,
+    -0.09841,
+    0.334916
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:SpoilerActuatorRodL2"
+   ],
+   "property": "systems/fcs/spoiler-l2/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    12.3207,
+    -0.07561,
+    -1.01962
+   ],
+   "axis": [
+    -0.348719,
+    0.323595,
+    -0.879592
+   ],
+   "table": [
+    [
+     0.0,
+     -0.02
+    ],
+    [
+     10.0,
+     -0.008
+    ],
+    [
+     20.0,
+     0.004
+    ],
+    [
+     30.0,
+     0.016
+    ],
+    [
+     40.0,
+     0.024
+    ],
+    [
+     50.0,
+     0.033
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SpoilerL3"
+   ],
+   "property": "systems/fcs/spoiler-l3/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    8.64393,
+    -0.39815,
+    0.3862
+   ],
+   "axis": [
+    0.937372,
+    0.08841,
+    -0.336925
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SpoilerActuatorL3",
+    "0:SpoilerActuatorRodL3"
+   ],
+   "property": "systems/fcs/spoiler-l3/final-deg",
+   "factor": -0.8,
+   "offset": 0.0,
+   "center": [
+    9.42908,
+    -0.3799,
+    0.10504
+   ],
+   "axis": [
+    -0.937098,
+    -0.098378,
+    0.334918
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:SpoilerActuatorRodL3"
+   ],
+   "property": "systems/fcs/spoiler-l3/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    12.3207,
+    -0.07561,
+    -1.01962
+   ],
+   "axis": [
+    -0.348719,
+    0.323595,
+    -0.879592
+   ],
+   "table": [
+    [
+     0.0,
+     -0.02
+    ],
+    [
+     10.0,
+     -0.008
+    ],
+    [
+     20.0,
+     0.004
+    ],
+    [
+     30.0,
+     0.016
+    ],
+    [
+     40.0,
+     0.024
+    ],
+    [
+     50.0,
+     0.033
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SpoilerL4"
+   ],
+   "property": "systems/fcs/spoiler-l4/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    10.2055,
+    -0.25073,
+    -0.17552
+   ],
+   "axis": [
+    0.937517,
+    0.088425,
+    -0.336516
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SpoilerActuatorL4",
+    "0:SpoilerActuatorRodL4"
+   ],
+   "property": "systems/fcs/spoiler-l4/final-deg",
+   "factor": -0.8,
+   "offset": 0.0,
+   "center": [
+    10.9603,
+    -0.23451,
+    -0.44488
+   ],
+   "axis": [
+    -0.937084,
+    -0.098397,
+    0.334949
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:SpoilerActuatorRodL4"
+   ],
+   "property": "systems/fcs/spoiler-l4/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    12.3207,
+    -0.07561,
+    -1.01962
+   ],
+   "axis": [
+    -0.348719,
+    0.323595,
+    -0.879592
+   ],
+   "table": [
+    [
+     0.0,
+     -0.02
+    ],
+    [
+     10.0,
+     -0.008
+    ],
+    [
+     20.0,
+     0.004
+    ],
+    [
+     30.0,
+     0.016
+    ],
+    [
+     40.0,
+     0.024
+    ],
+    [
+     50.0,
+     0.033
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SpoilerL5"
+   ],
+   "property": "systems/fcs/spoiler-l5/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    11.6975,
+    -0.10988,
+    -0.71227
+   ],
+   "axis": [
+    0.937418,
+    0.088498,
+    -0.336771
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SpoilerActuatorL5",
+    "0:SpoilerActuatorRodL5"
+   ],
+   "property": "systems/fcs/spoiler-l5/final-deg",
+   "factor": -0.8,
+   "offset": 0.0,
+   "center": [
+    12.4253,
+    -0.09635,
+    -0.96858
+   ],
+   "axis": [
+    -0.937074,
+    -0.098396,
+    0.334977
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:SpoilerActuatorRodL5"
+   ],
+   "property": "systems/fcs/spoiler-l5/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    12.3207,
+    -0.07561,
+    -1.01962
+   ],
+   "axis": [
+    -0.348719,
+    0.323595,
+    -0.879592
+   ],
+   "table": [
+    [
+     0.0,
+     -0.02
+    ],
+    [
+     10.0,
+     -0.008
+    ],
+    [
+     20.0,
+     0.004
+    ],
+    [
+     30.0,
+     0.016
+    ],
+    [
+     40.0,
+     0.024
+    ],
+    [
+     50.0,
+     0.033
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SpoilerR1"
+   ],
+   "property": "systems/fcs/spoiler-r1/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -6.10191,
+    -0.61806,
+    1.20923
+   ],
+   "axis": [
+    0.988422,
+    -0.151707,
+    -0.002582
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SpoilerActuatorR1",
+    "0:SpoilerActuatorRodR1"
+   ],
+   "property": "systems/fcs/spoiler-r1/final-deg",
+   "factor": 0.675,
+   "offset": 0.0,
+   "center": [
+    -5.41613,
+    -0.82784,
+    1.23482
+   ],
+   "axis": [
+    0.988081,
+    -0.149498,
+    -0.036678
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:SpoilerActuatorRodR1"
+   ],
+   "property": "systems/fcs/spoiler-r1/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -5.33617,
+    -0.81029,
+    1.16562
+   ],
+   "axis": [
+    0.027294,
+    0.404602,
+    -0.914085
+   ],
+   "table": [
+    [
+     0.0,
+     -0.02
+    ],
+    [
+     10.0,
+     -0.008
+    ],
+    [
+     20.0,
+     0.004
+    ],
+    [
+     30.0,
+     0.016
+    ],
+    [
+     40.0,
+     0.024
+    ],
+    [
+     50.0,
+     0.033
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SpoilerR2"
+   ],
+   "property": "systems/fcs/spoiler-r2/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -8.51333,
+    -0.41158,
+    0.4358
+   ],
+   "axis": [
+    0.938266,
+    -0.088346,
+    0.334442
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SpoilerActuatorR2",
+    "0:SpoilerActuatorRodR2"
+   ],
+   "property": "systems/fcs/spoiler-r2/final-deg",
+   "factor": 0.8,
+   "offset": 0.0,
+   "center": [
+    -7.80725,
+    -0.53389,
+    0.68752
+   ],
+   "axis": [
+    0.937095,
+    -0.09841,
+    0.334916
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:SpoilerActuatorRodR2"
+   ],
+   "property": "systems/fcs/spoiler-r2/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -12.3207,
+    -0.07561,
+    -1.01962
+   ],
+   "axis": [
+    0.348719,
+    0.323595,
+    -0.879592
+   ],
+   "table": [
+    [
+     0.0,
+     -0.02
+    ],
+    [
+     10.0,
+     -0.008
+    ],
+    [
+     20.0,
+     0.004
+    ],
+    [
+     30.0,
+     0.016
+    ],
+    [
+     40.0,
+     0.024
+    ],
+    [
+     50.0,
+     0.033
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SpoilerR3"
+   ],
+   "property": "systems/fcs/spoiler-r3/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -10.0794,
+    -0.26373,
+    -0.12683
+   ],
+   "axis": [
+    0.937415,
+    -0.088498,
+    0.33678
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SpoilerActuatorR3",
+    "0:SpoilerActuatorRodR3"
+   ],
+   "property": "systems/fcs/spoiler-r3/final-deg",
+   "factor": 0.8,
+   "offset": 0.0,
+   "center": [
+    -9.42908,
+    -0.3799,
+    0.10504
+   ],
+   "axis": [
+    0.937098,
+    -0.098378,
+    0.334918
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:SpoilerActuatorRodR3"
+   ],
+   "property": "systems/fcs/spoiler-r3/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -12.3207,
+    -0.07561,
+    -1.01962
+   ],
+   "axis": [
+    0.348719,
+    0.323595,
+    -0.879592
+   ],
+   "table": [
+    [
+     0.0,
+     -0.02
+    ],
+    [
+     10.0,
+     -0.008
+    ],
+    [
+     20.0,
+     0.004
+    ],
+    [
+     30.0,
+     0.016
+    ],
+    [
+     40.0,
+     0.024
+    ],
+    [
+     50.0,
+     0.033
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SpoilerR4"
+   ],
+   "property": "systems/fcs/spoiler-r4/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -11.5802,
+    -0.12205,
+    -0.66599
+   ],
+   "axis": [
+    0.937419,
+    -0.088495,
+    0.336769
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SpoilerActuatorR4",
+    "0:SpoilerActuatorRodR4"
+   ],
+   "property": "systems/fcs/spoiler-r4/final-deg",
+   "factor": 0.8,
+   "offset": 0.0,
+   "center": [
+    -10.9603,
+    -0.23451,
+    -0.44488
+   ],
+   "axis": [
+    0.937084,
+    -0.098397,
+    0.334949
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:SpoilerActuatorRodR4"
+   ],
+   "property": "systems/fcs/spoiler-r4/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -12.3207,
+    -0.07561,
+    -1.01962
+   ],
+   "axis": [
+    0.348719,
+    0.323595,
+    -0.879592
+   ],
+   "table": [
+    [
+     0.0,
+     -0.02
+    ],
+    [
+     10.0,
+     -0.008
+    ],
+    [
+     20.0,
+     0.004
+    ],
+    [
+     30.0,
+     0.016
+    ],
+    [
+     40.0,
+     0.024
+    ],
+    [
+     50.0,
+     0.033
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SpoilerR5"
+   ],
+   "property": "systems/fcs/spoiler-r5/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -13.0171,
+    0.0136,
+    -1.18224
+   ],
+   "axis": [
+    0.937418,
+    -0.088496,
+    0.336772
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:SpoilerActuatorR5",
+    "0:SpoilerActuatorRodR5"
+   ],
+   "property": "systems/fcs/spoiler-r5/final-deg",
+   "factor": 0.8,
+   "offset": 0.0,
+   "center": [
+    -12.4253,
+    -0.09635,
+    -0.96858
+   ],
+   "axis": [
+    0.937074,
+    -0.098396,
+    0.334977
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:SpoilerActuatorRodR5"
+   ],
+   "property": "systems/fcs/spoiler-r5/final-deg",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -12.3207,
+    -0.07561,
+    -1.01962
+   ],
+   "axis": [
+    0.348719,
+    0.323595,
+    -0.879592
+   ],
+   "table": [
+    [
+     0.0,
+     -0.02
+    ],
+    [
+     10.0,
+     -0.008
+    ],
+    [
+     20.0,
+     0.004
+    ],
+    [
+     30.0,
+     0.016
+    ],
+    [
+     40.0,
+     0.024
+    ],
+    [
+     50.0,
+     0.033
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Cargo1",
+    "0:Cargo1.Inner"
+   ],
+   "property": "sim/model/door-positions/cargofwd/position-norm",
+   "factor": 125.0,
+   "offset": 0.0,
+   "center": [
+    -1.87925,
+    -0.70975,
+    10.8477
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Cargo2",
+    "0:Cargo2.Inner"
+   ],
+   "property": "sim/model/door-positions/cargoaft/position-norm",
+   "factor": 125.0,
+   "offset": 0.0,
+   "center": [
+    -1.86904,
+    -0.72342,
+    -3.64802
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:Cargo3",
+    "0:Cargo3.Inner"
+   ],
+   "property": "sim/model/door-positions/cargobulk/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -1.53011,
+    -1.21223,
+    -7.8423
+   ],
+   "axis": [
+    -0.062627,
+    -0.000656,
+    0.998037
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     1.0,
+     55.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:Cargo3",
+    "0:Cargo3.Inner"
+   ],
+   "property": "sim/model/door-positions/cargobulk/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.1,
+     0.025
+    ],
+    [
+     1.0,
+     0.05
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:DoorHingeL1"
+   ],
+   "property": "sim/model/door-positions/doorl1/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    1.5992,
+    0.22131,
+    14.2723
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     -10.0
+    ],
+    [
+     0.85,
+     -45.0
+    ],
+    [
+     1.0,
+     -70.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:DoorHingeL1"
+   ],
+   "property": "sim/model/door-positions/doorl1/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     -0.15
+    ],
+    [
+     1.0,
+     -0.15
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:DoorL1",
+    "0:DoorL1.Inner",
+    "0:DoorL1.Placards"
+   ],
+   "property": "sim/model/door-positions/doorl1/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     -1.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:DoorL1",
+    "0:DoorL1.Inner",
+    "0:DoorL1.Placards"
+   ],
+   "property": "sim/model/door-positions/doorl1/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     -0.225
+    ],
+    [
+     1.0,
+     -0.2
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:DoorHingeL2"
+   ],
+   "property": "sim/model/door-positions/doorl4/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    1.55292,
+    0.22132,
+    -10.3658
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     -10.0
+    ],
+    [
+     0.85,
+     -45.0
+    ],
+    [
+     1.0,
+     -70.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:DoorHingeL2"
+   ],
+   "property": "sim/model/door-positions/doorl4/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     -0.15
+    ],
+    [
+     1.0,
+     -0.15
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:DoorL4",
+    "0:DoorL4.Inner",
+    "0:DoorL4.Placards"
+   ],
+   "property": "sim/model/door-positions/doorl4/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     -1.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:DoorL4",
+    "0:DoorL4.Inner",
+    "0:DoorL4.Placards"
+   ],
+   "property": "sim/model/door-positions/doorl4/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     -0.25
+    ],
+    [
+     1.0,
+     -0.4
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:DoorHingeR1"
+   ],
+   "property": "sim/model/door-positions/doorr1/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -1.5992,
+    0.22131,
+    14.2723
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     10.0
+    ],
+    [
+     0.85,
+     45.0
+    ],
+    [
+     1.0,
+     70.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:DoorHingeR1"
+   ],
+   "property": "sim/model/door-positions/doorr1/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     -0.15
+    ],
+    [
+     1.0,
+     -0.15
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:DoorR1",
+    "0:DoorR1.Inner",
+    "0:DoorR1.Placards"
+   ],
+   "property": "sim/model/door-positions/doorr1/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     -1.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:DoorR1",
+    "0:DoorR1.Inner",
+    "0:DoorR1.Placards"
+   ],
+   "property": "sim/model/door-positions/doorr1/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.225
+    ],
+    [
+     1.0,
+     0.2
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "0:DoorHingeR2"
+   ],
+   "property": "sim/model/door-positions/doorr4/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -1.55292,
+    0.22132,
+    -10.3658
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     10.0
+    ],
+    [
+     0.85,
+     45.0
+    ],
+    [
+     1.0,
+     70.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:DoorHingeR2"
+   ],
+   "property": "sim/model/door-positions/doorr4/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     -0.15
+    ],
+    [
+     1.0,
+     -0.15
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:DoorR4",
+    "0:DoorR4.Inner",
+    "0:DoorR4.Placards"
+   ],
+   "property": "sim/model/door-positions/doorr4/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.0
+    ],
+    [
+     1.0,
+     -1.0
+    ]
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:DoorR4",
+    "0:DoorR4.Inner",
+    "0:DoorR4.Placards"
+   ],
+   "property": "sim/model/door-positions/doorr4/position-norm",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.5,
+     0.25
+    ],
+    [
+     1.0,
+     0.4
+    ]
+   ]
+  },
+  {
+   "type": "spin",
+   "nodes": [
+    "1:FanSpinningCFM56L"
+   ],
+   "property": "engines/engine[3]/n1",
+   "factor": 5.0,
+   "offset": 0.0,
+   "center": [
+    5.63082,
+    -2.26943,
+    6.66773
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "type": "spin",
+   "nodes": [
+    "1:FanSpinningCFM56R"
+   ],
+   "property": "engines/engine[4]/n1",
+   "factor": 5.0,
+   "offset": 0.0,
+   "center": [
+    -5.62871,
+    -2.26943,
+    6.66773
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "1:ReverserLDoor1",
+    "1:ReverserLDoor1.Inner",
+    "1:ReverserLDoor1.Placards"
+   ],
+   "property": "engines/engine[0]/reverser-pos-norm",
+   "factor": -70.0,
+   "offset": 0.0,
+   "center": [
+    6.25156,
+    -1.65547,
+    4.7738
+   ],
+   "axis": [
+    0.590781,
+    -0.80674,
+    0.012161
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "1:ReverserLDoor2",
+    "1:ReverserLDoor2.Inner",
+    "1:ReverserLDoor2.Placards"
+   ],
+   "property": "engines/engine[0]/reverser-pos-norm",
+   "factor": -70.0,
+   "offset": 0.0,
+   "center": [
+    6.29253,
+    -2.82287,
+    4.77785
+   ],
+   "axis": [
+    -0.577032,
+    -0.816689,
+    -0.007258
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "1:ReverserLDoor3",
+    "1:ReverserLDoor3.Inner",
+    "1:ReverserLDoor3.Placards"
+   ],
+   "property": "engines/engine[0]/reverser-pos-norm",
+   "factor": 70.0,
+   "offset": 0.0,
+   "center": [
+    5.01022,
+    -1.6555,
+    4.7738
+   ],
+   "axis": [
+    -0.590698,
+    -0.806801,
+    0.012162
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "1:ReverserLDoor4",
+    "1:ReverserLDoor4.Inner",
+    "1:ReverserLDoor4.Placards"
+   ],
+   "property": "engines/engine[0]/reverser-pos-norm",
+   "factor": 70.0,
+   "offset": 0.0,
+   "center": [
+    4.96919,
+    -2.82264,
+    4.778
+   ],
+   "axis": [
+    0.576763,
+    -0.816879,
+    -0.00726
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "1:ReverserRDoor1",
+    "1:ReverserRDoor1.Inner",
+    "1:ReverserRDoor1.Placards"
+   ],
+   "property": "engines/engine[1]/reverser-pos-norm",
+   "factor": -70.0,
+   "offset": 0.0,
+   "center": [
+    -5.01008,
+    -1.65547,
+    4.7738
+   ],
+   "axis": [
+    0.590781,
+    -0.80674,
+    0.012161
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "1:ReverserRDoor2",
+    "1:ReverserRDoor2.Inner",
+    "1:ReverserRDoor2.Placards"
+   ],
+   "property": "engines/engine[1]/reverser-pos-norm",
+   "factor": -70.0,
+   "offset": 0.0,
+   "center": [
+    -4.96912,
+    -2.82287,
+    4.77785
+   ],
+   "axis": [
+    -0.576942,
+    -0.816753,
+    -0.007259
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "1:ReverserRDoor3",
+    "1:ReverserRDoor3.Inner",
+    "1:ReverserRDoor3.Placards"
+   ],
+   "property": "engines/engine[1]/reverser-pos-norm",
+   "factor": 70.0,
+   "offset": 0.0,
+   "center": [
+    -6.25142,
+    -1.6555,
+    4.7738
+   ],
+   "axis": [
+    -0.590698,
+    -0.806801,
+    0.012162
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "1:ReverserRDoor4",
+    "1:ReverserRDoor4.Inner",
+    "1:ReverserRDoor4.Placards"
+   ],
+   "property": "engines/engine[1]/reverser-pos-norm",
+   "factor": 70.0,
+   "offset": 0.0,
+   "center": [
+    -6.29245,
+    -2.82264,
+    4.778
+   ],
+   "axis": [
+    0.576763,
+    -0.816879,
+    -0.00726
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "1:EngineFairingL"
+   ],
+   "property": "sim/multiplay/generic/float[12]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    5.72562,
+    -1.06509,
+    1.05276
+   ],
+   "axis": [
+    -0.998117,
+    -0.061332,
+    0.001113
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.25,
+     7.0
+    ],
+    [
+     0.375,
+     9.5
+    ],
+    [
+     0.5,
+     13.5
+    ],
+    [
+     1.0,
+     22.5
+    ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "1:EngineFairingR"
+   ],
+   "property": "sim/multiplay/generic/float[12]",
+   "factor": 1.0,
+   "offset": 0.0,
+   "center": [
+    -5.72562,
+    -1.06509,
+    1.05276
+   ],
+   "axis": [
+    0.998117,
+    -0.061332,
+    0.001113
+   ],
+   "table": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.25,
+     -7.0
+    ],
+    [
+     0.375,
+     -9.5
+    ],
+    [
+     0.5,
+     -13.5
+    ],
+    [
+     1.0,
+     -22.5
+    ]
+   ]
+  }
+ ],
+ "order": {
+  "0:AileronL": [
+   27
+  ],
+  "0:AileronR": [
+   28
+  ],
+  "0:Cargo1": [
+   77
+  ],
+  "0:Cargo1.Inner": [
+   77
+  ],
+  "0:Cargo2": [
+   78
+  ],
+  "0:Cargo2.Inner": [
+   78
+  ],
+  "0:Cargo3": [
+   79,
+   80
+  ],
+  "0:Cargo3.Inner": [
+   79,
+   80
+  ],
+  "0:DoorHingeL1": [
+   81,
+   82
+  ],
+  "0:DoorHingeL2": [
+   85,
+   86
+  ],
+  "0:DoorHingeR1": [
+   89,
+   90
+  ],
+  "0:DoorHingeR2": [
+   93,
+   94
+  ],
+  "0:DoorL1": [
+   83,
+   84
+  ],
+  "0:DoorL1.Inner": [
+   83,
+   84
+  ],
+  "0:DoorL1.Placards": [
+   83,
+   84
+  ],
+  "0:DoorL4": [
+   87,
+   88
+  ],
+  "0:DoorL4.Inner": [
+   87,
+   88
+  ],
+  "0:DoorL4.Placards": [
+   87,
+   88
+  ],
+  "0:DoorR1": [
+   91,
+   92
+  ],
+  "0:DoorR1.Inner": [
+   91,
+   92
+  ],
+  "0:DoorR1.Placards": [
+   91,
+   92
+  ],
+  "0:DoorR4": [
+   95,
+   96
+  ],
+  "0:DoorR4.Inner": [
+   95,
+   96
+  ],
+  "0:DoorR4.Placards": [
+   95,
+   96
+  ],
+  "0:ElevatorL": [
+   24,
+   25
+  ],
+  "0:ElevatorR": [
+   24,
+   26
+  ],
+  "0:FairingL1": [
+   33
+  ],
+  "0:FairingL2": [
+   34
+  ],
+  "0:FairingL3": [
+   35
+  ],
+  "0:FairingR1": [
+   40
+  ],
+  "0:FairingR2": [
+   41
+  ],
+  "0:FairingR3": [
+   42
+  ],
+  "0:FlapL1": [
+   29,
+   31
+  ],
+  "0:FlapL2": [
+   30,
+   32
+  ],
+  "0:FlapR1": [
+   36,
+   38
+  ],
+  "0:FlapR2": [
+   37,
+   39
+  ],
+  "0:GearLDoorActuatorRodL": [
+   5
+  ],
+  "0:GearLDoorActuatorRodR": [
+   10
+  ],
+  "0:Hstabs": [
+   24
+  ],
+  "0:MLGCablesL2": [
+   1
+  ],
+  "0:MLGCablesR2": [
+   6
+  ],
+  "0:MLGFittingL": [
+   1
+  ],
+  "0:MLGFittingL.Placards": [
+   1
+  ],
+  "0:MLGFittingR": [
+   6
+  ],
+  "0:MLGFittingR.Placards": [
+   6
+  ],
+  "0:MLGGearDoorL": [
+   4
+  ],
+  "0:MLGGearDoorL.Inner": [
+   4
+  ],
+  "0:MLGGearDoorR": [
+   9
+  ],
+  "0:MLGGearDoorR.Inner": [
+   9
+  ],
+  "0:MLGLockStayL1": [
+   1
+  ],
+  "0:MLGLockStayR1": [
+   6
+  ],
+  "0:MLGSlaveLinkL1": [
+   1
+  ],
+  "0:MLGSlaveLinkL2": [
+   1
+  ],
+  "0:MLGSlaveLinkR1": [
+   6
+  ],
+  "0:MLGSlaveLinkR2": [
+   6
+  ],
+  "0:MLGSlidingTubeAxleL": [
+   1
+  ],
+  "0:MLGSlidingTubeAxleR": [
+   6
+  ],
+  "0:MLGTorqueLinkL1": [
+   1
+  ],
+  "0:MLGTorqueLinkL2": [
+   1
+  ],
+  "0:MLGTorqueLinkR1": [
+   6
+  ],
+  "0:MLGTorqueLinkR2": [
+   6
+  ],
+  "0:MLGWheelsL": [
+   1,
+   13
+  ],
+  "0:MLGWheelsR": [
+   6,
+   14
+  ],
+  "0:MLGWingDoorL1": [
+   1
+  ],
+  "0:MLGWingDoorL1.Inner": [
+   1
+  ],
+  "0:MLGWingDoorL2": [
+   3
+  ],
+  "0:MLGWingDoorL2.Inner": [
+   3
+  ],
+  "0:MLGWingDoorR1": [
+   6
+  ],
+  "0:MLGWingDoorR1.Inner": [
+   6
+  ],
+  "0:MLGWingDoorR2": [
+   8
+  ],
+  "0:MLGWingDoorR2.Inner": [
+   8
+  ],
+  "0:NLGAftDoorL": [
+   15,
+   16
+  ],
+  "0:NLGAftDoorL.Inner": [
+   15,
+   16
+  ],
+  "0:NLGAftDoorR": [
+   19,
+   20
+  ],
+  "0:NLGAftDoorR.Inner": [
+   19,
+   20
+  ],
+  "0:NLGFitting": [
+   0
+  ],
+  "0:NLGFitting.Placards": [
+   0
+  ],
+  "0:NLGFittingLower": [
+   0,
+   11
+  ],
+  "0:NLGFittingLower.Placards": [
+   0,
+   11
+  ],
+  "0:NLGFittingPanel": [
+   0
+  ],
+  "0:NLGForewardDoorL": [
+   17,
+   18
+  ],
+  "0:NLGForewardDoorL.Inner": [
+   17,
+   18
+  ],
+  "0:NLGForewardDoorR": [
+   21,
+   22
+  ],
+  "0:NLGForewardDoorR.Inner": [
+   21,
+   22
+  ],
+  "0:NLGSlidingTubeAxle": [
+   0,
+   11
+  ],
+  "0:NLGTorqueLink1": [
+   0,
+   11
+  ],
+  "0:NLGTorqueLink2": [
+   0,
+   11
+  ],
+  "0:NLGWheels": [
+   0,
+   11,
+   12
+  ],
+  "0:Rudder": [
+   23
+  ],
+  "0:SideStayL2": [
+   1,
+   2
+  ],
+  "0:SideStayR2": [
+   6,
+   7
+  ],
+  "0:SlatL1": [
+   43
+  ],
+  "0:SlatL2": [
+   44
+  ],
+  "0:SlatR1": [
+   45
+  ],
+  "0:SlatR2": [
+   46
+  ],
+  "0:SpoilerActuatorL1": [
+   48
+  ],
+  "0:SpoilerActuatorL2": [
+   51
+  ],
+  "0:SpoilerActuatorL3": [
+   54
+  ],
+  "0:SpoilerActuatorL4": [
+   57
+  ],
+  "0:SpoilerActuatorL5": [
+   60
+  ],
+  "0:SpoilerActuatorR1": [
+   63
+  ],
+  "0:SpoilerActuatorR2": [
+   66
+  ],
+  "0:SpoilerActuatorR3": [
+   69
+  ],
+  "0:SpoilerActuatorR4": [
+   72
+  ],
+  "0:SpoilerActuatorR5": [
+   75
+  ],
+  "0:SpoilerActuatorRodL1": [
+   49,
+   48
+  ],
+  "0:SpoilerActuatorRodL2": [
+   52,
+   51
+  ],
+  "0:SpoilerActuatorRodL3": [
+   55,
+   54
+  ],
+  "0:SpoilerActuatorRodL4": [
+   58,
+   57
+  ],
+  "0:SpoilerActuatorRodL5": [
+   61,
+   60
+  ],
+  "0:SpoilerActuatorRodR1": [
+   64,
+   63
+  ],
+  "0:SpoilerActuatorRodR2": [
+   67,
+   66
+  ],
+  "0:SpoilerActuatorRodR3": [
+   70,
+   69
+  ],
+  "0:SpoilerActuatorRodR4": [
+   73,
+   72
+  ],
+  "0:SpoilerActuatorRodR5": [
+   76,
+   75
+  ],
+  "0:SpoilerL1": [
+   47
+  ],
+  "0:SpoilerL2": [
+   50
+  ],
+  "0:SpoilerL3": [
+   53
+  ],
+  "0:SpoilerL4": [
+   56
+  ],
+  "0:SpoilerL5": [
+   59
+  ],
+  "0:SpoilerR1": [
+   62
+  ],
+  "0:SpoilerR2": [
+   65
+  ],
+  "0:SpoilerR3": [
+   68
+  ],
+  "0:SpoilerR4": [
+   71
+  ],
+  "0:SpoilerR5": [
+   74
+  ],
+  "1:EngineFairingL": [
+   107
+  ],
+  "1:EngineFairingR": [
+   108
+  ],
+  "1:FanSpinningCFM56L": [
+   97
+  ],
+  "1:FanSpinningCFM56R": [
+   98
+  ],
+  "1:ReverserLDoor1": [
+   99
+  ],
+  "1:ReverserLDoor1.Inner": [
+   99
+  ],
+  "1:ReverserLDoor1.Placards": [
+   99
+  ],
+  "1:ReverserLDoor2": [
+   100
+  ],
+  "1:ReverserLDoor2.Inner": [
+   100
+  ],
+  "1:ReverserLDoor2.Placards": [
+   100
+  ],
+  "1:ReverserLDoor3": [
+   101
+  ],
+  "1:ReverserLDoor3.Inner": [
+   101
+  ],
+  "1:ReverserLDoor3.Placards": [
+   101
+  ],
+  "1:ReverserLDoor4": [
+   102
+  ],
+  "1:ReverserLDoor4.Inner": [
+   102
+  ],
+  "1:ReverserLDoor4.Placards": [
+   102
+  ],
+  "1:ReverserRDoor1": [
+   103
+  ],
+  "1:ReverserRDoor1.Inner": [
+   103
+  ],
+  "1:ReverserRDoor1.Placards": [
+   103
+  ],
+  "1:ReverserRDoor2": [
+   104
+  ],
+  "1:ReverserRDoor2.Inner": [
+   104
+  ],
+  "1:ReverserRDoor2.Placards": [
+   104
+  ],
+  "1:ReverserRDoor3": [
+   105
+  ],
+  "1:ReverserRDoor3.Inner": [
+   105
+  ],
+  "1:ReverserRDoor3.Placards": [
+   105
+  ],
+  "1:ReverserRDoor4": [
+   106
+  ],
+  "1:ReverserRDoor4.Inner": [
+   106
+  ],
+  "1:ReverserRDoor4.Placards": [
+   106
+  ]
+ }
+}
