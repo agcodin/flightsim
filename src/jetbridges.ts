@@ -7,7 +7,7 @@ import type { AirportDecor, Stand } from './airportData';
 const D2R = Math.PI / 180, R = 6378137;
 const FLOOR = 4.2;        // terminal-side floor height (m)
 const W = 2.7, H = 2.9;   // tunnel cross-section
-const SHOW_RANGE = 2500;  // m from the camera
+const SHOW_RANGE = 1500;  // m from the camera
 
 /** A parked aircraft's door: position, the aircraft heading, and the door sill height above ground. */
 export interface Dock { id: string; lat: number; lon: number; heading: number; sill: number }
@@ -16,7 +16,8 @@ interface Bridge {
   pivot: [number, number]; ground: number; enu: Cesium.Matrix4;
   rest: { hdg: number; len: number }; cur: { hdg: number; len: number; floor: number };
   target: { hdg: number; len: number; floor: number } | null;
-  parts: Cesium.Primitive[]; dirty: boolean; dockId: string | null;
+  /** Models, created when the camera first comes near: tunnel A, tunnel B, rotunda, lift posts, bogie, cab. */
+  parts: (Cesium.Model | null)[] | null; dirty: boolean; dockId: string | null;
 }
 
 const en = (lat0: number, lon0: number, lat: number, lon: number) => [(lon - lon0) * D2R * Math.cos(lat0 * D2R) * R, (lat - lat0) * D2R * R];
@@ -26,13 +27,9 @@ const move = (lat: number, lon: number, b: number, m: number): [number, number] 
   [lat + (m * Math.cos(b * D2R)) / R / D2R, lon + (m * Math.sin(b * D2R)) / (R * Math.cos(lat * D2R)) / D2R];
 const wrap180 = (d: number) => ((d % 360) + 540) % 360 - 180;
 
-const box = Cesium.BoxGeometry.fromDimensions({ dimensions: new Cesium.Cartesian3(1, 1, 1), vertexFormat: Cesium.PerInstanceColorAppearance.VERTEX_FORMAT });
-const cyl = new Cesium.CylinderGeometry({ length: 1, topRadius: 0.5, bottomRadius: 0.5, slices: 16, vertexFormat: Cesium.PerInstanceColorAppearance.VERTEX_FORMAT });
-const part = (geometry: Cesium.Geometry | Cesium.BoxGeometry | Cesium.CylinderGeometry, color: string) => new Cesium.Primitive({
-  geometryInstances: new Cesium.GeometryInstance({ geometry: geometry as any, attributes: { color: Cesium.ColorGeometryInstanceAttribute.fromColor(Cesium.Color.fromCssColorString(color)) } }),
-  appearance: new Cesium.PerInstanceColorAppearance({ closed: true, translucent: false }),
-  asynchronous: false, allowPicking: false, shadows: Cesium.ShadowMode.DISABLED,
-});
+// Parts built in Blender (tools/blender/gse_models.py).
+const PART_URLS = ['jb_tunnel_a', 'jb_tunnel_b', 'jb_rotunda', 'jb_posts', 'jb_bogie', 'jb_cab'].map((n) => `/models/gse/${n}.glb`);
+const BOGIE_TOP = 1.2;
 
 export class JetBridges {
   private bridges: Bridge[] = [];
@@ -82,16 +79,14 @@ export class JetBridges {
       const enu = Cesium.Transforms.eastNorthUpToFixedFrame(Cesium.Cartesian3.fromDegrees(s.pivot[1], s.pivot[0], ground));
       const b: Bridge = {
         pivot: s.pivot, ground, enu, rest: { hdg: s.hdg, len: s.len }, cur: { hdg: s.hdg, len: s.len, floor: FLOOR - 0.4 },
-        target: null, dirty: true, dockId: null,
-        parts: [part(box, '#d9dde2'), part(cyl, '#b7bcc3'), part(box, '#5b6068'), part(box, '#3d4147'), part(box, '#2e3237')],
+        target: null, dirty: true, dockId: null, parts: null,
       };
-      for (const p of b.parts) this.scene.primitives.add(p);
       this.bridges.push(b);
     });
   }
 
   clear() {
-    for (const b of this.bridges) for (const p of b.parts) this.scene.primitives.remove(p);
+    for (const b of this.bridges) this.drop(b);
     this.bridges = []; this.icao = '';
   }
 
@@ -119,8 +114,11 @@ export class JetBridges {
       if (best) { best.dockId = d.id; best.target = bt; }
     }
     for (const b of this.bridges) {
-      const vis = this.enabled && dist(b.pivot[0], b.pivot[1], clat, clon) < SHOW_RANGE;
-      for (const p of b.parts) p.show = vis;
+      const dc = dist(b.pivot[0], b.pivot[1], clat, clon);
+      const vis = this.enabled && dc < SHOW_RANGE;
+      if (vis && !b.parts) this.build(b);
+      else if (b.parts && dc > SHOW_RANGE * 1.6) this.drop(b);
+      if (b.parts) for (const p of b.parts) if (p) p.show = vis;
       // Swing first, then extend; retract in the opposite order.
       const goal = b.target ?? { hdg: b.rest.hdg, len: b.rest.len, floor: FLOOR - 0.4 };
       const c = b.cur, dh = wrap180(goal.hdg - c.hdg);
@@ -131,6 +129,24 @@ export class JetBridges {
       const f = step(c.floor, goal.floor, 0.3); if (f !== c.floor) { c.floor = f; b.dirty = true; }
       if (b.dirty && vis) { this.pose(b); b.dirty = false; }
     }
+  }
+
+  /** Loads the bridge's models; each is posed as it arrives. */
+  private build(b: Bridge) {
+    const parts: (Cesium.Model | null)[] = PART_URLS.map(() => null);
+    b.parts = parts;
+    PART_URLS.forEach((url, i) => {
+      Cesium.Model.fromGltfAsync({ url, scene: this.scene, shadows: Cesium.ShadowMode.DISABLED }).then((m) => {
+        if (b.parts !== parts) { m.destroy(); return; }
+        parts[i] = this.scene.primitives.add(m) as Cesium.Model;
+        this.pose(b);
+      }).catch((e) => console.warn('jet bridge model', url, e));
+    });
+  }
+
+  private drop(b: Bridge) {
+    if (b.parts) for (const p of b.parts) if (p) this.scene.primitives.remove(p);
+    b.parts = null; b.dirty = true;
   }
 
   /** Heading, length and cab floor height that put the bridge end against the door, if it can reach. */
@@ -146,25 +162,31 @@ export class JetBridges {
   }
 
   private pose(b: Bridge) {
-    const c = b.cur, M = Cesium.Matrix4, C3 = Cesium.Cartesian3;
+    if (!b.parts) return;
+    const c = b.cur, M = Cesium.Matrix4, C3 = Cesium.Cartesian3, M3 = Cesium.Matrix3;
     const yaw = (90 - c.hdg) * D2R;
     const pitch = Math.atan2(c.floor - FLOOR, c.len);
-    const rot = M.fromRotation(Cesium.Matrix3.multiply(Cesium.Matrix3.fromRotationZ(yaw), Cesium.Matrix3.fromRotationY(-pitch), new Cesium.Matrix3()));
-    const at = (local: Cesium.Matrix4, out: Cesium.Matrix4) => M.multiply(b.enu, local, out);
-    const trs = (t: Cesium.Cartesian3, r: Cesium.Matrix4 | null, s: Cesium.Cartesian3) => {
-      let m = M.fromTranslation(t);
-      if (r) m = M.multiply(m, r, new M());
-      return M.multiply(m, M.fromScale(s), new M());
+    const yawM = M3.fromRotationZ(yaw);
+    const rot = M3.multiply(yawM, M3.fromRotationY(-pitch), new M3());
+    const set = (i: number, t: Cesium.Cartesian3, r: Cesium.Matrix3, sc?: Cesium.Cartesian3) => {
+      const m = b.parts![i];
+      if (!m) return;
+      let local = M.fromRotationTranslation(r, t);
+      if (sc) local = M.multiply(local, M.fromScale(sc), new M());
+      M.multiply(b.enu, local, m.modelMatrix);
     };
-    const [tunnel, rotunda, column, leg, cab] = b.parts;
-    // Tunnel: from the rotunda out along the heading, sloping to the cab floor.
-    at(M.multiply(M.multiply(M.fromTranslation(new C3(0, 0, FLOOR)), rot, new M()), trs(new C3(c.len / 2, 0, H / 2), null, new C3(c.len, W, H)), new M()), tunnel.modelMatrix);
-    at(trs(new C3(0, 0, FLOOR + H / 2), null, new C3(4.6, 4.6, H + 0.4)), rotunda.modelMatrix);
-    at(trs(new C3(0, 0, FLOOR / 2), null, new C3(1.4, 1.4, FLOOR)), column.modelMatrix);
-    // Wheeled leg two thirds of the way out, from the ground to the tunnel floor.
-    const k = 0.7, lx = Math.cos(yaw) * c.len * k, ly = Math.sin(yaw) * c.len * k, lz = FLOOR + Math.sin(pitch) * c.len * k;
-    at(M.multiply(trs(new C3(lx, ly, lz / 2), null, new C3(1, 1, 1)), M.multiply(M.fromRotation(Cesium.Matrix3.fromRotationZ(yaw)), M.fromScale(new C3(0.8, 3.2, lz)), new M()), new M()), leg.modelMatrix);
-    // Cab: a slightly wider box at the end of the tunnel.
-    at(M.multiply(M.multiply(M.fromTranslation(new C3(0, 0, FLOOR)), rot, new M()), trs(new C3(c.len + 1.0, 0, H / 2), null, new C3(2.2, W + 0.8, H + 0.3)), new M()), cab.modelMatrix);
+    // A point along the sloping tunnel, `x` metres out and `z` above its floor.
+    const along = (x: number, z: number) => C3.add(new C3(0, 0, FLOOR), M3.multiplyByVector(rot, new C3(x, 0, z), new C3()), new C3());
+    // Two telescoping tunnels: the outer one fixed to the rotunda, the inner one sliding out of it.
+    const la = c.len * 0.58, lb = c.len * 0.6;
+    set(0, along(la / 2, H / 2), rot, new C3(la, 1, 1));
+    set(1, along(c.len - lb / 2, H / 2), rot, new C3(lb, 1, 1));
+    set(2, new C3(0, 0, 0), M3.IDENTITY);
+    // Lift posts and drive bogie 70% of the way out.
+    const leg = along(c.len * 0.7, 0), lz = leg.z;
+    set(3, new C3(leg.x, leg.y, BOGIE_TOP), yawM, new C3(1, 1, Math.max(0.5, lz - BOGIE_TOP)));
+    set(4, new C3(leg.x, leg.y, 0), yawM);
+    // The cab stays level at the end of the tunnel.
+    set(5, along(c.len + 1.0, H / 2), yawM);
   }
 }

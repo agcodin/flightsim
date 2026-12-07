@@ -6,6 +6,8 @@ import type { AircraftDef } from './aircraft';
 
 export class Hud {
   private t = 0;
+  /** Adds weight, fuel, performance and weather lines. */
+  full = false;
   constructor(private el: HTMLElement) {}
   update(ac: AircraftDef, fdm: FDM, c: Controls, eng: string, start: Placement, frames: number[], paused: boolean, q: QualityManager, world: string, wx = '', apLine = '', atcLine = '') {
     const now = performance.now();
@@ -22,26 +24,40 @@ export class Hud {
     const flapPct = g('fcs/flap-pos-norm') * 100, flapCmd = ac.flaps[c.flapIndex].norm * 100;
     const wt = g('inertia/weight-lbs') * 0.4536 / 1000;
     const stall = ias < ac.vref * 0.95 && agl > 50 && g('aero/alpha-deg') > 12;
-    const line = (k: string, v: string, cls = '') => `${k.padEnd(6)}${cls ? `<span class="${cls}">${v}</span>` : v}`;
-    this.el.innerHTML = [
-      `<b>${ac.name}</b>  ${start.airport} ${start.label}${paused ? '  <span class="warn">PAUSED</span>' : ''}`,
-      line('IAS', `${ias.toFixed(0).padStart(4)} kt   GS ${(g('velocities/vg-fps') * 0.5925).toFixed(0)} kt   M ${g('velocities/mach').toFixed(3)}`, stall ? 'bad' : ''),
-      line('ALT', `${alt.toFixed(0).padStart(6)} ft   AGL ${Math.max(0, agl - ac.startAglFt - 2).toFixed(0)} ft`),
-      line('V/S', `${vs.toFixed(0).padStart(6)} fpm`, vs < -1500 && agl < 2500 ? 'warn' : ''),
-      line('HDG', `${hdg.toFixed(0).padStart(3, '0')}°   PITCH ${g('attitude/theta-deg').toFixed(1)}°   BANK ${g('attitude/phi-deg').toFixed(1)}°`),
-      line('THR', `${(c.throttle * 100).toFixed(0).padStart(3)}%   ${n1}${c.reverse ? '  REV' : ''}`, c.reverse ? 'warn' : ''),
-      ...(apLine ? [line(/TAXI/.test(apLine) ? 'GND' : 'AP', apLine, 'good')] : []),
-      ...(atcLine ? [line('ATC', atcLine.length > 90 ? atcLine.slice(0, 88) + '…' : atcLine, 'atc')] : []),
-      line('ENG', eng + (eng.includes('OFF') ? '   (E to start)' : ''), eng.includes('OFF') ? 'warn' : eng.includes('RUN') && !/CRANK|START/.test(eng) ? 'good' : 'warn'),
-      line('FLAPS', `${c.flapLabel}${Math.abs(flapPct - flapCmd) > 2 ? ' (moving)' : ''}   TRIM ${(c.trim * 100).toFixed(0)}%   SPDBRK ${c.speedbrake ? 'UP' : 'DN'}`),
-      line('GEAR', gear > 0.99 ? 'DOWN' : gear < 0.01 ? 'UP' : 'TRANSIT', gear > 0.99 ? 'good' : gear < 0.01 ? '' : 'warn') +
-        (c.parkingBrake ? '   <span class="warn">PARK BRK</span>' : ''),
-      line('WT', `${ac.kind === 'piston' ? (wt * 1000).toFixed(0) + ' kg' : wt.toFixed(0) + ' t'}   FUEL ${ac.kind === 'piston' ? (g('propulsion/total-fuel-lbs') / 6).toFixed(0) + ' gal' : (g('propulsion/total-fuel-lbs') * 0.4536 / 1000).toFixed(1) + ' t'}`),
-      line('PERF', `${(1000 / avg).toFixed(0)} fps  ${avg.toFixed(1)} ms   physics ${fdm.lastStepMs.toFixed(2)} ms`),
-      line('GFX', `${q.quality.toUpperCase()}  render ${q.pixelRatio.toFixed(2)}x  (Q to change)`),
-      line('WORLD', world),
-      line('WX', wx.replace(/^METAR /, '').slice(0, 64)),
-      `H for controls`,
-    ].join('\n');
+    const span = (v: string, cls = '') => (cls ? `<span class="${cls}">${v}</span>` : v);
+    const tile = (k: string, v: string, sub: string, cls = '') => `<div class="h-tile ${cls}"><i>${k}</i><b>${v}</b><s>${sub}</s></div>`;
+    const aglFt = Math.max(0, agl - ac.startAglFt - 2);
+    const engCls = eng.includes('OFF') ? 'warn' : eng.includes('RUN') && !/CRANK|START/.test(eng) ? 'good' : 'warn';
+    const gearTxt = gear > 0.99 ? 'DOWN' : gear < 0.01 ? 'UP' : 'TRANSIT';
+    const rows = [
+      `<div class="h-top"><b>${ac.name}</b><span>${start.airport} ${start.label}</span>${paused ? '<span class="warn">PAUSED</span>' : ''}</div>`,
+      `<div class="h-tiles">${[
+        tile('IAS', ias.toFixed(0), `GS ${(g('velocities/vg-fps') * 0.5925).toFixed(0)} kt`, stall ? 'bad' : ''),
+        tile('ALT', Math.round(alt).toLocaleString('en-US'), aglFt < 2500 ? `AGL ${aglFt.toFixed(0)}` : `M ${g('velocities/mach').toFixed(2)}`),
+        tile('V/S', `${vs > 0 ? '+' : ''}${(Math.round(vs / 10) * 10).toFixed(0)}`, 'fpm', vs < -1500 && agl < 2500 ? 'warn' : ''),
+        tile('HDG', `${hdg.toFixed(0).padStart(3, '0')}°`, `P ${g('attitude/theta-deg').toFixed(0)}° B ${g('attitude/phi-deg').toFixed(0)}°`),
+      ].join('')}</div>`,
+      `<div class="h-row">${[
+        `THR ${(c.throttle * 100).toFixed(0)}% ${n1}${c.reverse ? ' ' + span('REV', 'warn') : ''}`,
+        `FLAPS ${c.flapLabel}${Math.abs(flapPct - flapCmd) > 2 ? '…' : ''}`,
+        `GEAR ${span(gearTxt, gear > 0.99 ? 'good' : gear < 0.01 ? '' : 'warn')}`,
+        c.speedbrake ? span('SPDBRK', 'warn') : '',
+        c.parkingBrake ? span('PARK BRK', 'warn') : '',
+        `ENG ${span(eng, engCls)}`,
+      ].filter(Boolean).map((x) => `<u>${x}</u>`).join('<em>·</em>')}</div>`,
+      ...(apLine ? [`<div class="h-line good"><i>${/TAXI|PUSH/.test(apLine) ? 'GND' : 'AP'}</i>${apLine}</div>`] : []),
+      ...(atcLine ? [`<div class="h-line atc"><i>ATC</i>${atcLine.length > 90 ? atcLine.slice(0, 88) + '…' : atcLine}</div>`] : []),
+      ...(eng.includes('OFF') && !apLine ? [`<div class="h-line dim"><i>TIP</i>Press E to start the engines</div>`] : []),
+    ];
+    if (this.full) {
+      const kv = (k: string, v: string) => `<div class="h-dbg"><i>${k}</i>${v}</div>`;
+      rows.push(
+        kv('WT', `${ac.kind === 'piston' ? (wt * 1000).toFixed(0) + ' kg' : wt.toFixed(0) + ' t'}   FUEL ${ac.kind === 'piston' ? (g('propulsion/total-fuel-lbs') / 6).toFixed(0) + ' gal' : (g('propulsion/total-fuel-lbs') * 0.4536 / 1000).toFixed(1) + ' t'}   TRIM ${(c.trim * 100).toFixed(0)}%`),
+        kv('PERF', `${(1000 / avg).toFixed(0)} fps  ${avg.toFixed(1)} ms   physics ${fdm.lastStepMs.toFixed(2)} ms`),
+        kv('GFX', `${q.quality.toUpperCase()}  render ${q.pixelRatio.toFixed(2)}x`),
+        kv('WORLD', world),
+        kv('WX', wx.replace(/^METAR /, '').slice(0, 64)));
+    }
+    this.el.innerHTML = rows.join('');
   }
 }

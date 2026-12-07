@@ -12,6 +12,7 @@ import { NavMap } from './map';
 import { AirportDiagram } from './diagram';
 import type { TaxiRoute, TaxiTarget } from '../taxi';
 import type { Atc } from '../atc';
+import { ACTIONS, keyName, comboOf, type KeyBindings } from '../keys';
 
 export interface Placement {
   kind: 'runway' | 'gate' | 'air';
@@ -40,12 +41,21 @@ export interface App {
   setAutoTaxi(on: boolean): string | null;
   /** Calls the tug and pushes back with the tail toward a bearing. */
   pushback(tailToward: number): { err?: string; tail?: number };
+  /** Pushes back with the tail ending up to the pilot's left or right. */
+  pushbackSide(side: 'left' | 'right'): { err?: string; tail?: number };
+  stopPushback(): void;
+  readonly pushState: 'waiting' | 'pushing' | null;
+  /** Parked at a stand with a tug available and no push under way. */
+  readonly atStand: boolean;
+  readonly doorsOpen: boolean;
+  toggleDoors(): void;
+  bindings: KeyBindings;
   saveSession(): void;
   setAircraft(id: string): Promise<void>;
   placeAt(p: Placement): Promise<void>;
   settings: {
     quality: Quality; lights: 'auto' | 'on' | 'off'; buildings: boolean; traffic: boolean; labels: boolean;
-    hour: number; camera: 'chase' | 'cockpit'; hud: boolean; weather: 'live' | 'clear';
+    hour: number; camera: 'chase' | 'cockpit'; hud: 'compact' | 'full' | 'off'; weather: 'live' | 'clear';
   };
 }
 
@@ -72,12 +82,16 @@ export class TopBar {
   private map: NavMap | null = null;
   private diagram: AirportDiagram | null = null;
   private busy: HTMLElement;
+  private pauseBtn!: HTMLElement;
+  private ground: HTMLElement;
+  private groundKey = '';
+  private groundMsg = '';
 
   constructor(private app: App) {
     this.bar = h('nav', { id: 'topbar' });
     const brand = h('div', { class: 'brand' }, h('span', { class: 'logo' }, '✈'), 'FlightSim');
     this.bar.append(brand);
-    const items: [PanelName, string][] = [['aircraft', 'Aircraft'], ['location', 'Location'], ['map', 'Map'], ['taxi', 'Taxi'], ['atc', 'ATC'], ['autopilot', 'Autopilot'], ['settings', 'Settings'], ['help', 'Keys']];
+    const items: [PanelName, string][] = [['aircraft', 'Aircraft'], ['location', 'Location'], ['map', 'Map'], ['taxi', 'Taxi'], ['atc', 'ATC'], ['autopilot', 'Autopilot'], ['settings', 'Settings'], ['help', 'Controls']];
     for (const [name, label] of items) {
       const b = h('button', { class: 'tb', onclick: () => this.toggle(name) }, label);
       this.buttons.set(name, b);
@@ -86,7 +100,7 @@ export class TopBar {
     this.status = h('div', { class: 'status' });
     this.busy = h('div', { id: 'busy', hidden: true }, 'Loading…');
     this.bar.append(h('div', { class: 'spacer' }), this.status,
-      h('button', { class: 'tb icon', title: 'Pause (P)', onclick: () => this.app.setPaused(!this.app.paused) }, '❚❚'));
+      this.pauseBtn = h('button', { class: 'tb icon', title: 'Pause (P)', onclick: () => this.app.setPaused(!this.app.paused) }, '❚❚'));
     document.body.append(this.bar, this.busy);
     this.panels.set('aircraft', this.aircraftPanel());
     this.panels.set('location', this.locationPanel());
@@ -96,7 +110,38 @@ export class TopBar {
     this.panels.set('autopilot', this.autopilotPanel());
     this.panels.set('settings', this.settingsPanel());
     this.panels.set('help', this.helpPanel());
-    for (const p of this.panels.values()) { p.hidden = true; document.body.append(p); }
+    for (const [name, p] of this.panels) {
+      p.hidden = true; document.body.append(p);
+      // Every panel gets the same close button in its top-right corner.
+      if (!p.querySelector(':scope > .x')) p.prepend(h('button', { class: 'x', title: 'Close', onclick: () => this.toggle(name) }, '×'));
+    }
+    this.ground = h('div', { id: 'ground-strip', hidden: true });
+    document.body.append(this.ground);
+  }
+
+  /** Bottom strip with gate actions while parked, and a stop button while pushing back. */
+  private drawGround() {
+    const a = this.app, st = a.pushState;
+    const key = `${a.atStand}|${st}|${a.doorsOpen}|${this.groundMsg}|${a.placement.label}`;
+    if (key === this.groundKey) return;
+    this.groundKey = key;
+    const k = (id: string) => { const ks = a.bindings.keys(id); return ks.length ? h('kbd', {}, keyName(ks[0])) : ''; };
+    const act = (label: string, id: string, f: () => void, cls = '') => h('button', { class: 'gs-btn ' + cls, onclick: f }, label, k(id));
+    const push = (side: 'left' | 'right') => () => { const r = a.pushbackSide(side); this.groundMsg = r.err ?? ''; this.drawGround(); };
+    if (st) {
+      this.ground.replaceChildren(h('span', { class: 'gs-t' }, st === 'waiting' ? 'Tug connecting…' : 'Pushing back'), act('Stop', 'pushStop', () => a.stopPushback(), 'warn'));
+    } else if (a.atStand) {
+      this.ground.replaceChildren(
+        h('span', { class: 'gs-t' }, 'At the gate'),
+        act(a.doorsOpen ? 'Close doors' : 'Open doors', 'doors', () => { a.toggleDoors(); this.drawGround(); }),
+        h('span', { class: 'gs-sep' }),
+        h('span', { class: 'gs-l' }, 'Push back'),
+        act('↶ Tail left', 'pushLeft', push('left')),
+        act('Tail right ↷', 'pushRight', push('right')),
+        this.groundMsg ? h('span', { class: 'gs-err' }, this.groundMsg) : '');
+    }
+    this.ground.hidden = !st && !a.atStand;
+    if (this.ground.hidden) this.groundMsg = '';
   }
 
   toggle(name: PanelName) {
@@ -110,7 +155,11 @@ export class TopBar {
   }
 
   closeAll() {
-    for (const [n, p] of this.panels) if (!FLOATING.includes(n)) { p.hidden = true; this.buttons.get(n)!.classList.remove('on'); }
+    for (const [n, p] of this.panels) {
+      if (FLOATING.includes(n) || p.hidden) continue;
+      p.hidden = true; this.buttons.get(n)!.classList.remove('on');
+      p.dispatchEvent(new Event('close'));
+    }
   }
 
   private async run(label: string, f: () => Promise<void>) {
@@ -124,9 +173,13 @@ export class TopBar {
     if ((this.statusT -= dt) > 0) return;
     this.statusT = 0.25;
     const p = this.app.placement, ac = this.app.aircraft;
-    this.status.textContent = `${ac.name} · ${p.airport} ${p.kind === 'gate' ? 'Gate ' : ''}${p.label}${this.app.paused ? ' · PAUSED' : ''}`;
+    this.status.textContent = `${ac.name} · ${p.airport} ${p.kind === 'gate' ? 'Gate ' : ''}${p.label}`;
+    this.pauseBtn.textContent = this.app.paused ? '▶' : '❚❚';
+    this.pauseBtn.classList.toggle('on', this.app.paused);
+    this.pauseBtn.title = this.app.paused ? 'Resume (P)' : 'Pause (P)';
     this.map?.frame();
     this.diagram?.frame();
+    this.drawGround();
   }
 
   // ---------- Aircraft ----------
@@ -372,16 +425,58 @@ export class TopBar {
       tog('3D buildings', () => s.buildings, (v) => (s.buildings = v)),
       tog('Traffic', () => s.traffic, (v) => (s.traffic = v)),
       tog('Traffic labels', () => s.labels, (v) => (s.labels = v)),
-      tog('Flight data', () => s.hud, (v) => (s.hud = v)),
+      seg('Flight data', [['compact', 'Compact'], ['full', 'Full'], ['off', 'Off']], () => s.hud, (v) => (s.hud = v)),
       seg('Weather', [['live', 'Live METAR'], ['clear', 'Clear']], () => s.weather, (v) => (s.weather = v)),
       metarLine,
       h('div', { class: 'set' }, h('span', {}, 'Time of day'), h('div', { class: 'col' }, hour, hourLbl)));
   }
 
   private helpPanel() {
-    const txt = document.getElementById('help')!.textContent || '';
-    const el = h('section', { class: 'panel', id: 'p-help' }, h('h3', {}, 'Keys'), h('pre', {}, txt));
-    el.addEventListener('open', () => { el.querySelector('pre')!.textContent = document.getElementById('help')!.textContent; });
+    const B = this.app.bindings;
+    const list = h('div', { class: 'keys' });
+    const note = h('div', { class: 'keys-note dim' }, 'Click a key to change it, then press the new key. Esc cancels, Backspace removes it.');
+    let stopCapture: (() => void) | null = null;
+    const capture = (btn: HTMLElement, id: string, slot: number) => {
+      stopCapture?.();
+      btn.textContent = 'Press a key…'; btn.classList.add('cap');
+      B.capturing = true;
+      const onKey = (e: KeyboardEvent) => {
+        if (['ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight'].includes(e.code)) return;
+        e.preventDefault(); e.stopPropagation();
+        done();
+        if (e.code === 'Escape') { draw(); return; }
+        const label = ACTIONS.find((x) => x.id === id)!.label;
+        if (e.code === 'Backspace' || e.code === 'Delete') { B.bind(id, slot, null); note.textContent = `Removed a key from "${label}".`; draw(); return; }
+        const combo = comboOf(e);
+        const taken = B.bind(id, slot, combo);
+        note.textContent = taken.length ? `${keyName(combo)} now does "${label}". It was taken off "${taken.join('", "')}".` : `${keyName(combo)} now does "${label}".`;
+        draw();
+      };
+      const done = () => { removeEventListener('keydown', onKey, true); setTimeout(() => (B.capturing = false)); stopCapture = null; };
+      stopCapture = () => { done(); draw(); };
+      addEventListener('keydown', onKey, true);
+    };
+    const draw = () => {
+      const rows: HTMLElement[] = [];
+      let group = '';
+      for (const a of ACTIONS) {
+        if (a.group !== group) { group = a.group; rows.push(h('div', { class: 'keys-g' }, group)); }
+        const ks = B.keys(a.id);
+        const slots = ks.map((k, i) => { const b = h('button', { class: 'kchip', onclick: () => capture(b, a.id, i) }, keyName(k)); return b; });
+        const add = h('button', { class: 'kchip add', title: 'Add a key', onclick: () => capture(add, a.id, ks.length) }, ks.length ? '+' : 'Set key');
+        if (ks.length < 3) slots.push(add);
+        rows.push(h('div', { class: 'keys-r' }, h('span', {}, a.label), h('span', { class: 'kslots' }, ...slots)));
+      }
+      list.replaceChildren(...rows);
+    };
+    draw();
+    const el = h('section', { class: 'panel wide', id: 'p-help' },
+      h('div', { class: 'keys-head' }, h('h3', {}, 'Controls'),
+        h('button', { class: 'map-btn', onclick: () => { if (confirm('Put every key back to its default?')) { B.reset(); note.textContent = 'All keys are back to their defaults.'; draw(); } } }, 'Reset to defaults')),
+      note, list,
+      h('p', { class: 'dim small' }, 'Mouse drag looks around, and the wheel zooms the chase camera. A gamepad uses the left stick for pitch and roll, the right stick X for rudder and the right stick Y for throttle.'));
+    el.addEventListener('close', () => stopCapture?.());
+    el.addEventListener('open', () => draw());
     return el;
   }
 }

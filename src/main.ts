@@ -1,6 +1,7 @@
 import * as Cesium from 'cesium';
 import { FDM } from './fdm';
-import { Controls, HELP } from './controls';
+import { Controls } from './controls';
+import { KeyBindings } from './keys';
 import { runwayStart, runwayEnds } from './airports';
 import { Buildings } from './buildings';
 import { TrafficManager } from './traffic';
@@ -76,7 +77,8 @@ async function main() {
   const acLights = new AircraftLights(scene, model, viewer.clock, ac);
 
   let cockpit = new Cockpit(scene, ac.id);
-  const controls = new Controls(ac);
+  const bindings = new KeyBindings();
+  const controls = new Controls(ac, bindings);
   const engines = new Engines(fdm, ac);
   const weather = new Weather(scene, fdm);
   weather.setMode(session.weather ?? 'live');
@@ -90,7 +92,7 @@ async function main() {
     .filter((a) => Math.abs(a.lat - lat) < 0.5 && Math.abs(a.lon - lon) < 0.6 && a.longestFt >= 3000).map((a) => a.icao));
   const taxi = new TaxiRoute();
   const taxiLine = new TaxiLine(viewer);
-  let taxiMsg = '';
+  let taxiMsg = '', taxiMsgT = 0;
   const atc = new Atc({
     get: (p) => fdm.get(p),
     airport: () => app.currentAirport(),
@@ -115,8 +117,11 @@ async function main() {
   const cam = new ChaseCamera(scene);
   cam.setAircraft(ac.eye, ac.chaseRange);
   const hud = new Hud(document.getElementById('hud')!);
+  hud.full = session.hud === 'full';
+  document.getElementById('hud')!.hidden = session.hud === 'off';
   const help = document.getElementById('help')!;
-  help.textContent = HELP;
+  help.textContent = bindings.text();
+  bindings.onChange = () => { help.textContent = bindings.text(); };
   let paused = false;
 
   // Runway, taxiway, approach and street lights plus taxiway signs from OpenStreetMap around the aircraft.
@@ -150,7 +155,7 @@ async function main() {
   const persist = () => saveSession({
     aircraft: ac.id, airport: place.airport, runway: place.kind === 'runway' ? place.label : '',
     lights: lights.settings.lights, buildings: buildings.enabled, traffic: traffic.enabled, hourOffset: session.hourOffset, weather: weather.mode,
-    callsign: atc.callsign, atcVoice: atc.voices.enabled,
+    callsign: atc.callsign, atcVoice: atc.voices.enabled, hud: session.hud,
   });
 
   const app: App = {
@@ -183,6 +188,8 @@ async function main() {
     },
     pushback(tailToward) {
       if (!DOORS[ac.id]) return { err: 'No tug for this aircraft.' };
+      if (pushback.active || pushWaiting > 0) return { err: 'Already pushing back.' };
+      if (!(fdm.get('gear/unit[1]/WOW') > 0) || fdm.get('velocities/vg-fps') > 2) return { err: 'Stop on the ground before pushing back.' };
       const p = app.position();
       const L = layouts.get(app.currentAirport());
       if (!L) return { err: 'Taxiway data is still loading.' };
@@ -194,6 +201,20 @@ async function main() {
       services.callTug();
       return { tail: pushback.tailBearing };
     },
+    pushbackSide(side) {
+      const h = app.position().heading;
+      return app.pushback((h + (side === 'left' ? -90 : 90) + 360) % 360);
+    },
+    stopPushback() {
+      if (!app.pushState) return;
+      pushback.stop(fdm); pushWaiting = 0; services.releaseTug();
+      controls.parkingBrake = true; taxiMsg = 'Pushback stopped';
+    },
+    get pushState() { return pushback.active ? 'pushing' : pushWaiting > 0 ? 'waiting' : null; },
+    get atStand() { return atStand && !!DOORS[ac.id] && !pushback.active && pushWaiting === 0; },
+    get doorsOpen() { return exterior.state.doors; },
+    toggleDoors() { const st = exterior.state; st.doors = st.cargo = !st.doors; },
+    bindings,
     setAutoTaxi(on) {
       if (!on) { taxi.auto = false; return null; }
       if (!taxi.plan) return 'Plan a route first.';
@@ -257,7 +278,8 @@ async function main() {
         viewer.clock.currentTime = Cesium.JulianDate.addHours(viewer.clock.currentTime, d, new Cesium.JulianDate()); persist();
       },
       get camera() { return cam.mode; }, set camera(v) { cam.mode = v; },
-      get hud() { return !hudEl.hidden; }, set hud(v) { hudEl.hidden = !v; },
+      get hud() { return hudEl.hidden ? 'off' : hud.full ? 'full' : 'compact'; },
+      set hud(v) { hudEl.hidden = v === 'off'; hud.full = v === 'full'; session.hud = v; persist(); },
       get weather() { return weather.mode; }, set weather(v) { weather.setMode(v); persist(); },
     },
   };
@@ -265,29 +287,39 @@ async function main() {
   const topbar = new TopBar(app);
 
   controls.onAction = (a) => {
-    if (a === 'c') cam.cycle();
-    else if (a === 'p') paused = !paused;
-    else if (a === 'q') quality.cycle();
-    else if (a === 'o') app.settings.buildings = !buildings.enabled;
-    else if (a === 'i') app.settings.traffic = !traffic.enabled;
-    else if (a === 'k') traffic.renderer.showLabels = !traffic.renderer.showLabels;
-    else if (a === 'h') help.hidden = !help.hidden;
-    else if (a === 'm') topbar.toggle('map');
-    else if (a === 'l') { const order = ['auto', 'on', 'off'] as const; app.settings.lights = order[(order.indexOf(lights.settings.lights) + 1) % 3]; }
-    else if (a === 't') app.settings.hour = (app.settings.hour + 1) % 24;
-    else if (a === 'ap') { if (fdm.get('position/h-agl-ft') - ac.startAglFt > 100 || ap.engaged) ap.engage(); }
-    else if (a === 'athr') ap.setAthr();
-    else if (a === 'app') { if (!ap.engaged && fdm.get('position/h-agl-ft') - ac.startAglFt > 100) ap.engage(true); ap.armApproach(); }
-    else if (a === 'start') engines.startAll();
-    else if (a === 'cutoff') engines.cutoffAll();
-    else if (a === 'u') { const err = app.setAutoTaxi(!taxi.auto); if (err) taxiMsg = err; }
-    else if (a === 'j') topbar.toggle('taxi');
-    else if (a === '`') topbar.toggle('atc');
-    else if (/^[1-6]$/.test(a)) { const o = atc.options()[+a - 1]; if (o) atc.request(o.id); }
-    else if (a === 'd') { const s = exterior.state; s.doors = s.cargo = !s.doors; }
-    else if (a === 'Escape') topbar.closeAll();
-    else if (a === 'reset') app.placeAt(place);
+    const say = (r: { err?: string }) => { if (r.err) taxiMsg = r.err; };
+    switch (a) {
+      case 'camera': cam.cycle(); break;
+      case 'pause': paused = !paused; break;
+      case 'quality': quality.cycle(); break;
+      case 'buildings': app.settings.buildings = !buildings.enabled; break;
+      case 'traffic': app.settings.traffic = !traffic.enabled; break;
+      case 'labels': traffic.renderer.showLabels = !traffic.renderer.showLabels; break;
+      case 'help': help.hidden = !help.hidden; break;
+      case 'map': topbar.toggle('map'); break;
+      case 'lights': { const order = ['auto', 'on', 'off'] as const; app.settings.lights = order[(order.indexOf(lights.settings.lights) + 1) % 3]; break; }
+      case 'time': app.settings.hour = (app.settings.hour + 1) % 24; break;
+      case 'ap': if (fdm.get('position/h-agl-ft') - ac.startAglFt > 100 || ap.engaged) ap.engage(); break;
+      case 'athr': ap.setAthr(); break;
+      case 'app': if (!ap.engaged && fdm.get('position/h-agl-ft') - ac.startAglFt > 100) ap.engage(true); ap.armApproach(); break;
+      case 'start': engines.startAll(); break;
+      case 'cutoff': engines.cutoffAll(); break;
+      case 'autoTaxi': { const err = app.setAutoTaxi(!taxi.auto); if (err) taxiMsg = err; break; }
+      case 'diagram': topbar.toggle('taxi'); break;
+      case 'atc': topbar.toggle('atc'); break;
+      case 'pushLeft': say(app.pushbackSide('left')); break;
+      case 'pushRight': say(app.pushbackSide('right')); break;
+      case 'pushStop': app.stopPushback(); break;
+      case 'doors': app.toggleDoors(); break;
+      case 'close': topbar.closeAll(); break;
+      case 'reset': app.placeAt(place); break;
+      default: {
+        const n = /^atc([1-6])$/.exec(a);
+        if (n) { const o = atc.options()[+n[1] - 1]; if (o) atc.request(o.id); }
+      }
+    }
   };
+
 
   let slowTimer = 0;
   // Aircraft pose, reused every frame.
@@ -304,6 +336,7 @@ async function main() {
     const now = performance.now();
     const dt = (now - last) / 1000;
     last = now;
+    if (taxiMsg && (taxiMsgT += dt) > 12) { taxiMsg = ''; taxiMsgT = 0; }
     if (!paused) {
       controls.update(dt, fdm);
       engines.update(dt);
@@ -458,6 +491,8 @@ async function main() {
   };
   const apSummary = () => {
     if (taxi.plan) return `${taxi.auto ? 'AUTO TAXI  ' : 'TAXI  '}${taxi.guidance}`;
+    if (pushWaiting > 0) return services.tugReady ? 'PUSHBACK  tug connected, brakes released shortly' : 'PUSHBACK  tug on its way, doors closing';
+    if (pushback.active) return `PUSHBACK  ${Math.round(pushback.remaining)} m to go`;
     if (taxiMsg) return taxiMsg;
     const f = ap.fma;
     if (!f.ap && !f.athr) return ap.message;

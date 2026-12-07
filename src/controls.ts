@@ -1,9 +1,13 @@
 // Keyboard and gamepad input mapped to JSBSim control properties.
 import type { FDM } from './fdm';
 import type { AircraftDef } from './aircraft';
+import { comboOf, type KeyBindings } from './keys';
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const approach = (v: number, target: number, rate: number) =>
   v < target ? Math.min(target, v + rate) : Math.max(target, v - rate);
+
+/** Keys the page would scroll with; held flight keys must not scroll it. */
+const ACTION_HELD_CODES = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'PageUp', 'PageDown']);
 
 export class Controls {
   elevator = 0; aileron = 0; rudder = 0; throttle = 0; trim = 0;
@@ -15,17 +19,19 @@ export class Controls {
   groundInput = false;
   onAction: (a: string) => void = () => {};
 
-  constructor(public ac: AircraftDef) {
+  constructor(public ac: AircraftDef, public bindings: KeyBindings) {
     this.setAircraft(ac);
     const typing = (e: KeyboardEvent) => e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement;
     addEventListener('keydown', (e) => {
-      if (e.metaKey || e.ctrlKey || typing(e)) return;
-      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-      if (!e.repeat) this.press(k, e.shiftKey);
-      this.keys.add(k);
-      if (k.startsWith('Arrow') || k === ' ' || k.startsWith('Page')) e.preventDefault();
+      if (e.metaKey || e.ctrlKey || e.altKey || typing(e) || bindings.capturing) return;
+      const combo = comboOf(e);
+      // An unbound Shift combo falls back to the bare key, so Shift+G still works the gear.
+      const action = bindings.pressed(combo) ?? (e.shiftKey ? bindings.pressed(e.code) : undefined);
+      if (!e.repeat && action) this.press(action);
+      this.keys.add(e.code);
+      if (action || ACTION_HELD_CODES.has(e.code)) e.preventDefault();
     });
-    addEventListener('keyup', (e) => this.keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key));
+    addEventListener('keyup', (e) => this.keys.delete(e.code));
     addEventListener('blur', () => this.keys.clear());
   }
 
@@ -36,40 +42,38 @@ export class Controls {
     this.flapIndex = ac.kind === 'piston' ? 0 : Math.min(ac.flaps.length - 1, Math.max(1, Math.round(ac.flaps.length * 0.4)));
   }
 
-  private press(k: string, shift: boolean) {
-    switch (k) {
-      case 'g': this.gearDown = !this.gearDown; break;
-      case 'f': this.flapIndex = clamp(this.flapIndex + (shift ? -1 : 1), 0, this.ac.flaps.length - 1); break;
-      case 'v': this.flapIndex = clamp(this.flapIndex - 1, 0, this.ac.flaps.length - 1); break;
-      case 'b': if (shift) this.parkingBrake = !this.parkingBrake; break;
-      case 'e': this.onAction(shift ? 'cutoff' : 'start'); break;
-      case 'a': this.onAction(shift ? 'athr' : 'ap'); break;
-      case 'n': this.onAction('app'); break;
-      case '/': this.speedbrake = this.speedbrake > 0 ? 0 : 1; break;
-      case 'r': if (shift) this.onAction('reset'); else if (this.ac.kind === 'jet') this.reverse = !this.reverse; break;
-      default: this.onAction(k);
+  private press(a: string) {
+    switch (a) {
+      case 'gear': this.gearDown = !this.gearDown; break;
+      case 'flapsDown': this.flapIndex = clamp(this.flapIndex + 1, 0, this.ac.flaps.length - 1); break;
+      case 'flapsUp': this.flapIndex = clamp(this.flapIndex - 1, 0, this.ac.flaps.length - 1); break;
+      case 'parkingBrake': this.parkingBrake = !this.parkingBrake; break;
+      case 'speedbrake': this.speedbrake = this.speedbrake > 0 ? 0 : 1; break;
+      case 'reverse': if (this.ac.kind === 'jet') this.reverse = !this.reverse; break;
+      default: this.onAction(a);
     }
   }
 
   get flapLabel() { return this.ac.flaps[this.flapIndex].label; }
 
   update(dt: number, fdm: FDM) {
-    const K = this.keys;
+    const K = this.keys, B = this.bindings, on = (id: string) => B.held(id, K);
     // Keyboard: ramp toward full deflection while held, spring back when released.
-    const pitchKey = (K.has('ArrowDown') ? -1 : 0) + (K.has('ArrowUp') ? 1 : 0);
-    const rollKey = (K.has('ArrowRight') ? 1 : 0) + (K.has('ArrowLeft') ? -1 : 0);
-    const yawKey = (K.has('x') ? 1 : 0) + (K.has('z') ? -1 : 0);
+    const pitchKey = (on('pitchUp') ? -1 : 0) + (on('pitchDown') ? 1 : 0);
+    const rollKey = (on('rollRight') ? 1 : 0) + (on('rollLeft') ? -1 : 0);
+    const yawKey = (on('yawRight') ? 1 : 0) + (on('yawLeft') ? -1 : 0);
+    const thrUp = on('throttleUp'), thrDn = on('throttleDown');
     this.pilotInput = !!(pitchKey || rollKey);
-    this.groundInput = !!yawKey || K.has('b') || K.has(' ') || K.has('.');
-    this.throttleInput = K.has('PageUp') || K.has('=') || K.has('+') || K.has('PageDown') || K.has('-');
+    this.groundInput = !!yawKey || on('brakes');
+    this.throttleInput = thrUp || thrDn;
     this.elevator = approach(this.elevator, pitchKey * 0.6, dt * (pitchKey ? 1.2 : 2.5));
     this.aileron = approach(this.aileron, rollKey * 0.7, dt * (rollKey ? 1.5 : 3));
     this.rudder = approach(this.rudder, yawKey, dt * (yawKey ? 1.5 : 3));
-    if (K.has('PageUp') || K.has('=') || K.has('+')) this.throttle = clamp(this.throttle + dt * 0.4, 0, 1);
-    if (K.has('PageDown') || K.has('-')) this.throttle = clamp(this.throttle - dt * 0.4, 0, 1);
-    if (K.has(']')) this.trim = clamp(this.trim - dt * 0.15, -1, 1);
-    if (K.has('[')) this.trim = clamp(this.trim + dt * 0.15, -1, 1);
-    const braking = K.has('b') || K.has(' ') || K.has('.');
+    if (thrUp) this.throttle = clamp(this.throttle + dt * 0.4, 0, 1);
+    if (thrDn) this.throttle = clamp(this.throttle - dt * 0.4, 0, 1);
+    if (on('trimDown')) this.trim = clamp(this.trim - dt * 0.15, -1, 1);
+    if (on('trimUp')) this.trim = clamp(this.trim + dt * 0.15, -1, 1);
+    const braking = on('brakes');
 
     // Gamepad overrides the keyboard axes when a stick is moved.
     const pad = navigator.getGamepads?.().find((p) => p && p.connected);
@@ -102,34 +106,3 @@ export class Controls {
   }
 }
 
-export const HELP = `FLIGHT CONTROLS
-Arrows        pitch / roll
-Z / X         rudder + nosewheel
-PgUp/PgDn +/- throttle
-[ / ]         pitch trim up / down
-F / Shift+F   flaps down / up
-G             gear
-B, Space      brakes (hold)
-Shift+B       parking brake
-/             speedbrake
-R             reversers
-E             start engines (one at a time)
-Shift+E       fuel cutoff, all engines
-A             autopilot on / off
-Shift+A       autothrottle on / off
-N             arm ILS approach (LOC + G/S)
-D             passenger and cargo doors open / closed
-J             airport diagram (click a gate or runway to taxi there)
-U             auto taxi along the planned route on / off
-Shift+R       reset to runway
-C             camera (chase / cockpit)
-L             airport lights auto / on / off
-T             time of day +1 hour
-Q             graphics quality (low / medium / high)
-O             3D buildings on / off
-I             traffic on / off
-K             traffic labels on / off
-Mouse drag    look around
-Wheel         zoom (chase)
-P             pause
-H             this help`;
