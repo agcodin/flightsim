@@ -56,6 +56,7 @@ export interface App {
   settings: {
     quality: Quality; lights: 'auto' | 'on' | 'off'; buildings: boolean; traffic: boolean; labels: boolean;
     hour: number; camera: 'chase' | 'cockpit'; hud: 'compact' | 'full' | 'off'; weather: 'live' | 'clear';
+    volume: number;
   };
 }
 
@@ -418,6 +419,11 @@ export class TopBar {
     const showMetar = () => { metarLine.textContent = this.app.metar()?.raw ?? 'No METAR yet'; };
     showMetar(); setInterval(showMetar, 5000);
     hour.addEventListener('input', () => { s.hour = +hour.value; showHour(); });
+    const vol = h('input', { type: 'range', min: 0, max: 100, step: 5 }) as HTMLInputElement;
+    const volLbl = h('span', { class: 'dim' });
+    const showVol = () => { volLbl.textContent = s.volume ? `${Math.round(s.volume * 100)}%` : 'Off'; };
+    vol.value = String(Math.round(s.volume * 100)); showVol();
+    vol.addEventListener('input', () => { s.volume = +vol.value / 100; showVol(); });
     return h('section', { class: 'panel', id: 'p-settings' }, h('h3', {}, 'Settings'),
       seg('Graphics', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], () => s.quality, (v) => (s.quality = v)),
       seg('Camera', [['chase', 'Chase'], ['cockpit', 'Cockpit']], () => s.camera, (v) => (s.camera = v)),
@@ -428,7 +434,8 @@ export class TopBar {
       seg('Flight data', [['compact', 'Compact'], ['full', 'Full'], ['off', 'Off']], () => s.hud, (v) => (s.hud = v)),
       seg('Weather', [['live', 'Live METAR'], ['clear', 'Clear']], () => s.weather, (v) => (s.weather = v)),
       metarLine,
-      h('div', { class: 'set' }, h('span', {}, 'Time of day'), h('div', { class: 'col' }, hour, hourLbl)));
+      h('div', { class: 'set' }, h('span', {}, 'Time of day'), h('div', { class: 'col' }, hour, hourLbl)),
+      h('div', { class: 'set' }, h('span', {}, 'Sound'), h('div', { class: 'col' }, vol, volLbl)));
   }
 
   private helpPanel() {

@@ -31,6 +31,7 @@ import { Pushback } from './pushback';
 import { airportLayout, airportDecor, airportTowers, distM } from './airportData';
 import type { FlightData } from './cockpit/displays';
 import { airportIndex, type AirportInfo } from './airports';
+import { Sound } from './sound';
 
 const FT = 0.3048;
 
@@ -150,6 +151,8 @@ async function main() {
   buildings.enabled = session.buildings ?? true;
   const traffic = new TrafficManager(scene, place.airport);
   traffic.enabled = session.traffic ?? true;
+  const sound = new Sound(session.volume ?? 0.6);
+  let gearPos = fdm.get('gear/gear-pos-norm');
   const setTrafficAirport = (icao: string, runway?: string) =>
     runwayEnds(icao).then((ends) => traffic.setAirport(icao, ends, runway ?? longest(ends), { lat: place.lat, lon: place.lon }));
   const longest = (ends: { ident: string; lengthM: number }[]) => [...ends].sort((a, b) => b.lengthM - a.lengthM)[0]?.ident ?? '';
@@ -160,7 +163,7 @@ async function main() {
   const persist = () => saveSession({
     aircraft: ac.id, airport: place.airport, runway: place.kind === 'runway' ? place.label : '',
     lights: lights.settings.lights, buildings: buildings.enabled, traffic: traffic.enabled, hourOffset: session.hourOffset, weather: weather.mode,
-    callsign: atc.callsign, atcVoice: atc.voices.enabled, hud: session.hud,
+    callsign: atc.callsign, atcVoice: atc.voices.enabled, hud: session.hud, volume: sound.volume,
   });
 
   const app: App = {
@@ -250,6 +253,7 @@ async function main() {
       persist();
     },
     async placeAt(p) {
+      sound.reset();
       place = p;
       taxi.set(null); taxiMsg = '';
       pushback.stop(fdm); pushWaiting = 0; services.releaseTug();
@@ -286,6 +290,7 @@ async function main() {
       get hud() { return hudEl.hidden ? 'off' : hud.full ? 'full' : 'compact'; },
       set hud(v) { hudEl.hidden = v === 'off'; hud.full = v === 'full'; session.hud = v; persist(); },
       get weather() { return weather.mode; }, set weather(v) { weather.setMode(v); persist(); },
+      get volume() { return sound.volume; }, set volume(v) { sound.volume = v; persist(); },
     },
   };
   const hudEl = document.getElementById('hud')!;
@@ -472,6 +477,16 @@ async function main() {
     quality.frame(dt * 1000);
     if (frameTimes.length > 60) frameTimes.shift();
     hud.update(ac, fdm, controls, engines.label, place, frameTimes, paused, quality, `${traffic.status}   buildings ${buildings.count}`, weather.metar && weather.mode === 'live' ? weather.metar.raw : 'clear skies (weather off)', apSummary(), atcSummary());
+    const gp = fdm.get('gear/gear-pos-norm');
+    const avg = (p: string) => { let t = 0; for (let e = 0; e < ac.engines; e++) t += fdm.get(`propulsion/engine[${e}]/${p}`); return t / ac.engines; };
+    sound.update(dt, {
+      kind: ac.kind, n1: ac.kind === 'jet' ? avg('n1') : 0, n2: ac.kind === 'jet' ? avg('n2') : 0,
+      rpm: ac.kind === 'piston' ? fdm.get('propulsion/engine[0]/engine-rpm') : 0,
+      kts: fdm.get('velocities/vc-kts'), gsKts: fdm.get('velocities/vg-fps') * 0.5925,
+      onGround: [0, 1, 2].some((i) => fdm.get(`gear/unit[${i}]/WOW`) > 0), sinkFps: -fdm.get('velocities/h-dot-fps'),
+      gearMoving: Math.abs(gp - gearPos) > 1e-4, reverse: controls.reverse, cockpit: cam.mode === 'cockpit', paused,
+    });
+    gearPos = gp;
     topbar.frame(dt);
   });
 
