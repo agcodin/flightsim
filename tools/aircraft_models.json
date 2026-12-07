@@ -38,14 +38,14 @@
   "copyright": "Boeing 737-800 model from FlightGear (YV3399/737-800YV), GPL-2.0",
   "skip": "^(windows\\.int|rearwindows\\.int|Circle\\.006)$",
   "gear": "^(Bearing|Tires|collar|[lr]hngdoor|[lr]hsteercyl|nlink|nlowerstrut|nouterstrut|mg[lr]h|mgouterstrut|[lr]hdragstrut|[lr]hsidestrut|sidestrut|[lr]hww|ngww|geardoor|[lr]hgdmid|[lr]hmgdouter|[lr]hgdouter)",
-  "props": "^(surface-positions/flap-pos-norm|gear/gear\\[\\d\\]/(position-norm|rollspeed-ms)|sim/multiplay/generic/float\\[(7|8|9|10|11)\\]|controls/flight/spoiler-\\d+|engines/engine(\\[\\d\\])?/(n1|reverser-pos-norm)|fdm/jsbsim/fcs/steer-pos-deg|controls/doors/.*position-norm)$"
+  "props": "^(surface-positions/flap-pos-norm|gear/gear\\[\\d\\]/(position-norm|rollspeed-ms|compression-norm)|sim/multiplay/generic/float\\[(7|8|9|10|11)\\]|controls/flight/spoiler-\\d+|engines/engine(\\[\\d\\])?/(n1|reverser-pos-norm)|fdm/jsbsim/fcs/steer-pos-deg|controls/doors/.*position-norm)$"
  },
  "A320": {
   "src": "vendor/fg-models/a320",
   "copyright": "Airbus A320 model from FlightGear (legoboyvdlp/A320-family), GPL-2.0",
   "skip": "(\\.Inner$|^Light|^Rat$|^RatSpinner|^NurbsPath|^FanLCFM)",
   "gear": "^(MLG|NLG|SideStay|GearLDoor)",
-  "props": "^(gear/gear\\[\\d\\]/(position-norm|rollspeed-ms)|sim/multiplay/generic/float\\[(1|[4-9]|11|12)\\]|systems/fcs/spoiler-[lr]\\d/final-deg|engines/engine\\[\\d\\]/(n1|reverser-pos-norm)|sim/model/door-positions/.*|systems/hydraulic/gear/door-(left|right|nose))$",
+  "props": "^(gear/gear\\[\\d\\]/(position-norm|rollspeed-ms|compression-norm)|sim/multiplay/generic/float\\[(1|[4-9]|11|12)\\]|systems/fcs/spoiler-[lr]\\d/final-deg|engines/engine\\[\\d\\]/(n1|reverser-pos-norm)|sim/model/door-positions/.*|systems/hydraulic/gear/door-(left|right|nose))$",
   "dropRootOffsets": true
  },
  "c172p": {

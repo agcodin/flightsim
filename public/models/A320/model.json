@@ -412,6 +412,68 @@
    ]
   },
   {
+   "type": "translate",
+   "nodes": [
+    "0:NLGSlidingTubeAxle",
+    "0:NLGWheels"
+   ],
+   "property": "gear/gear[0]/compression-norm",
+   "factor": -0.3048,
+   "offset": 0.0,
+   "center": [
+    0.00119,
+    -3.10083,
+    13.524
+   ],
+   "axis": [
+    6.9e-05,
+    -0.988545,
+    0.150926
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:MLGCablesL2",
+    "0:MLGSlidingTubeAxleL",
+    "0:MLGWheelsL"
+   ],
+   "property": "gear/gear[1]/compression-norm",
+   "factor": -0.3048,
+   "offset": 0.0,
+   "center": [
+    3.8317,
+    -3.11445,
+    1.23216
+   ],
+   "axis": [
+    -0.019123,
+    -0.990408,
+    -0.136846
+   ]
+  },
+  {
+   "type": "translate",
+   "nodes": [
+    "0:MLGCablesR2",
+    "0:MLGSlidingTubeAxleR",
+    "0:MLGWheelsR"
+   ],
+   "property": "gear/gear[2]/compression-norm",
+   "factor": -0.3048,
+   "offset": 0.0,
+   "center": [
+    -3.82954,
+    -3.11442,
+    1.23217
+   ],
+   "axis": [
+    0.019123,
+    -0.990408,
+    -0.136847
+   ]
+  },
+  {
    "type": "spin",
    "nodes": [
     "0:NLGWheels"
@@ -3169,136 +3231,136 @@
  ],
  "order": {
   "0:AileronL": [
-   27
+   30
   ],
   "0:AileronR": [
-   28
-  ],
-  "0:Cargo1": [
-   77
-  ],
-  "0:Cargo1.Inner": [
-   77
-  ],
-  "0:Cargo2": [
-   78
-  ],
-  "0:Cargo2.Inner": [
-   78
-  ],
-  "0:Cargo3": [
-   79,
-   80
-  ],
-  "0:Cargo3.Inner": [
-   79,
-   80
-  ],
-  "0:DoorHingeL1": [
-   81,
-   82
-  ],
-  "0:DoorHingeL2": [
-   85,
-   86
-  ],
-  "0:DoorHingeR1": [
-   89,
-   90
-  ],
-  "0:DoorHingeR2": [
-   93,
-   94
-  ],
-  "0:DoorL1": [
-   83,
-   84
-  ],
-  "0:DoorL1.Inner": [
-   83,
-   84
-  ],
-  "0:DoorL1.Placards": [
-   83,
-   84
-  ],
-  "0:DoorL4": [
-   87,
-   88
-  ],
-  "0:DoorL4.Inner": [
-   87,
-   88
-  ],
-  "0:DoorL4.Placards": [
-   87,
-   88
-  ],
-  "0:DoorR1": [
-   91,
-   92
-  ],
-  "0:DoorR1.Inner": [
-   91,
-   92
-  ],
-  "0:DoorR1.Placards": [
-   91,
-   92
-  ],
-  "0:DoorR4": [
-   95,
-   96
-  ],
-  "0:DoorR4.Inner": [
-   95,
-   96
-  ],
-  "0:DoorR4.Placards": [
-   95,
-   96
-  ],
-  "0:ElevatorL": [
-   24,
-   25
-  ],
-  "0:ElevatorR": [
-   24,
-   26
-  ],
-  "0:FairingL1": [
-   33
-  ],
-  "0:FairingL2": [
-   34
-  ],
-  "0:FairingL3": [
-   35
-  ],
-  "0:FairingR1": [
-   40
-  ],
-  "0:FairingR2": [
-   41
-  ],
-  "0:FairingR3": [
-   42
-  ],
-  "0:FlapL1": [
-   29,
    31
   ],
-  "0:FlapL2": [
-   30,
-   32
+  "0:Cargo1": [
+   80
   ],
-  "0:FlapR1": [
-   36,
+  "0:Cargo1.Inner": [
+   80
+  ],
+  "0:Cargo2": [
+   81
+  ],
+  "0:Cargo2.Inner": [
+   81
+  ],
+  "0:Cargo3": [
+   82,
+   83
+  ],
+  "0:Cargo3.Inner": [
+   82,
+   83
+  ],
+  "0:DoorHingeL1": [
+   84,
+   85
+  ],
+  "0:DoorHingeL2": [
+   88,
+   89
+  ],
+  "0:DoorHingeR1": [
+   92,
+   93
+  ],
+  "0:DoorHingeR2": [
+   96,
+   97
+  ],
+  "0:DoorL1": [
+   86,
+   87
+  ],
+  "0:DoorL1.Inner": [
+   86,
+   87
+  ],
+  "0:DoorL1.Placards": [
+   86,
+   87
+  ],
+  "0:DoorL4": [
+   90,
+   91
+  ],
+  "0:DoorL4.Inner": [
+   90,
+   91
+  ],
+  "0:DoorL4.Placards": [
+   90,
+   91
+  ],
+  "0:DoorR1": [
+   94,
+   95
+  ],
+  "0:DoorR1.Inner": [
+   94,
+   95
+  ],
+  "0:DoorR1.Placards": [
+   94,
+   95
+  ],
+  "0:DoorR4": [
+   98,
+   99
+  ],
+  "0:DoorR4.Inner": [
+   98,
+   99
+  ],
+  "0:DoorR4.Placards": [
+   98,
+   99
+  ],
+  "0:ElevatorL": [
+   27,
+   28
+  ],
+  "0:ElevatorR": [
+   27,
+   29
+  ],
+  "0:FairingL1": [
+   36
+  ],
+  "0:FairingL2": [
+   37
+  ],
+  "0:FairingL3": [
    38
   ],
+  "0:FairingR1": [
+   43
+  ],
+  "0:FairingR2": [
+   44
+  ],
+  "0:FairingR3": [
+   45
+  ],
+  "0:FlapL1": [
+   32,
+   34
+  ],
+  "0:FlapL2": [
+   33,
+   35
+  ],
+  "0:FlapR1": [
+   39,
+   41
+  ],
   "0:FlapR2": [
-   37,
-   39
+   40,
+   42
   ],
   "0:GearLDoorActuatorRodL": [
    5
@@ -3307,13 +3369,15 @@
    10
   ],
   "0:Hstabs": [
-   24
+   27
   ],
   "0:MLGCablesL2": [
-   1
+   1,
+   13
   ],
   "0:MLGCablesR2": [
-   6
+   6,
+   14
   ],
   "0:MLGFittingL": [
    1
@@ -3358,10 +3422,12 @@
    6
   ],
   "0:MLGSlidingTubeAxleL": [
-   1
+   1,
+   13
   ],
   "0:MLGSlidingTubeAxleR": [
-   6
+   6,
+   14
   ],
   "0:MLGTorqueLinkL1": [
    1
@@ -3377,11 +3443,13 @@
   ],
   "0:MLGWheelsL": [
    1,
-   13
+   13,
+   16
   ],
   "0:MLGWheelsR": [
    6,
-   14
+   14,
+   17
   ],
   "0:MLGWingDoorL1": [
    1
@@ -3408,20 +3476,20 @@
    8
   ],
   "0:NLGAftDoorL": [
-   15,
-   16
+   18,
+   19
   ],
   "0:NLGAftDoorL.Inner": [
-   15,
-   16
+   18,
+   19
   ],
   "0:NLGAftDoorR": [
-   19,
-   20
+   22,
+   23
   ],
   "0:NLGAftDoorR.Inner": [
-   19,
-   20
+   22,
+   23
   ],
   "0:NLGFitting": [
    0
@@ -3441,24 +3509,25 @@
    0
   ],
   "0:NLGForewardDoorL": [
-   17,
-   18
+   20,
+   21
   ],
   "0:NLGForewardDoorL.Inner": [
-   17,
-   18
+   20,
+   21
   ],
   "0:NLGForewardDoorR": [
-   21,
-   22
+   24,
+   25
   ],
   "0:NLGForewardDoorR.Inner": [
-   21,
-   22
+   24,
+   25
   ],
   "0:NLGSlidingTubeAxle": [
    0,
-   11
+   11,
+   12
   ],
   "0:NLGTorqueLink1": [
    0,
@@ -3471,10 +3540,11 @@
   "0:NLGWheels": [
    0,
    11,
-   12
+   12,
+   15
   ],
   "0:Rudder": [
-   23
+   26
   ],
   "0:SideStayL2": [
    1,
@@ -3485,200 +3555,200 @@
    7
   ],
   "0:SlatL1": [
-   43
-  ],
-  "0:SlatL2": [
-   44
-  ],
-  "0:SlatR1": [
-   45
-  ],
-  "0:SlatR2": [
    46
   ],
-  "0:SpoilerActuatorL1": [
+  "0:SlatL2": [
+   47
+  ],
+  "0:SlatR1": [
    48
   ],
-  "0:SpoilerActuatorL2": [
+  "0:SlatR2": [
+   49
+  ],
+  "0:SpoilerActuatorL1": [
    51
   ],
-  "0:SpoilerActuatorL3": [
+  "0:SpoilerActuatorL2": [
    54
   ],
-  "0:SpoilerActuatorL4": [
+  "0:SpoilerActuatorL3": [
    57
   ],
-  "0:SpoilerActuatorL5": [
+  "0:SpoilerActuatorL4": [
    60
   ],
-  "0:SpoilerActuatorR1": [
+  "0:SpoilerActuatorL5": [
    63
   ],
-  "0:SpoilerActuatorR2": [
+  "0:SpoilerActuatorR1": [
    66
   ],
-  "0:SpoilerActuatorR3": [
+  "0:SpoilerActuatorR2": [
    69
   ],
-  "0:SpoilerActuatorR4": [
+  "0:SpoilerActuatorR3": [
    72
   ],
-  "0:SpoilerActuatorR5": [
+  "0:SpoilerActuatorR4": [
    75
   ],
-  "0:SpoilerActuatorRodL1": [
-   49,
-   48
+  "0:SpoilerActuatorR5": [
+   78
   ],
-  "0:SpoilerActuatorRodL2": [
+  "0:SpoilerActuatorRodL1": [
    52,
    51
   ],
-  "0:SpoilerActuatorRodL3": [
+  "0:SpoilerActuatorRodL2": [
    55,
    54
   ],
-  "0:SpoilerActuatorRodL4": [
+  "0:SpoilerActuatorRodL3": [
    58,
    57
   ],
-  "0:SpoilerActuatorRodL5": [
+  "0:SpoilerActuatorRodL4": [
    61,
    60
   ],
-  "0:SpoilerActuatorRodR1": [
+  "0:SpoilerActuatorRodL5": [
    64,
    63
   ],
-  "0:SpoilerActuatorRodR2": [
+  "0:SpoilerActuatorRodR1": [
    67,
    66
   ],
-  "0:SpoilerActuatorRodR3": [
+  "0:SpoilerActuatorRodR2": [
    70,
    69
   ],
-  "0:SpoilerActuatorRodR4": [
+  "0:SpoilerActuatorRodR3": [
    73,
    72
   ],
-  "0:SpoilerActuatorRodR5": [
+  "0:SpoilerActuatorRodR4": [
    76,
    75
   ],
-  "0:SpoilerL1": [
-   47
+  "0:SpoilerActuatorRodR5": [
+   79,
+   78
   ],
-  "0:SpoilerL2": [
+  "0:SpoilerL1": [
    50
   ],
-  "0:SpoilerL3": [
+  "0:SpoilerL2": [
    53
   ],
-  "0:SpoilerL4": [
+  "0:SpoilerL3": [
    56
   ],
-  "0:SpoilerL5": [
+  "0:SpoilerL4": [
    59
   ],
-  "0:SpoilerR1": [
+  "0:SpoilerL5": [
    62
   ],
-  "0:SpoilerR2": [
+  "0:SpoilerR1": [
    65
   ],
-  "0:SpoilerR3": [
+  "0:SpoilerR2": [
    68
   ],
-  "0:SpoilerR4": [
+  "0:SpoilerR3": [
    71
   ],
-  "0:SpoilerR5": [
+  "0:SpoilerR4": [
    74
   ],
+  "0:SpoilerR5": [
+   77
+  ],
   "1:EngineFairingL": [
-   107
+   110
   ],
   "1:EngineFairingR": [
-   108
+   111
   ],
   "1:FanSpinningCFM56L": [
-   97
+   100
   ],
   "1:FanSpinningCFM56R": [
-   98
+   101
   ],
   "1:ReverserLDoor1": [
-   99
+   102
   ],
   "1:ReverserLDoor1.Inner": [
-   99
+   102
   ],
   "1:ReverserLDoor1.Placards": [
-   99
+   102
   ],
   "1:ReverserLDoor2": [
-   100
+   103
   ],
   "1:ReverserLDoor2.Inner": [
-   100
+   103
   ],
   "1:ReverserLDoor2.Placards": [
-   100
+   103
   ],
   "1:ReverserLDoor3": [
-   101
+   104
   ],
   "1:ReverserLDoor3.Inner": [
-   101
+   104
   ],
   "1:ReverserLDoor3.Placards": [
-   101
+   104
   ],
   "1:ReverserLDoor4": [
-   102
+   105
   ],
   "1:ReverserLDoor4.Inner": [
-   102
+   105
   ],
   "1:ReverserLDoor4.Placards": [
-   102
+   105
   ],
   "1:ReverserRDoor1": [
-   103
+   106
   ],
   "1:ReverserRDoor1.Inner": [
-   103
+   106
   ],
   "1:ReverserRDoor1.Placards": [
-   103
+   106
   ],
   "1:ReverserRDoor2": [
-   104
+   107
   ],
   "1:ReverserRDoor2.Inner": [
-   104
+   107
   ],
   "1:ReverserRDoor2.Placards": [
-   104
+   107
   ],
   "1:ReverserRDoor3": [
-   105
+   108
   ],
   "1:ReverserRDoor3.Inner": [
-   105
+   108
   ],
   "1:ReverserRDoor3.Placards": [
-   105
+   108
   ],
   "1:ReverserRDoor4": [
-   106
+   109
   ],
   "1:ReverserRDoor4.Inner": [
-   106
+   109
   ],
   "1:ReverserRDoor4.Placards": [
-   106
+   109
   ]
  }
 }

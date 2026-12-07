@@ -518,6 +518,29 @@
    ]
   },
   {
+   "type": "translate",
+   "nodes": [
+    "1:Bearing",
+    "1:Tires",
+    "1:mglhaxle",
+    "1:mglhlinklower",
+    "1:mglhlowerstrut"
+   ],
+   "property": "gear/gear[1]/compression-norm",
+   "factor": 0.3048,
+   "offset": 0.1,
+   "center": [
+    2.88,
+    -0.6,
+    7.2
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
    "type": "spin",
    "nodes": [
     "1:Bearing",
@@ -530,6 +553,44 @@
     -3.0,
     -2.499,
     -0.288
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "1:mglhlinkupper"
+   ],
+   "property": "gear/gear[1]/compression-norm",
+   "factor": 30.0,
+   "offset": 0.0,
+   "center": [
+    2.97,
+    -1.92,
+    -0.16
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "1:mglhlinklower"
+   ],
+   "property": "gear/gear[1]/compression-norm",
+   "factor": -30.0,
+   "offset": 0.0,
+   "center": [
+    2.97,
+    -2.46,
+    -0.16
    ],
    "axis": [
     -1.0,
@@ -842,6 +903,28 @@
    ]
   },
   {
+   "type": "translate",
+   "nodes": [
+    "2:Bearing",
+    "2:Tires",
+    "2:nlinklower",
+    "2:nlowerstrut"
+   ],
+   "property": "gear/gear[0]/compression-norm",
+   "factor": 0.3048,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    -1.22,
+    15.5
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
    "type": "rotate",
    "nodes": [
     "2:rhngdoor"
@@ -913,6 +996,44 @@
      1.0,
      -90.0
     ]
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "2:nlinkupper"
+   ],
+   "property": "gear/gear[0]/compression-norm",
+   "factor": -25.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    -1.8,
+    15.41
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "2:nlinklower"
+   ],
+   "property": "gear/gear[0]/compression-norm",
+   "factor": 25.0,
+   "offset": 0.0,
+   "center": [
+    0.0,
+    -2.49,
+    15.41
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
    ]
   },
   {
@@ -1453,6 +1574,29 @@
    ]
   },
   {
+   "type": "translate",
+   "nodes": [
+    "3:Bearing",
+    "3:Tires",
+    "3:mgrhaxle",
+    "3:mgrhlinklower",
+    "3:mgrhlowerstrut"
+   ],
+   "property": "gear/gear[2]/compression-norm",
+   "factor": 0.3048,
+   "offset": 0.1,
+   "center": [
+    -2.88,
+    -0.6,
+    7.2
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
    "type": "spin",
    "nodes": [
     "3:Bearing",
@@ -1465,6 +1609,44 @@
     -3.0,
     -2.499,
     -0.288
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "3:mgrhlinkupper"
+   ],
+   "property": "gear/gear[2]/compression-norm",
+   "factor": 30.0,
+   "offset": 0.0,
+   "center": [
+    -2.97,
+    -1.92,
+    -0.16
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "rotate",
+   "nodes": [
+    "3:mgrhlinklower"
+   ],
+   "property": "gear/gear[2]/compression-norm",
+   "factor": -30.0,
+   "offset": 0.0,
+   "center": [
+    -2.97,
+    -2.46,
+    -0.16
    ],
    "axis": [
     -1.0,
@@ -2193,64 +2375,66 @@
  ],
  "order": {
   "0:EexitLF": [
-   84,
-   85
+   93,
+   94
   ],
   "0:EexitLR": [
-   82,
-   83
+   91,
+   92
   ],
   "0:EexitRF": [
-   80,
-   81
+   89,
+   90
   ],
   "0:EexitRR": [
-   86,
-   87
+   95,
+   96
   ],
   "0:cargodoorF": [
-   76,
-   77
+   85,
+   86
   ],
   "0:cargodoorR": [
-   78,
-   79
+   87,
+   88
   ],
   "0:doorLF": [
-   68,
-   69
+   77,
+   78
   ],
   "0:doorLF.001": [
-   68,
-   69
+   77,
+   78
   ],
   "0:doorLR": [
-   70,
-   71
+   79,
+   80
   ],
   "0:doorRF": [
-   72,
-   73
+   81,
+   82
   ],
   "0:doorRR": [
-   74,
-   75
+   83,
+   84
   ],
   "0:doorrhrear": [
-   74,
-   75
+   83,
+   84
   ],
   "0:dorrhfront.005": [
-   72,
-   73
+   81,
+   82
   ],
   "1:Bearing": [
    13,
-   17
+   17,
+   18
   ],
   "1:Tires": [
    13,
-   17
+   17,
+   18
   ],
   "1:aftflapI/B": [
    0,
@@ -2265,8 +2449,8 @@
    7
   ],
   "1:ailerontablh": [
-   19,
-   20
+   22,
+   23
   ],
   "1:fairing1": [
    10
@@ -2278,10 +2462,10 @@
    12
   ],
   "1:fan": [
-   27
+   30
   ],
   "1:fan_1": [
-   27
+   30
   ],
   "1:flap1": [
    9
@@ -2302,7 +2486,7 @@
    16
   ],
   "1:lhaileron": [
-   19
+   22
   ],
   "1:lhdragstrut": [
    13
@@ -2311,22 +2495,27 @@
    13
   ],
   "1:lhmgdouter": [
-   18
+   21
   ],
   "1:lreverserib_1": [
-   28
+   31
   ],
   "1:mglhaxle": [
-   13
+   13,
+   17
   ],
   "1:mglhlinklower": [
-   13
+   13,
+   17,
+   20
   ],
   "1:mglhlinkupper": [
-   13
+   13,
+   19
   ],
   "1:mglhlowerstrut": [
-   13
+   13,
+   17
   ],
   "1:mgouterstrut": [
    13
@@ -2351,204 +2540,217 @@
    8
   ],
   "1:spoiler1": [
-   21
-  ],
-  "1:spoiler2": [
-   22
-  ],
-  "1:spoiler3": [
-   23
-  ],
-  "1:spoiler4": [
    24
   ],
-  "1:spoiler5": [
+  "1:spoiler2": [
    25
   ],
-  "1:spoiler6": [
+  "1:spoiler3": [
    26
   ],
+  "1:spoiler4": [
+   27
+  ],
+  "1:spoiler5": [
+   28
+  ],
+  "1:spoiler6": [
+   29
+  ],
   "2:Bearing": [
-   29,
-   30,
-   33
+   32,
+   33,
+   34,
+   39
   ],
   "2:Tires": [
-   29,
-   30,
-   33
+   32,
+   33,
+   34,
+   39
   ],
   "2:collar": [
-   29,
-   30
+   32,
+   33
   ],
   "2:lhngdoor": [
-   32
+   36
   ],
   "2:lhsteercyl": [
-   30
+   33
   ],
   "2:nlinklower": [
-   29,
-   30
+   32,
+   33,
+   34,
+   38
   ],
   "2:nlinkupper": [
-   29,
-   30
-  ],
-  "2:nlowerstrut": [
-   29,
-   30
-  ],
-  "2:nouterstrut": [
-   30
-  ],
-  "2:rhngdoor": [
-   31
-  ],
-  "2:rhsteercyl": [
-   30
-  ],
-  "3:Bearing": [
-   47,
-   51
-  ],
-  "3:Tires": [
-   47,
-   51
-  ],
-  "3:ailerontabrh": [
-   53,
-   54
-  ],
-  "3:fairing4": [
-   46
-  ],
-  "3:fairing5": [
-   45
-  ],
-  "3:fairing6": [
-   44
-  ],
-  "3:fan": [
-   61
-  ],
-  "3:fan_1": [
-   61
-  ],
-  "3:flap3": [
-   43
-  ],
-  "3:flap4": [
-   43
-  ],
-  "3:geardoorrh": [
-   47,
-   50
-  ],
-  "3:lreverserib_1": [
-   62
-  ],
-  "3:mgrhaxle": [
-   47
-  ],
-  "3:mgrhlinklower": [
-   47
-  ],
-  "3:mgrhlinkupper": [
-   47
-  ],
-  "3:mgrhlowerstrut": [
-   47
-  ],
-  "3:mgrhouterstrut": [
-   47
-  ],
-  "3:rhaftflapI/B": [
-   34,
-   35,
-   36,
+   32,
+   33,
    37
   ],
+  "2:nlowerstrut": [
+   32,
+   33,
+   34
+  ],
+  "2:nouterstrut": [
+   33
+  ],
+  "2:rhngdoor": [
+   35
+  ],
+  "2:rhsteercyl": [
+   33
+  ],
+  "3:Bearing": [
+   53,
+   57,
+   58
+  ],
+  "3:Tires": [
+   53,
+   57,
+   58
+  ],
+  "3:ailerontabrh": [
+   62,
+   63
+  ],
+  "3:fairing4": [
+   52
+  ],
+  "3:fairing5": [
+   51
+  ],
+  "3:fairing6": [
+   50
+  ],
+  "3:fan": [
+   70
+  ],
+  "3:fan_1": [
+   70
+  ],
+  "3:flap3": [
+   49
+  ],
+  "3:flap4": [
+   49
+  ],
+  "3:geardoorrh": [
+   53,
+   56
+  ],
+  "3:lreverserib_1": [
+   71
+  ],
+  "3:mgrhaxle": [
+   53,
+   57
+  ],
+  "3:mgrhlinklower": [
+   53,
+   57,
+   60
+  ],
+  "3:mgrhlinkupper": [
+   53,
+   59
+  ],
+  "3:mgrhlowerstrut": [
+   53,
+   57
+  ],
+  "3:mgrhouterstrut": [
+   53
+  ],
+  "3:rhaftflapI/B": [
+   40,
+   41,
+   42,
+   43
+  ],
   "3:rhaftflapO/B": [
-   38,
-   39,
+   44,
+   45,
+   46,
+   47
+  ],
+  "3:rhaileron": [
+   62
+  ],
+  "3:rhdragstrut": [
+   53
+  ],
+  "3:rhflapI/B": [
    40,
    41
   ],
-  "3:rhaileron": [
-   53
-  ],
-  "3:rhdragstrut": [
-   47
-  ],
-  "3:rhflapI/B": [
-   34,
-   35
-  ],
   "3:rhflapO/B": [
-   38,
-   39
+   44,
+   45
   ],
   "3:rhgdmid": [
-   47
+   53
   ],
   "3:rhgdouter": [
-   52
+   61
   ],
   "3:rhsidestrutl": [
-   47,
-   48
+   53,
+   54
   ],
   "3:rhsidestrutu": [
-   49
-  ],
-  "3:slat5": [
-   42
-  ],
-  "3:slat6": [
-   42
-  ],
-  "3:slat7": [
-   42
-  ],
-  "3:slat8": [
-   42
-  ],
-  "3:spoiler10": [
-   57
-  ],
-  "3:spoiler11": [
-   56
-  ],
-  "3:spoiler12": [
    55
   ],
-  "3:spoiler7": [
-   60
+  "3:slat5": [
+   48
   ],
-  "3:spoiler8": [
-   59
+  "3:slat6": [
+   48
   ],
-  "3:spoiler9": [
-   58
+  "3:slat7": [
+   48
   ],
-  "4:rudder": [
-   63
+  "3:slat8": [
+   48
   ],
-  "5:lhelevator": [
-   64
-  ],
-  "5:lhelevatortab": [
-   64,
-   65
-  ],
-  "5:rhelevator": [
+  "3:spoiler10": [
    66
   ],
-  "5:rhelevatortab": [
-   66,
+  "3:spoiler11": [
+   65
+  ],
+  "3:spoiler12": [
+   64
+  ],
+  "3:spoiler7": [
+   69
+  ],
+  "3:spoiler8": [
+   68
+  ],
+  "3:spoiler9": [
    67
+  ],
+  "4:rudder": [
+   72
+  ],
+  "5:lhelevator": [
+   73
+  ],
+  "5:lhelevatortab": [
+   73,
+   74
+  ],
+  "5:rhelevator": [
+   75
+  ],
+  "5:rhelevatortab": [
+   75,
+   76
   ]
  }
 }

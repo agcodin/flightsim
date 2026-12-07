@@ -71,7 +71,11 @@ export class Exterior {
       case 'surface-positions/flap-pos-norm': return fdm.get('fcs/flap-pos-norm');
       case 'surface-positions/slats': return this.slats();
       case 'gear/gear[n]/position-norm': return fdm.get('gear/gear-pos-norm');
-      case 'gear/gear[n]/rollspeed-ms': return this.wheelRpm * 2 * Math.PI * 0.65 / 60;
+      // FlightGear's JSBSim bridge publishes the strut compression in feet under this name.
+      // The 737 model adds 0.1 m to its main struts, which left the tyres 10 cm off the runway.
+      case 'gear/gear[n]/compression-norm': return fdm.get(`gear/unit[${idx}]/compression-ft`)
+        - (this.ac.id === '737-800' && idx > 0 ? 0.1 / 0.3048 : 0);
+      case 'gear/gear[n]/rollspeed-ms':return this.wheelRpm * 2 * Math.PI * 0.65 / 60;
       case 'systems/hydraulic/gear/door-left': case 'systems/hydraulic/gear/door-right': case 'systems/hydraulic/gear/door-nose': return this.gearDoor;
       case 'controls/gear/nosegear-steering-cmd-norm': return this.steer();
       case 'controls/gear/maingear-steering-cmd-norm': return 0;
