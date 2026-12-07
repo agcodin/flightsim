@@ -68,7 +68,7 @@ npx tsx tools/aisim.ts KSFO 28R 3000          # headless AI ground traffic run
 .venv/bin/python tools/fg_fetch.py <owner/repo> Aircraft/<Name> <root.xml> vendor/fg-models/<dir> [skip regex]
 .venv/bin/python tools/ac2gltf.py tools/aircraft_models.json <id>     # exterior
 .venv/bin/python tools/cockpit2gltf.py tools/cockpits.json <id>       # cockpit, moving parts and screen quads
-blender -b -P tools/decimate.py -- public/models/<id>/model.gltf public/models/traffic/<name>.glb <tris> align
+blender -b -P tools/decimate.py -- public/models/c172p/model.gltf public/models/traffic/ga.glb <tris> align   # GA traffic only
 .venv/bin/python tools/make_runways.py <runways.csv> <airports.csv> public/data/runways.json
 ```
 
