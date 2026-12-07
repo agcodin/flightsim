@@ -75,7 +75,7 @@ blender -b -P tools/decimate.py -- public/models/<id>/model.gltf public/models/t
 `tools/fetch_cockpits.sh` fetches and converts all four cockpits. The exteriors come from the same repos: 777
 `franck-vmd/Boeing-777-Flightgear`, 737 `YV3399/737-800YV`, A320 `legoboyvdlp/A320-family` and C172 `c172p-team/c172p`.
 
-Gate vehicles, jet bridges and the control tower (Blender 4.2 or newer):
+Gate vehicles, jet bridges and the control tower (tested with Blender 5.3):
 
 ```bash
 blender -b --factory-startup -P tools/blender/gse_models.py
