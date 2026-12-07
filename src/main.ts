@@ -457,7 +457,7 @@ async function main() {
     {
       const gs = fdm.get('velocities/vg-fps');
       const parked = atStand && gs < 1 && fdm.get('gear/unit[1]/WOW') > 0 && !pushback.active && pushWaiting === 0;
-      aiTugs.update(traffic.enabled ? [...traffic.ai.aircraft.values()].filter((a) => a.phase === 'pushback').map((a) => ({ lat: a.lat, lon: a.lon, heading: a.heading, scale: a.scale, ground: a.alt - GEAR_M * a.scale })) : []);
+      aiTugs.update(traffic.enabled ? [...traffic.ai.aircraft.values()].filter((a) => a.phase === 'pushback').map((a) => ({ id: a.id, lat: a.lat, lon: a.lon, heading: a.heading, scale: a.scale, ground: a.alt - GEAR_M * a.scale })) : []);
       services.update(paused ? 0 : dt, ac.id, fdm.get('position/lat-geod-deg'), fdm.get('position/long-gc-deg'), (fdm.get('attitude/psi-deg') + 360) % 360, groundM, exterior.state.doors, exterior.state.cargo, parked);
     }
     cam.update(dt, pos, model.modelMatrix, fdm.get('attitude/psi-rad'), groundM);

@@ -199,16 +199,23 @@ export class GroundServices {
 /** Tugs pushing the AI aircraft back from their stands. */
 export class AiTugs {
   private pool: ModelVehicle[] = [];
+  /** Ground height under each push, sampled once: the AI's own estimate can be metres off. */
+  private ground = new Map<string, number>();
   constructor(private scene: Cesium.Scene) {}
-  /** pushes: aircraft in their pushback phase, with the height of the ground under them. */
-  update(pushes: { lat: number; lon: number; heading: number; scale: number; ground: number }[]) {
+  update(pushes: { id: string; lat: number; lon: number; heading: number; scale: number; ground: number }[]) {
     while (this.pool.length < pushes.length) this.pool.push(new ModelVehicle(this.scene, TUG));
+    for (const p of pushes) if (!this.ground.has(p.id)) {
+      this.ground.set(p.id, p.ground);
+      Cesium.sampleTerrainMostDetailed(this.scene.terrainProvider, [Cesium.Cartographic.fromDegrees(p.lon, p.lat)])
+        .then(([c]) => { if (this.ground.has(p.id) && c.height != null) this.ground.set(p.id, c.height); }).catch(() => {});
+    }
+    for (const id of this.ground.keys()) if (!pushes.some((p) => p.id === id)) this.ground.delete(id);
     this.pool.forEach((v, i) => {
       const p = pushes[i];
       if (!p) { v.show(false); return; }
       // Nose gear of the shared traffic model sits about 16 m ahead of its reference point at scale 1.
       const [la, lo] = move(p.lat, p.lon, p.heading, 16 * p.scale + 4.2);
-      v.pose(la, lo, p.heading + 180, p.ground);
+      v.pose(la, lo, p.heading + 180, this.ground.get(p.id) ?? p.ground);
       v.show(true);
     });
   }
