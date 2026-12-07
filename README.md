@@ -27,7 +27,7 @@ Press H in the sim for the controls.
 - **Airport diagram:** press J for a diagram of the airport you are at, drawn from OSM, with taxiway names, hold lines, terminals and stands. Click a gate or a runway end and a route is drawn on the map and on the ground. Press U to let the aircraft taxi itself along it.
 - **Ground services:** terminals come from OSM, jet bridges swing out to dock with parked aircraft, and a tug, fuel truck, belt loader and baggage carts drive up at the gate. AI aircraft get a tug when they push back. Control towers mapped in OSM are drawn at their real height.
 - **Pushback:** while parked, a strip at the bottom of the screen has buttons to open or close the doors and to push back with the tail left or right (Y and Shift+Y). You can also ask ATC for pushback.
-- **Models made in Blender:** the gate vehicles, jet bridges and control tower are built by `tools/blender/gse_models.py` from scratch, so they carry no third-party licence.
+- **Models made in Blender:** the gate vehicles, jet bridges and control tower are built by `tools/blender/gse_models.py`, and the 737, A320 and widebody traffic airliners by `tools/blender/airliner.py`, all from scratch with no third-party licence. Each traffic airliner is one mesh with a painted livery (windows, cheatline, tail), so it costs one draw call.
 - **Controls:** every key can be changed in the Controls panel. Click a key, press the new one, and it is saved in the browser. The flight data box has compact, full and off modes in Settings.
 - **Performance:** quality presets (Q) plus dynamic resolution that holds about 60 fps. Overpass responses are cached in the browser for 30 days (buildings for 90).
 
@@ -79,6 +79,7 @@ Gate vehicles, jet bridges and the control tower (tested with Blender 5.3):
 
 ```bash
 blender -b --factory-startup -P tools/blender/gse_models.py
+blender -b --factory-startup -P tools/blender/airliner.py -- b737 a320 airliner
 ```
 
 ## Credits and licences

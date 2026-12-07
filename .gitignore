@@ -3,3 +3,4 @@ node_modules
 dist
 vendor/jsbsim/build-wasm
 vendor/fg-models
+__pycache__/

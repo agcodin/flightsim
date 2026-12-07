@@ -6,8 +6,9 @@ import type { Traffic } from './types';
 const MAX_DRAWN = 80;
 const MAX_RANGE = 45000;
 const LABEL_RANGE = 12000;
-// Low-poly traffic models, all normalized to the 777 traffic model's frame (tools/decimate.py align),
-// so placement and scale work the same for every type.
+// Traffic models, all normalized to one frame (74.667 m long, nose at x 30.863, wheels 5.74 m down),
+// so placement and scale work the same for every type. The airliners come from tools/blender/airliner.py,
+// the GA model from tools/decimate.py.
 type Shape = 'wide' | 'b737' | 'a320' | 'ga';
 const MODEL_URL: Record<Shape, string> = {
   wide: '/models/traffic/airliner.glb', b737: '/models/traffic/b737.glb', a320: '/models/traffic/a320.glb', ga: '/models/traffic/ga.glb',
@@ -23,9 +24,10 @@ export function shapeFor(type: string, scale: number): Shape {
 // left nav, right nav, beacon, tail strobe.
 const LIGHT_COLORS = ['#ff2a1a', '#2bff5a', '#ff1a10', '#ffffff'];
 const LIGHT_POS: Record<Shape, [number, number, number][]> = {
-  wide: [[-15.4, 31.3, 1.64], [-15.4, -31.3, 1.64], [0, 0, 3.6], [-42.9, 0, 1.3]],
-  b737: [[-14, 33.2, 2.4], [-14, -33.2, 2.4], [0, 0, 3.8], [-43, 0, 2]],
-  a320: [[-14, 34.2, 2.4], [-14, -34.2, 2.4], [0, 0, 3.8], [-43, 0, 2]],
+  // Airliners from tools/blender/airliner.py (wingtips as printed by the script).
+  wide: [[-14.5, 32.7, 1.8], [-14.5, -32.7, 1.8], [-5, 0, 3.8], [-43.8, 0, 2.1]],
+  b737: [[-10.7, 32.9, 4.4], [-10.7, -32.9, 4.4], [-5, 0, 4.5], [-43.8, 0, 3.0]],
+  a320: [[-12.3, 34.4, 5.3], [-12.3, -34.4, 5.3], [-5, 0, 6.4], [-43.8, 0, 4.6]],
   ga: [[10, 50.5, 13], [10, -50.5, 13], [-38, 0, 16], [-43.5, 0, 6]],
 };
 
