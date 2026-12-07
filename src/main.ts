@@ -304,14 +304,17 @@ async function main() {
           const t = ap.update(tdt, fdm.get('position/h-agl-ft') - ac.startAglFt);
           if (t !== null) { thr = t; for (let e = 0; e < ac.engines; e++) fdm.set(`fcs/throttle-cmd-norm[${e}]`, t); }
         });
-        // The settle leaves the pitch and thrust right but not always the line, so put it on the
-        // centreline at the challenge distance, on the glidepath, wings level, holding its crab.
-        const handM = c.startNm * 1852;
+        // The settle leaves the pitch and thrust right but not always the line, so slide it sideways
+        // onto the centreline, wings level, holding its crab. Its height and distance out stay as flown.
+        const cosLat = Math.cos(rwy.lat * Math.PI / 180);
+        const eM = (fdm.get('position/long-gc-deg') - rwy.lon) * Math.PI / 180 * R * cosLat;
+        const nM = (fdm.get('position/lat-geod-deg') - rwy.lat) * Math.PI / 180 * R;
+        const alongM = eM * Math.sin(b) + nM * Math.cos(b);
         const track = Math.atan2(fdm.get('velocities/v-east-fps'), fdm.get('velocities/v-north-fps')) * 180 / Math.PI;
         const crab = ((fdm.get('attitude/psi-deg') - track + 540) % 360) - 180;
-        fdm.reposition(rwy.lat + handM * Math.cos(b) / R * 180 / Math.PI,
-          rwy.lon + handM * Math.sin(b) / (R * Math.cos(rwy.lat * Math.PI / 180)) * 180 / Math.PI,
-          rwy.elevFt + (handM + 300) * Math.tan(3 * Math.PI / 180) / 0.3048, rwy.heading, Math.max(-15, Math.min(15, crab)));
+        fdm.reposition(rwy.lat + alongM * Math.cos(b) / R * 180 / Math.PI,
+          rwy.lon + alongM * Math.sin(b) / (R * cosLat) * 180 / Math.PI,
+          fdm.get('position/h-sl-ft'), rwy.heading, Math.max(-15, Math.min(15, crab)));
         // Hand over: the stick centred with the autopilot's pitch moved into the trim (every model
         // sums the two), its thrust on the levers, gear down and landing flaps.
         const pitch = fdm.get('fcs/elevator-cmd-norm') + fdm.get('fcs/pitch-trim-cmd-norm');
