@@ -88,6 +88,8 @@ export class Buildings {
         // Terminals are often building=yes or building=transportation: give them a terminal's height.
         if (tags.aeroway === 'terminal' && !(tags.building in DEFAULT_HEIGHT)) tags.building = 'terminal';
         if (!tags.building || tags.building === 'no') continue;
+        // Control towers get their own model (src/towers.ts).
+        if (/^(control_tower|tower)$/.test(tags.aeroway) || tags['tower:type'] === 'airport_control' || tags.service === 'aircraft_control') continue;
         if (el.type === 'way' && el.geometry?.length >= 4) { if (inTile(el.geometry)) ways.push({ id: el.id, tags, geometry: el.geometry }); }
         else if (el.type === 'relation') {
           for (const ring of outerRings(el.members ?? [])) if (ring.length >= 4 && inTile(ring)) ways.push({ id: el.id + ring.length, tags, geometry: ring });

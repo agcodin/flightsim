@@ -24,6 +24,7 @@ const TAXI_KT = 16, TURN_KT = 7;
 
 export interface OtherAircraft { lat: number; lon: number; alt: number; onGround: boolean; id: string }
 
+export { GEAR_M };
 export class AITraffic {
   aircraft = new Map<string, AI>();
   arrivalRwy: RunwayEnd | null = null;

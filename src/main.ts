@@ -24,9 +24,11 @@ import { TaxiRoute, planTaxi } from './taxi';
 import { TaxiLine } from './taxiLine';
 import { Atc } from './atc';
 import { JetBridges, type Dock } from './jetbridges';
-import { GroundServices } from './services';
+import { GroundServices, AiTugs } from './services';
+import { GEAR_M } from './traffic/ai';
+import { Towers } from './towers';
 import { Pushback } from './pushback';
-import { airportLayout, airportDecor, distM } from './airportData';
+import { airportLayout, airportDecor, airportTowers, distM } from './airportData';
 import type { FlightData } from './cockpit/displays';
 import { airportIndex, type AirportInfo } from './airports';
 
@@ -138,6 +140,9 @@ async function main() {
   const DOORS: Record<string, [number, number, number]> = { '777-300ER': [24.5, 3.1, 5.3], '737-800': [13.5, 1.9, 2.7], A320: [12.7, 2.0, 3.4] };
   let bridgeApt = '', bridgeRetry = 0;
   const services = new GroundServices(scene);
+  const aiTugs = new AiTugs(scene);
+  const towers = new Towers(scene);
+  let towerApt = '', towerRetry = 0;
   const pushback = new Pushback();
   let pushWaiting = 0; // seconds the tug has been attached before the push starts
   const AC_LEN: Record<string, number> = { '777-300ER': 74, '737-800': 40, A320: 38 };
@@ -429,6 +434,12 @@ async function main() {
         const nl = p.lat + d * Math.cos(r) / 111320, no = p.lon + d * Math.sin(r) / (111320 * Math.cos(p.lat * Math.PI / 180));
         atStand = !!L?.stands.some((st) => distM(nl, no, st.lat, st.lon) < 15);
       }
+      if (apt !== towerApt && performance.now() > towerRetry) {
+        towerApt = apt;
+        // A failed query (Overpass is often busy) is retried after 30 s.
+        airportTowers(apt).then((t) => { if (towerApt === apt) towers.setAirport(apt, t); })
+          .catch(() => { if (towerApt === apt) { towerApt = ''; towerRetry = performance.now() + 30000; } });
+      }
       if (apt !== bridgeApt && performance.now() > bridgeRetry) {
         bridgeApt = apt;
         Promise.all([airportDecor(apt), airportLayout(apt)]).then(([d, L]) => {
@@ -446,6 +457,7 @@ async function main() {
     {
       const gs = fdm.get('velocities/vg-fps');
       const parked = atStand && gs < 1 && fdm.get('gear/unit[1]/WOW') > 0 && !pushback.active && pushWaiting === 0;
+      aiTugs.update(traffic.enabled ? [...traffic.ai.aircraft.values()].filter((a) => a.phase === 'pushback').map((a) => ({ lat: a.lat, lon: a.lon, heading: a.heading, scale: a.scale, ground: a.alt - GEAR_M * a.scale })) : []);
       services.update(paused ? 0 : dt, ac.id, fdm.get('position/lat-geod-deg'), fdm.get('position/long-gc-deg'), (fdm.get('attitude/psi-deg') + 360) % 360, groundM, exterior.state.doors, exterior.state.cargo, parked);
     }
     cam.update(dt, pos, model.modelMatrix, fdm.get('attitude/psi-rad'), groundM);

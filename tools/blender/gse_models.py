@@ -419,3 +419,34 @@ for f in (tug, fuel_truck, belt_loader, belt, tractor, cart, rotunda, leg_posts,
     f()
 tunnel('jb_tunnel_a', W, H)
 tunnel('jb_tunnel_b', W - 0.22, H - 0.2)
+
+
+# ------------------------------------------------------------------ control tower (44 m to the mast tip, cab roof at 39 m)
+def tower():
+    b = Builder()
+    CONC, PANEL = '#c9c5bc', '#8d939b'
+    b.box((16, 16, 6), (0, 0, 3), CONC, bevel=0.2)                                         # base building
+    b.box((16.2, 16.2, 0.4), (0, 0, 6.1), GREY, bevel=0.05)
+    for y in (8.02, -8.02):
+        b.box((12, 0.1, 1.6), (0, y, 3.5), '#000000', mat=GLASS, bevel=0)
+    b.box((0.1, 4, 2.6), (8.02, 0, 1.3), '#000000', mat=GLASS, bevel=0)                 # entrance
+    b.cyl(3.6, 25, (0, 0, 6 + 12.5), CONC, seg=24, r2=3.1)                                # shaft
+    for z in (12, 18, 24):
+        b.cyl(3.65 - (z - 6) * 0.02, 0.3, (0, 0, z), PANEL, seg=24)
+    b.box((0.6, 0.15, 22), (0, 3.4, 18), '#000000', mat=GLASS, bevel=0)                  # stair windows
+    b.cyl(5.2, 3.2, (0, 0, 32.6), PANEL, seg=8, r2=6.2, smooth=False)                    # equipment floors
+    b.cyl(6.3, 0.4, (0, 0, 34.4), DARK, seg=8, smooth=False)
+    b.cyl(6.4, 4.2, (0, 0, 36.7), '#000000', mat=GLASS, seg=8, r2=7.1, smooth=False)     # cab, sloped glass
+    for k in range(8):
+        a = (k + 0.5) * math.pi / 4
+        b.box((0.18, 0.18, 4.3), (6.75 * math.cos(a), 6.75 * math.sin(a), 36.7), DARK, bevel=0,
+              rot=Matrix.Rotation(a, 3, 'Z') @ Matrix.Rotation(math.radians(-5), 3, 'Y'))
+    b.cyl(7.5, 0.6, (0, 0, 39.1), WHITE, seg=8, smooth=False)                             # roof
+    b.cyl(4.0, 0.8, (0, 0, 39.8), GREY, seg=8, smooth=False)
+    b.cyl(0.12, 4.0, (0, 0, 42.0), STEEL, seg=8)                                          # mast
+    b.box((1.6, 0.08, 0.08), (0, 0, 43.0), STEEL, bevel=0)
+    b.cyl(0.2, 0.35, (0, 0, 44.1), '#000000', mat=LAMP, seg=10)
+    b.cyl(0.8, 0.7, (2.2, 1.2, 40.5), WHITE, seg=14)                                      # radar dome
+    b.export('tower')
+
+tower()

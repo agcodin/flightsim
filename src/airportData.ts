@@ -184,3 +184,31 @@ export function airportDecor(icao: string) {
   })().catch((err) => { console.warn('decor', icao, err); decorCache.delete(icao); return { aprons: [], terminals: [], holds: [], bridges: [] }; }));
   return decorCache.get(icao)!;
 }
+
+export interface Tower { lat: number; lon: number; height: number }
+const towerCache = new Map<string, Promise<Tower[]>>();
+
+/** Control towers mapped in OSM around an airport (height 0 when OSM has none). */
+export function airportTowers(icao: string) {
+  if (!towerCache.has(icao)) towerCache.set(icao, (async () => {
+    const a = (await loadRunways())[icao];
+    if (!a) return [];
+    let s = 90, w = 180, n = -90, e = -180;
+    for (const r of a.rwy) for (const [la, lo] of [[r[1], r[2]], [r[6], r[7]]]) { s = Math.min(s, la); n = Math.max(n, la); w = Math.min(w, lo); e = Math.max(e, lo); }
+    const bbox = `${(s - 0.02).toFixed(3)},${(w - 0.02).toFixed(3)},${(n + 0.02).toFixed(3)},${(e + 0.02).toFixed(3)}`;
+    const data = await overpass(`[out:json][timeout:30];(nwr["aeroway"~"^(control_tower|tower)$"](${bbox});nwr["tower:type"="airport_control"](${bbox});` +
+      `nwr["man_made"="tower"]["service"="aircraft_control"](${bbox});nwr["man_made"="tower"]["name"~"[Cc]ontrol [Tt]ower"](${bbox}););out center tags;`, 60, true);
+    const out: Tower[] = [];
+    for (const el of data.elements ?? []) {
+      const lat = el.lat ?? el.center?.lat, lon = el.lon ?? el.center?.lon;
+      if (lat == null) continue;
+      const h = parseFloat(el.tags?.height);
+      // OSM often maps both the tower building and a node on it: keep one per site.
+      const near = out.find((t) => Math.abs(t.lat - lat) < 0.0005 && Math.abs(t.lon - lon) < 0.0006);
+      if (near) { if (!near.height && isFinite(h)) near.height = h; continue; }
+      out.push({ lat, lon, height: isFinite(h) ? h : 0 });
+    }
+    return out;
+  })().catch((err) => { towerCache.delete(icao); throw err; }));
+  return towerCache.get(icao)!;
+}

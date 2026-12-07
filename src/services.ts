@@ -195,3 +195,21 @@ export class GroundServices {
     this.trips = []; this.tugState = 'gone';
   }
 }
+
+/** Tugs pushing the AI aircraft back from their stands. */
+export class AiTugs {
+  private pool: ModelVehicle[] = [];
+  constructor(private scene: Cesium.Scene) {}
+  /** pushes: aircraft in their pushback phase, with the height of the ground under them. */
+  update(pushes: { lat: number; lon: number; heading: number; scale: number; ground: number }[]) {
+    while (this.pool.length < pushes.length) this.pool.push(new ModelVehicle(this.scene, TUG));
+    this.pool.forEach((v, i) => {
+      const p = pushes[i];
+      if (!p) { v.show(false); return; }
+      // Nose gear of the shared traffic model sits about 16 m ahead of its reference point at scale 1.
+      const [la, lo] = move(p.lat, p.lon, p.heading, 16 * p.scale + 4.2);
+      v.pose(la, lo, p.heading + 180, p.ground);
+      v.show(true);
+    });
+  }
+}
