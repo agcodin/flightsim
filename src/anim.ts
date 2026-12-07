@@ -20,6 +20,12 @@ export class NodeAnimator {
   constructor(private anims: Anim[], order?: Record<string, number[]>) {
     if (order) for (const [n, l] of Object.entries(order)) this.nodeAnims.set(n, l);
     else anims.forEach((a, i) => a.nodes.forEach((n) => { const l = this.nodeAnims.get(n) ?? []; l.push(i); this.nodeAnims.set(n, l); }));
+    // A spin turns a part about its own axle, so it has to act before the part is moved. The models
+    // list wheel spin after the gear retraction, which swung the retracted wheels around the axle's
+    // gear-down position, out through the belly.
+    for (const [n, l] of this.nodeAnims) {
+      this.nodeAnims.set(n, [...l.filter((i) => anims[i].type === 'spin'), ...l.filter((i) => anims[i].type !== 'spin')]);
+    }
     this.spin = anims.map(() => 0);
     this.axes = anims.map((a) => Cesium.Cartesian3.fromArray(a.axis));
     this.centers = anims.map((a) => Cesium.Cartesian3.fromArray(a.center));
