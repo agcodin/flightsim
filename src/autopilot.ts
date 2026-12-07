@@ -10,6 +10,10 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const wrap180 = (d: number) => ((d + 540) % 360) - 180;
 
 /** Gains for a big jet and a light piston aircraft. */
+/** Flare multipliers on the sink-rate loop's P and I gains, and pitch (deg) per fpm/s of vertical acceleration. */
+export interface FlareGains { p: number; i: number; kd: number }
+const NO_FLARE_GAINS: FlareGains = { p: 1, i: 1, kd: 0 };
+
 const GAINS = {
   jet: { roll: 0.045, rollRate: 0.25, bankMax: 25, pitch: 0.09, pitchI: 0.03, pitchRate: 1.2, vsToPitch: 0.0035, vsI: 0.0012, thrP: 0.03, thrI: 0.006 },
   piston: { roll: 0.03, rollRate: 0.15, bankMax: 18, pitch: 0.06, pitchI: 0.02, pitchRate: 0.35, vsToPitch: 0.004, vsI: 0.0015, thrP: 0.04, thrI: 0.008 },
@@ -28,14 +32,15 @@ export class Autopilot {
   /** Set when the autopilot disconnects itself, for the display to flash. */
   message = '';
   // Controller state.
+  private vsPrev = 0; private vsAcc = 0;
   private pitchCmd = 0; private pitchI = 0; private thrI = 0.5; private crossPrev = 0; private crossInt = 0; private crossRate = 0;
   private kind: 'jet' | 'piston' = 'jet';
 
   constructor(private sim: SimIO) {}
 
-  /** Extra sink-rate loop gain in the flare; each airframe needs its own (see AircraftDef.flareGain). */
-  private flareGain = 1;
-  setKind(kind: 'jet' | 'piston', flareGain = 1) { this.kind = kind; this.flareGain = flareGain; }
+  /** Flare loop gains; each airframe needs its own (see AircraftDef.flare). */
+  private flare: FlareGains = NO_FLARE_GAINS;
+  setKind(kind: 'jet' | 'piston', flare: FlareGains = NO_FLARE_GAINS) { this.kind = kind; this.flare = flare; }
 
   engage(on = !this.engaged) {
     const s = this.sim;
@@ -152,12 +157,15 @@ export class Autopilot {
       } else if (vsCmd !== null) {
         // Outer loop: vertical speed to pitch attitude (PI). Inner loop: pitch attitude to elevator.
         const err = vsCmd - vs;
-        // Some airframes need a tighter sink-rate loop in the flare: with the thrust at idle the
+        // Most airframes need a tighter sink-rate loop in the flare: with the thrust at idle the
         // speed bleeds off, and the normal gains let them settle onto the runway at 400+ fpm.
-        const fl = this.vert === 'FLARE' ? this.flareGain : 1;
-        this.pitchCmd = clamp(this.pitchCmd + err * G.vsI * fl * dt, -10, 15);
+        // Damping on vertical acceleration (fpm/s, filtered) keeps the tighter loop from ballooning.
+        const f = this.vert === 'FLARE' ? this.flare : NO_FLARE_GAINS;
+        this.vsAcc += ((vs - this.vsPrev) / dt - this.vsAcc) * Math.min(1, dt / 0.3);
+        this.vsPrev = vs;
+        this.pitchCmd = clamp(this.pitchCmd + err * G.vsI * f.i * dt, -10, 15);
         const theta = s.get('attitude/theta-deg');
-        const tgt = clamp(this.pitchCmd + err * G.vsToPitch * fl, -12, 18);
+        const tgt = clamp(this.pitchCmd + err * G.vsToPitch * f.p - f.kd * this.vsAcc, -12, 18);
         const q = s.get('velocities/q-rad_sec') * 57.3;
         this.pitchI = clamp(this.pitchI + (tgt - theta) * G.pitchI * dt, -0.6, 0.6);
         // JSBSim: positive elevator is nose down.

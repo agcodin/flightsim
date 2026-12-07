@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { loadSim } from './jsbsim-node.mjs';
 import { Autopilot } from '../src/autopilot';
 import { AIRCRAFT } from '../src/aircraft';
+import { LandingReport } from '../src/landing';
 
 const [model = '777-300ER', icao = 'KSFO', rwy = '28R', offNm = '1.5', startNm = '14', altFt = '3000', windKt = '0'] = process.argv.slice(2);
 const ac = AIRCRAFT.find((a) => a.id === model)!;
@@ -37,7 +38,8 @@ s('propulsion/starter_cmd', 0);
 console.log('flaps', g('fcs/flap-pos-norm').toFixed(2));
 const to180 = (+windKt) ? (course + 180 + 30) : 0; // wind from 30° right of the nose of the runway
 const ap = new Autopilot({ get: g, set: s });
-ap.setKind(ac.kind, ac.flareGain); ap.ils = ils;
+const landing = new LandingReport();
+ap.setKind(ac.kind, ac.flare); ap.ils = ils;
 ap.engage(true); ap.hdg = Math.round(course - 30 * Math.sign(+offNm || 1)); ap.alt = +altFt; ap.setAthr(true); ap.spd = ac.vref + 5; ap.armApproach();
 let lastLat = '', lastVert = '';
 for (let t = 0; t < 900; t += 1 / 30) {
@@ -46,7 +48,12 @@ for (let t = 0; t < 900; t += 1 / 30) {
   const agl = g('position/h-agl-ft') - ac.startAglFt;
   const thr = ap.update(1 / 30, agl);
   if (thr !== null) for (let e = 0; e < ac.engines; e++) s(`fcs/throttle-cmd-norm[${e}]`, thr);
-  sim.step(4);
+  // Step one frame at a time so the landing report sees the touchdown at 120 Hz.
+  for (let k = 0; k < 4; k++) {
+    sim.step(1);
+    const r = landing.update(1 / 120, [0, 1, 2].some((i) => g(`gear/unit[${i}]/WOW`) > 0), g('position/h-agl-ft') - ac.startAglFt, -g('velocities/h-dot-fps'), g('accelerations/Nz'), g('velocities/vc-kts'));
+    if (r) console.log(`${r}, ${ap.dev!.alongM.toFixed(0)} m past the threshold`);
+  }
   const d = ap.dev!;
   const f = ap.fma;
   if (f.lat !== lastLat || f.vert !== lastVert || Math.abs(t % (t < 25 && process.env.FINE ? 1 : 10)) < 1 / 30) {

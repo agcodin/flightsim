@@ -87,7 +87,7 @@ async function main() {
   const weather = new Weather(scene, fdm);
   weather.setMode(session.weather ?? 'live');
   const ap = new Autopilot(fdm);
-  ap.setKind(ac.kind, ac.flareGain);
+  ap.setKind(ac.kind, ac.flare);
   let airportList: AirportInfo[] = [];
   const layouts = new Map<string, NonNullable<Awaited<ReturnType<typeof airportLayout>>>>();
   const preloadLayout = (icao: string) => airportLayout(icao).then((x) => { if (x) layouts.set(icao, x); });
@@ -247,7 +247,7 @@ async function main() {
       ac = next;
       cockpit.destroy(); cockpit = new Cockpit(scene, ac.id);
       exterior = new Exterior(ac.id);
-      ap.disconnect(''); ap.setAthr(false); ap.setKind(ac.kind, ac.flareGain);
+      ap.disconnect(''); ap.setAthr(false); ap.setKind(ac.kind, ac.flare);
       acLights.setAircraft(model, ac);
       controls.setAircraft(ac);
       cam.setAircraft(ac.eye, ac.chaseRange);

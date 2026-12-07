@@ -1,6 +1,8 @@
 // Aircraft registry. Every number here is in the model frame (x forward, y left, z up, metres)
 // unless noted. Model offsets and start heights come from tools/make_fleet.py.
 
+import type { FlareGains } from './autopilot';
+
 export type LightKind = 'navRed' | 'navGreen' | 'tail' | 'beacon' | 'strobe' | 'landing' | 'taxi';
 export type V3 = [number, number, number];
 
@@ -24,8 +26,8 @@ export interface AircraftDef {
   flaps: { label: string; norm: number }[];
   /** Speeds in knots, shown in the aircraft picker and used by the HUD stall cue. */
   vr: number; vref: number;
-  /** Autoland flare gain, tuned with tools/aptest.ts (default 1). */
-  flareGain?: number;
+  /** Autoland flare gains, tuned with tools/aptest.ts (default p 1, i 1, kd 0). */
+  flare?: FlareGains;
   credit: string;
 }
 
@@ -65,7 +67,7 @@ export const AIRCRAFT: AircraftDef[] = [
       { kind: 'landing', at: [1.0, -3.2, -0.8], dir: [1, -0.02, -0.035], range: 600, half: 11 },
       { kind: 'taxi', at: [15.5, 0, -1.9], dir: [1, 0, -0.09], range: 140, half: 24 },
     ],
-    flaps: jetFlaps([0, 1, 2, 5, 10, 15, 25, 30, 40], 40), vr: 145, vref: 140, flareGain: 2,
+    flaps: jetFlaps([0, 1, 2, 5, 10, 15, 25, 30, 40], 40), vr: 145, vref: 140, flare: { p: 2, i: 2, kd: 0 },
     credit: 'Model: FlightGear 737-800YV (GPL-2.0). Flight model: JSBSim 737.',
   },
   {
@@ -84,7 +86,7 @@ export const AIRCRAFT: AircraftDef[] = [
       { kind: 'taxi', at: [13.6, 0, -2.6], dir: [1, 0, -0.09], range: 140, half: 24 },
     ],
     flaps: [{ label: '0', norm: 0 }, { label: '1', norm: 0.25 }, { label: '2', norm: 0.5 }, { label: '3', norm: 0.75 }, { label: 'FULL', norm: 1 }],
-    vr: 145, vref: 135,
+    vr: 145, vref: 135, flare: { p: 4, i: 8, kd: 0.01 },
     credit: 'Model: FlightGear A320-family (GPL-2.0). Flight model: JSBSim A320.',
   },
   {
@@ -101,7 +103,7 @@ export const AIRCRAFT: AircraftDef[] = [
       { kind: 'taxi', at: [0.45, 2.6, 0.4], dir: [1, 0, -0.09], range: 90, half: 26 },
     ],
     flaps: [{ label: '0', norm: 0 }, { label: '10', norm: 1 / 3 }, { label: '20', norm: 2 / 3 }, { label: '30', norm: 1 }],
-    vr: 55, vref: 65, flareGain: 2,
+    vr: 55, vref: 65, flare: { p: 2, i: 2, kd: 0 },
     credit: 'Model: FlightGear c172p-team (GPL-2.0). Flight model: JSBSim c172p.',
   },
 ];
