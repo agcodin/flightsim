@@ -2,6 +2,7 @@
 // lights from a shared billboard collection, and optional callsign labels.
 import * as Cesium from 'cesium';
 import type { Traffic } from './types';
+import { liveryShader } from './livery';
 
 const MAX_DRAWN = 80;
 const MAX_RANGE = 45000;
@@ -39,7 +40,7 @@ function glow(color: string) {
   return c;
 }
 
-interface Drawn { model?: Cesium.Model; shape: Shape; loading: boolean; lights: Cesium.Billboard[]; label: Cesium.Label; seen: number }
+interface Drawn { model?: Cesium.Model; shader?: Cesium.CustomShader; night?: number; shape: Shape; loading: boolean; lights: Cesium.Billboard[]; label: Cesium.Label; seen: number }
 
 export class TrafficRenderer {
   private drawn = new Map<string, Drawn>();
@@ -89,7 +90,9 @@ export class TrafficRenderer {
       Cesium.Matrix4.multiplyByUniformScale(this.m, t.scale, this.m);
       if (!dr.model && !dr.loading) {
         dr.loading = true;
-        Cesium.Model.fromGltfAsync({ url: MODEL_URL[dr.shape], modelMatrix: this.m, scene: this.scene, shadows: Cesium.ShadowMode.DISABLED })
+        // Airliners get their airline's colours (see livery.ts); the GA model has none.
+        if (dr.shape !== 'ga') dr.shader = liveryShader(t.callsign, dr.shape);
+        Cesium.Model.fromGltfAsync({ url: MODEL_URL[dr.shape], modelMatrix: this.m, scene: this.scene, shadows: Cesium.ShadowMode.DISABLED, customShader: dr.shader })
           .then((m) => { if (this.drawn.get(t.id) === dr) { dr!.model = this.scene.primitives.add(m); } else m.destroy(); });
       }
       if (dr.model) {
@@ -97,6 +100,7 @@ export class TrafficRenderer {
         dr.model.show = t.opacity > 0.02;
         const lc = 2 * day; dr.model.lightColor = Cesium.Cartesian3.fromElements(lc, lc, lc, dr.model.lightColor ?? new Cesium.Cartesian3());
         dr.model.imageBasedLighting.imageBasedLightingFactor = new Cesium.Cartesian2(0.08 + 0.92 * day, 0.08 + 0.92 * day);
+        if (dr.shader && Math.abs((dr.night ?? -1) - (1 - day)) > 0.03) { dr.night = 1 - day; dr.shader.setUniform('u_night', dr.night); }
         if (t.opacity < 1) dr.model.color = Cesium.Color.WHITE.withAlpha(t.opacity);
         else if (dr.model.color) dr.model.color = undefined as any;
       }

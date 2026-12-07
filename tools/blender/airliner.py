@@ -23,11 +23,15 @@ OUT = pathlib.Path(__file__).resolve().parents[2] / 'public/models/traffic'
 WHITE, BELLY, NAVY, SKY, METAL, DARKM, WINDOW, FAN, WING = (
     '#f2f4f6', '#c4c9cf', '#1d3765', '#4f8fd6', '#aab1b9', '#5d636b', '#1a1f26', '#2a2d32', '#d3d7dc')
 RUBBER = '#1b1c1e'
+# Livery slots: faces painted with these exact linear colours are recoloured per airline by the
+# traffic shader (src/traffic/livery.ts). Every other colour is final.
+M_BODY, M_BELLY, M_CHEAT1, M_CHEAT2, M_TAIL, M_ENGINE, M_WINDOW = (
+    (1, 0, 0), (0, 1, 0), (0, 0, 1), (1, 0, 1), (1, 1, 0), (0, 1, 1), (0.5, 0.5, 0))
 
 
 class Plane(Builder):
     def paint(self, faces, color):
-        c = lin(color)
+        c = (*color, 1.0) if isinstance(color, tuple) else lin(color)
         for f in faces:
             f.material_index = BODY
             for l in f.loops:
@@ -109,7 +113,7 @@ def fuselage(p, P):
     rows = p.grid(rings)
     nose = p.cap(rings[0], (0.0, 0.0, -R * P['nose_droop']), smooth=True)
     tail = p.cap(rings[-1], None)
-    p.paint(nose, WHITE)
+    p.paint(nose, M_BODY)
     p.paint(tail, DARKM)
     # Livery per face from its station (x) and angle round the fuselage (0 = top, 180 = bottom).
     win_lo, win_hi = P['window_band']
@@ -119,17 +123,17 @@ def fuselage(p, P):
         cabin_i = int((xm - ln) / pitch)
         for k, f in enumerate(row):
             ang = abs(((k + 0.5) * 360 / N + 180) % 360 - 180)
-            c = WHITE
+            c = M_BODY
             if ang > 123.75:
-                c = BELLY
+                c = M_BELLY
             elif P['cheat'][0] <= ang < P['cheat'][1] and xm > ln * 0.45:
-                c = NAVY
+                c = M_CHEAT1
             elif P['cheat2'][0] <= ang < P['cheat2'][1] and xm > ln * 0.6:
-                c = SKY
+                c = M_CHEAT2
             # Cabin windows: every other station in one row of segments.
             if win_lo <= ang < win_hi and P['win_from'] < xm < L - P['win_to_end'] and cabin_i % 2 == 0 \
                     and not any(a <= xm <= b for a, b in P['doors']):
-                c = WINDOW
+                c = M_WINDOW
             # Cockpit windows: a band over the top of the nose, split by posts.
             # Cockpit: windshield panels (a row higher), then two side windows, with frames between.
             u = (xm - cx0) / (cx1 - cx0)
@@ -195,7 +199,7 @@ def engine(p, P, side):
     rmax, length = e['radius'], e['length']
     # Outer cowl from the inlet lip back to the nozzle, then the core and exhaust plug.
     outer = [(0, rmax * 0.86), (0.08, rmax * 0.97), (0.3, rmax), (length * 0.55, rmax * 0.98), (length * 0.78, rmax * 0.82), (length * 0.8, rmax * 0.7)]
-    revolve(p, (x, y, z), outer, lambda i, n: METAL if i == 0 else WHITE)
+    revolve(p, (x, y, z), outer, lambda i, n: METAL if i == 0 else M_ENGINE)
     inner = [(0, rmax * 0.86), (0.25, rmax * 0.8)]
     revolve(p, (x, y, z), inner, lambda i, n: DARKM, flip=True)
     fan = p.cap([p.bm.verts.new(Vector((x - 0.25, y, z)) + Vector((0, rmax * 0.8 * math.sin(2 * math.pi * k / 24), rmax * 0.8 * math.cos(2 * math.pi * k / 24)))) for k in range(24)])
@@ -259,7 +263,7 @@ def fairing(p, P):
     faces = [x for x in p.bm.faces if x not in before]
     for x in faces:
         x.smooth = True
-    p.paint(faces, BELLY)
+    p.paint(faces, M_BELLY)
 
 
 # ------------------------------------------------------------------ the aircraft
@@ -309,7 +313,7 @@ def build(name, P):
                 le = tip_le + Vector((-wl['sweep_x'] * i / 3, side * 0.35 * math.cos(a) * i / 1.5, wl['height'] * (i / 3) * math.sin(a) / math.sin(math.radians(82))))
                 c = tip_c * (1 - (1 - wl['tip_chord_ratio']) * i / 3)
                 secs.append((tuple(le), c, 0.09, (-1, 0, 0), (0, -side * math.sin(a), math.cos(a))))
-        loft(p, secs, lambda u, s: wing_color(u, s) if s < 0.83 or not wl else NAVY)
+        loft(p, secs, lambda u, s: wing_color(u, s) if s < 0.83 or not wl else M_TAIL)
         engine(p, P, side)
 
     # Horizontal stabiliser.
@@ -328,15 +332,11 @@ def build(name, P):
     for h in (0, F['height'] * 0.5, F['height']):
         c = F['root_chord'] + (F['tip_chord'] - F['root_chord']) * (h / F['height'])
         secs.append(((-(F['x'] + h * math.tan(fsw)), 0, F['z'] + h), c, 0.1, (-1, 0, 0), (0, 1, 0)))
-    def fin_color(u, s):
-        if F.get('band') and F['band'][0] < s < F['band'][1]:
-            return SKY
-        return NAVY if u < 0.97 else WHITE
-    loft(p, secs, fin_color)
+    loft(p, secs, lambda u, s: M_TAIL)
     # Dorsal fillet ahead of the fin.
     df = F['dorsal']
     loft(p, [((-(F['x'] - df), 0, F['z'] - 0.05), df + 0.5, 0.25, (-1, 0, 0.0), (0, 1, 0)),
-             ((-(F['x'] - 0.3), 0, F['z'] + F['height'] * 0.18), 1.2, 0.2, (-1, 0, 0), (0, 1, 0))], lambda u, s: NAVY)
+             ((-(F['x'] - 0.3), 0, F['z'] + F['height'] * 0.18), 1.2, 0.2, (-1, 0, 0), (0, 1, 0))], lambda u, s: M_TAIL)
 
     fairing(p, P)
     gear(p, P)
@@ -349,6 +349,10 @@ def build(name, P):
         for v in bm.verts:
             v.co = Vector(((v.co.x - hi.x) * k + 30.863, v.co.y * k, (v.co.z - lo.z) * k - 5.74))
         tip = max(bm.verts, key=lambda v: v.co.y).co
+        # Fin box in glTF axes (y up = frame z, z forward = frame x), for the shader's tail patterns.
+        fx = lambda x: (x - hi.x) * k + 30.863
+        fz = lambda z: (z - lo.z) * k - 5.74
+        print(f'{name}: fin y {fz(F["z"]):.2f} {fz(F["z"] + F["height"]):.2f} z {fx(-F["x"]):.2f} {fx(-(F["x"] + F["root_chord"] + F["height"] * math.tan(fsw))):.2f}')
         print(f'{name}: scale {k:.3f}, real length {hi.x - lo.x:.2f} m, left wingtip at x {tip.x:.1f} y {tip.y:.1f} z {tip.z:.1f}')
     p.export(OUT / f'{name}.glb', pre=align)
 
