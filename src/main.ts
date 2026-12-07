@@ -154,6 +154,7 @@ async function main() {
   traffic.enabled = session.traffic ?? true;
   const sound = new Sound(session.volume ?? 0.6);
   const landing = new LandingReport();
+  let mutedVol = 0;
   let gearPos = fdm.get('gear/gear-pos-norm');
   const setTrafficAirport = (icao: string, runway?: string) =>
     runwayEnds(icao).then((ends) => traffic.setAirport(icao, ends, runway ?? longest(ends), { lat: place.lat, lon: place.lon }));
@@ -303,6 +304,7 @@ async function main() {
     switch (a) {
       case 'camera': cam.cycle(); break;
       case 'pause': paused = !paused; break;
+      case 'mute': if (sound.volume) { mutedVol = sound.volume; app.settings.volume = 0; } else app.settings.volume = mutedVol || 0.6; taxiMsg = sound.volume ? 'Sound on' : 'Sound off'; taxiMsgT = 9; break;
       case 'quality': quality.cycle(); break;
       case 'buildings': app.settings.buildings = !buildings.enabled; break;
       case 'traffic': app.settings.traffic = !traffic.enabled; break;

@@ -424,6 +424,8 @@ export class TopBar {
     const showVol = () => { volLbl.textContent = s.volume ? `${Math.round(s.volume * 100)}%` : 'Off'; };
     vol.value = String(Math.round(s.volume * 100)); showVol();
     vol.addEventListener('input', () => { s.volume = +vol.value / 100; showVol(); });
+    // The mute key changes the volume behind the panel's back.
+    setInterval(() => { const v = Math.round(s.volume * 100); if (+vol.value !== v) { vol.value = String(v); showVol(); } }, 500);
     return h('section', { class: 'panel', id: 'p-settings' }, h('h3', {}, 'Settings'),
       seg('Graphics', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], () => s.quality, (v) => (s.quality = v)),
       seg('Camera', [['chase', 'Chase'], ['cockpit', 'Cockpit']], () => s.camera, (v) => (s.camera = v)),
