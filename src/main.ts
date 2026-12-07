@@ -34,6 +34,7 @@ import { airportIndex, type AirportInfo } from './airports';
 import { Sound } from './sound';
 import { LandingReport } from './landing';
 import { Callouts } from './callouts';
+import { Effects } from './effects';
 
 const FT = 0.3048;
 
@@ -88,6 +89,7 @@ async function main() {
   const engines = new Engines(fdm, ac);
   const weather = new Weather(scene, fdm);
   weather.setMode(session.weather ?? 'live');
+  weather.turbulence = session.turbulence ?? true;
   const ap = new Autopilot(fdm);
   ap.setKind(ac.kind, ac.flare);
   let airportList: AirportInfo[] = [];
@@ -157,6 +159,7 @@ async function main() {
   const sound = new Sound(session.volume ?? 0.6);
   const landing = new LandingReport();
   const callouts = new Callouts();
+  const effects = new Effects(scene);
   let mutedVol = 0;
   let gearPos = fdm.get('gear/gear-pos-norm');
   const setTrafficAirport = (icao: string, runway?: string) =>
@@ -169,7 +172,7 @@ async function main() {
   const persist = () => saveSession({
     aircraft: ac.id, airport: place.airport, runway: place.kind === 'runway' ? place.label : '',
     lights: lights.settings.lights, buildings: buildings.enabled, traffic: traffic.enabled, hourOffset: session.hourOffset, weather: weather.mode,
-    callsign: atc.callsign, atcVoice: atc.voices.enabled, hud: session.hud, volume: sound.volume, stickHold: controls.stickHold,
+    callsign: atc.callsign, atcVoice: atc.voices.enabled, hud: session.hud, volume: sound.volume, stickHold: controls.stickHold, turbulence: weather.turbulence,
   });
 
   const app: App = {
@@ -296,6 +299,7 @@ async function main() {
       get hud() { return hudEl.hidden ? 'off' : hud.full ? 'full' : 'compact'; },
       set hud(v) { hudEl.hidden = v === 'off'; hud.full = v === 'full'; session.hud = v; persist(); },
       get weather() { return weather.mode; }, set weather(v) { weather.setMode(v); persist(); },
+      get turbulence() { return weather.turbulence; }, set turbulence(v) { weather.turbulence = v; persist(); },
       get volume() { return sound.volume; }, set volume(v) { sound.volume = v; persist(); },
       get stickHold() { return controls.stickHold; }, set stickHold(v) { controls.stickHold = v; if (!v) controls.elevator = controls.aileron = 0; persist(); },
     },
@@ -439,6 +443,7 @@ async function main() {
     hpr.pitch = fdm.get('attitude/theta-rad');
     hpr.roll = fdm.get('attitude/phi-rad');
     Cesium.Transforms.headingPitchRollToFixedFrame(pos, hpr, Cesium.Ellipsoid.WGS84, Cesium.Transforms.eastNorthUpToFixedFrame, frame);
+    effects.update(paused ? 0 : dt, fdm, frame, ac, true);
     // The glTF origin sits at an offset from JSBSim's reference point (model frame: forward, left, up).
     const mo = ac.modelOffset;
     Cesium.Matrix4.multiplyByTranslation(frame, Cesium.Cartesian3.fromElements(mo[2], mo[0], mo[1], offset), model.modelMatrix);

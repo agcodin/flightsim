@@ -30,6 +30,10 @@ function parse(m: any): Metar | null {
 
 export class Weather {
   mode: 'live' | 'clear' = 'live';
+  /** Turbulence from the METAR wind and weather (live mode only). */
+  turbulence = true;
+  /** Severity index in use: 0 none, 1 light to 4 moderate-severe. */
+  severity = 0;
   metar: Metar | null = null;
   status = 'weather: waiting';
   private fetchedAt = -1e9; private fetchedLat = 0; private fetchedLon = 0; private fetching = false;
@@ -113,6 +117,20 @@ export class Weather {
     const to = (w.dir + 180) * Math.PI / 180;
     this.fdm.set('atmosphere/wind-north-fps', live ? w.kt * KT * Math.cos(to) : 0);
     this.fdm.set('atmosphere/wind-east-fps', live ? w.kt * KT * Math.sin(to) : 0);
+    // JSBSim's MIL-F-8785C turbulence (Tustin form). Below 1000 ft its strength follows the wind at
+    // 20 ft, which the METAR wind stands in for; above 2000 ft it follows the severity index, which
+    // is picked here from the wind, the gust spread and thunderstorms.
+    // Its gust strength grows as sqrt(L/V), so at taxi speeds and below it blows up (a parked aircraft
+    // went to NaN): only run it above 50 kt true airspeed. While off, its filter state is left as is.
+    const flying = this.fdm.get('velocities/vt-fps') > 50 * KT;
+    const sev = !live || !this.turbulence || !flying ? 0
+      : /TS/.test(m!.wx) ? 4
+      : m!.wspd >= 25 || m!.wgst - m!.wspd >= 10 ? 3
+      : m!.wspd >= 10 ? 2 : 1;
+    this.fdm.set('atmosphere/turb-type', 4);
+    this.fdm.set('atmosphere/turbulence/milspec/severity', sev);
+    this.fdm.set('atmosphere/turbulence/milspec/windspeed_at_20ft_AGL-fps', sev ? Math.max(3, m!.wspd + this.gust) * KT : 0);
+    this.severity = sev;
     this.fdm.set('atmosphere/P-sl-psf', (live ? m!.altimHpa : 1013.25) * 2.08854);
     const isa = 15 - 0.0065 * (m?.elevM ?? 0);
     this.fdm.set('atmosphere/delta-T', live ? (m!.temp - isa) * 1.8 : 0);

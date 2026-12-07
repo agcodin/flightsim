@@ -37,6 +37,8 @@ for (let i = 0; i < 8; i++) { sim.step(600); s('ic/lat-geod-deg', la); s('ic/lon
 s('propulsion/starter_cmd', 0);
 console.log('flaps', g('fcs/flap-pos-norm').toFixed(2));
 const to180 = (+windKt) ? (course + 180 + 30) : 0; // wind from 30° right of the nose of the runway
+// TURB=<severity 1-4> adds MIL-spec turbulence, scaled below 1000 ft by the wind argument.
+if (process.env.TURB) { s('atmosphere/turb-type', 4); s('atmosphere/turbulence/milspec/severity', +process.env.TURB); s('atmosphere/turbulence/milspec/windspeed_at_20ft_AGL-fps', Math.max(3, +windKt) * 1.688); }
 const ap = new Autopilot({ get: g, set: s });
 const landing = new LandingReport();
 ap.setKind(ac.kind, ac.flare); ap.ils = ils;

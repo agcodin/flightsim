@@ -26,8 +26,8 @@ export class LandingReport {
       if ((this.measure -= dt) <= 0) {
         this.measure = 0;
         const fpm = Math.round(this.sinkFpm);
-        const word = fpm < 120 ? 'Butter' : fpm < 240 ? 'Smooth' : fpm < 400 ? 'Firm' : fpm < 600 ? 'Hard' : 'Very hard';
-        this.last = `${word} landing: ${fpm} fpm, ${this.peakG.toFixed(2)} g, ${Math.round(this.touchKts)} kt`;
+        const word = fpm < 120 ? 'Butter' : fpm < 240 ? 'Smooth' : fpm < 400 ? 'Firm' : fpm < 600 ? 'Hard' : fpm < 1000 ? 'Very hard' : 'Crash';
+        this.last = `${word === 'Crash' ? 'Crash' : word + ' landing'}: ${fpm} fpm, ${this.peakG.toFixed(2)} g, ${Math.round(this.touchKts)} kt`;
         return this.last;
       }
       return null;

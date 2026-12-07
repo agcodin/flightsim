@@ -56,7 +56,7 @@ export interface App {
   settings: {
     quality: Quality; lights: 'auto' | 'on' | 'off'; buildings: boolean; traffic: boolean; labels: boolean;
     hour: number; camera: 'chase' | 'cockpit'; hud: 'compact' | 'full' | 'off'; weather: 'live' | 'clear';
-    volume: number; stickHold: boolean;
+    volume: number; stickHold: boolean; turbulence: boolean;
   };
 }
 
@@ -436,6 +436,7 @@ export class TopBar {
       seg('Keyboard stick', [['hold', 'Stays put'], ['spring', 'Springs back']], () => (s.stickHold ? 'hold' : 'spring'), (v) => (s.stickHold = v === 'hold')),
       seg('Flight data', [['compact', 'Compact'], ['full', 'Full'], ['off', 'Off']], () => s.hud, (v) => (s.hud = v)),
       seg('Weather', [['live', 'Live METAR'], ['clear', 'Clear']], () => s.weather, (v) => (s.weather = v)),
+      tog('Turbulence', () => s.turbulence, (v) => (s.turbulence = v)),
       metarLine,
       h('div', { class: 'set' }, h('span', {}, 'Time of day'), h('div', { class: 'col' }, hour, hourLbl)),
       h('div', { class: 'set' }, h('span', {}, 'Sound'), h('div', { class: 'col' }, vol, volLbl)));
