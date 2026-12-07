@@ -5,3 +5,4 @@ vendor/jsbsim/build-wasm
 vendor/fg-models
 __pycache__/
 public/data/buildings/
+vendor/ghsl/

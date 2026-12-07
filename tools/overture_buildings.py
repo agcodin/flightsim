@@ -1,6 +1,7 @@
 """Cuts Overture Maps buildings around the airports in tools/overture_regions.json into prebuilt tiles.
 
-usage: python3 tools/overture_buildings.py [ICAO ...]     (needs the duckdb CLI: brew install duckdb)
+usage: .venv/bin/python tools/overture_buildings.py [ICAO ...]
+(needs the duckdb CLI, brew install duckdb, and numpy, tifffile and imagecodecs in the venv)
 
 Overture merges OpenStreetMap with Microsoft's and Google's machine-learning footprints, and carries a
 height for most of them (measured, mapped or estimated). The tiles match src/buildings.ts: 0.025 degree
@@ -8,11 +9,15 @@ squares, each building in the tile that holds its centroid. Buildings split into
 setbacks) are written as their parts. Output goes to public/data/buildings/: one <i>_<j>.bin per tile and
 an index.json listing the tiles, which the client checks before falling back to Overpass.
 
+Buildings with no height, no floor count and no type (most of the machine-learning footprints outside
+the US) take the average building height of their ~90 m cell from the EU's GHSL built-height grid
+(GHS-BUILT-H ANBH, 2018, CC BY 4.0). Its 10 degree tiles are downloaded once into vendor/ghsl/.
+
 Tile format, little-endian. Per building: uint8 class (index into index.json "classes", 0 = unknown),
 uint8 floors (0 = unknown), uint16 height in dm (0 = unknown), uint16 min height in dm, uint16 seed,
 uint16 point count, then int16 east and north per point in quarter metres from the tile centre.
 """
-import json, math, pathlib, struct, subprocess, sys, tempfile, zlib
+import io, json, math, pathlib, struct, subprocess, sys, tempfile, urllib.request, zipfile, zlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'public/data/buildings'
@@ -76,6 +81,53 @@ def outer_rings(g):
     return []
 
 
+GHSL = ('https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_H_GLOBE_R2023A/'
+         'GHS_BUILT_H_ANBH_E2018_GLOBE_R2023A_4326_3ss/V1-0/tiles/')
+GHSL_NAME = 'GHS_BUILT_H_ANBH_E2018_GLOBE_R2023A_4326_3ss_V1_0_R{r}_C{c}'
+
+
+class HeightGrid:
+    """GHSL average net building height (m) per 3 arc-second cell, read a 10 degree tile at a time."""
+    def __init__(self):
+        self.dir = ROOT / 'vendor/ghsl'
+        self.tiles = {}  # an airport region can straddle two tiles (London sits on the 0 degree edge)
+
+    def load(self, r, c):
+        import numpy, tifffile
+        tif = self.dir / (GHSL_NAME.format(r=r, c=c) + '.tif')
+        if not tif.exists():
+            self.dir.mkdir(parents=True, exist_ok=True)
+            try:
+                data = urllib.request.urlopen(GHSL + GHSL_NAME.format(r=r, c=c) + '.zip', timeout=300).read()
+            except urllib.error.HTTPError as e:
+                if e.code == 404: return None  # open ocean: no tile
+                raise
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                tif.write_bytes(z.read(tif.name))
+        with tifffile.TiffFile(tif) as f:
+            p = f.pages[0]
+            px = p.tags['ModelPixelScaleTag'].value[0]
+            tie = p.tags['ModelTiepointTag'].value
+            return numpy.asarray(p.asarray(), dtype=numpy.float32), tie[3], tie[4], px
+
+    def at(self, lat, lon):
+        # Tiles are 10 degrees, numbered from 89.1 N and 180.0 W (from the files' own georeference).
+        r, c = int((89.09958333863592 - lat) // 10) + 1, int((lon + 180.00791612934816) // 10) + 1
+        if (r, c) not in self.tiles:
+            if len(self.tiles) >= 2: self.tiles.pop(next(iter(self.tiles)))
+            self.tiles[r, c] = self.load(r, c)
+        tile = self.tiles[r, c]
+        if tile is None: return None
+        a, left, top, px = tile
+        y, x = int((top - lat) / px), int((lon - left) / px)
+        win = a[max(0, y - 1):y + 2, max(0, x - 1):x + 2]
+        win = win[win > 0]
+        return float(win.mean()) if win.size else None
+
+
+grid = HeightGrid()
+
+
 def dm(v):
     return 0 if v is None else max(1, min(65535, round(v * 10)))
 
@@ -88,6 +140,7 @@ for icao in want:
         f = pathlib.Path(tmp) / 'b.json'
         query(s, w, n, e, f)
         rows = [json.loads(l) for l in f.read_text().splitlines() if l.strip()]
+    from_grid = 0
     tiles = {}
     for r in rows:
         for ring in outer_rings(r['g']):
@@ -97,6 +150,9 @@ for icao in want:
             i, j = math.floor(clat / TILE_DEG), math.floor(clon / TILE_DEG)
             tlat, tlon = (i + 0.5) * TILE_DEG, (j + 0.5) * TILE_DEG
             if not (s <= tlat <= n and w <= tlon <= e): continue
+            if r['height'] is None and not r['num_floors'] and not r['cls']:
+                g = grid.at(clat, clon)
+                if g: r['height'] = max(3.0, g); r['grid'] = True; from_grid += 1
             tiles.setdefault((i, j), []).append((r, ring, tlat, tlon))
     total = 0
     for (i, j), items in tiles.items():
@@ -114,7 +170,8 @@ for icao in want:
         (OUT / f'{i}_{j}.bin').write_bytes(bytes(buf))
         index['tiles'][f'{i},{j}'] = count
         total += count
-    with_h = sum(1 for r in rows if r['height'] is not None)
-    index['airports'][icao] = {'buildings': total, 'tiles': len(tiles), 'withHeight': round(with_h / max(1, len(rows)), 3)}
-    print(f'{icao}: {total} buildings in {len(tiles)} tiles, {with_h / max(1, len(rows)):.0%} with a height')
+    n = max(1, len(rows))
+    with_h = sum(1 for r in rows if r['height'] is not None and not r.get('grid'))
+    index['airports'][icao] = {'buildings': total, 'tiles': len(tiles), 'withHeight': round(with_h / n, 3), 'fromGrid': round(from_grid / n, 3)}
+    print(f'{icao}: {total} buildings in {len(tiles)} tiles, {with_h / n:.0%} with a height, {from_grid / n:.0%} from the GHSL grid')
     index_path.write_text(json.dumps(index, separators=(',', ':')))

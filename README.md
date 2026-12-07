@@ -19,7 +19,7 @@ Press H in the sim for the controls.
 - **Cockpits:** each aircraft has its FlightGear flight deck. The yoke or sidestick, pedals, throttles, flap, speedbrake and gear levers move with the controls. The airliners' PFD, ND, EICAS and lower displays are drawn live by the sim (`src/cockpit/displays.ts`), and the C172's steam gauges are driven from the FDM.
 - **UI:** a top bar with aircraft select, location search (ICAO, IATA, name or city) with runway, gate and air starts, a Leaflet nav map showing traffic and airports, and settings. The session is saved in localStorage.
 - **Lighting:** airport lights, taxiway signs and street lights built from OpenStreetMap. The ground-lighting pass also takes the aircraft's landing and taxi beams.
-- **3D buildings:** footprints are built into one mesh per tile, with gabled roofs on houses. The shader draws windows, which light up at night. Around the airports in `tools/overture_regions.json` the buildings come from prebuilt Overture Maps tiles. Overture merges OSM with Microsoft's and Google's machine-learning footprints and carries a real height for most buildings (measured, mapped or estimated). Towers split into parts keep their setbacks. Everywhere else the buildings come live from OSM, and buildings with no height get one from their floor count or their type.
+- **3D buildings:** footprints are built into one mesh per tile, with gabled roofs on houses. The shader draws windows, which light up at night. Around the airports in `tools/overture_regions.json` the buildings come from prebuilt Overture Maps tiles. Overture merges OSM with Microsoft's and Google's machine-learning footprints and carries a real height for most buildings (measured, mapped or estimated). Towers split into parts keep their setbacks. Footprints with no height, floor count or type take the average building height of their ~90 m cell from the EU's GHSL built-height grid, so suburbs come out low and city centres tall. Everywhere else the buildings come live from OSM, and buildings with no height get one from their floor count or their type.
 - **Live traffic:** ADS-B from adsb.lol (adsb.fi as a fallback). Positions are dead-reckoned between reports and blended so they never jump. Altitudes are corrected with the METAR altimeter.
 - **AI traffic:** parked aircraft at OSM stands, pushback, taxi along the OSM taxiway graph, takeoff, arrivals that exit and taxi to a free gate. Traffic is drawn with a 777, 737, A320 or GA model picked by type, painted in the livery of the airline in its callsign (about 60 airlines in `src/traffic/livery.ts`, with a house livery for the rest). Cabin windows glow at night.
 - **Autopilot and ILS:** every runway in the database has an ILS. The autopilot flies heading, altitude, vertical speed, LOC and G/S, with autothrottle and autoland through flare and rollout. Each airframe has its own flare gains in `src/aircraft.ts`, tuned with `tools/aptest.ts`, which prints the landing report. All four touch down at about 70 to 250 fpm, in calm air and in a 15 kt crosswind. The A320's full-flap lift in `public/fdm/aircraft/A320/A320.xml` was raised by about 0.4 (see the comment there), so it flies the approach at about 2.5° nose up as the real aircraft does, instead of 7°.
@@ -81,12 +81,12 @@ blender -b -P tools/decimate.py -- public/models/c172p/model.gltf public/models/
 .venv/bin/python tools/make_runways.py <runways.csv> <airports.csv> public/data/runways.json
 ```
 
-Prebuilt buildings (needs the DuckDB CLI, `brew install duckdb`). The tiles are not in git, so run this once
-after cloning, or the sim falls back to live OSM everywhere. Each airport takes about 20 to 60 seconds:
+Prebuilt buildings (needs the DuckDB CLI, `brew install duckdb`, and `.venv/bin/pip install numpy tifffile imagecodecs`). The tiles are not in git, so run this once
+after cloning, or the sim falls back to live OSM everywhere. Each airport takes about 20 to 60 seconds, plus a 10 to 60 MB GHSL tile the first time a region needs it (kept in `vendor/ghsl/`):
 
 ```bash
-python3 tools/overture_buildings.py              # every airport in tools/overture_regions.json
-python3 tools/overture_buildings.py KSFO EGLL    # just these
+.venv/bin/python tools/overture_buildings.py              # every airport in tools/overture_regions.json
+.venv/bin/python tools/overture_buildings.py KSFO EGLL    # just these
 ```
 
 Add an airport to `tools/overture_regions.json` with its radius in km. Changing `release` there to a newer
@@ -109,5 +109,5 @@ blender -b --factory-startup -P tools/blender/airliner.py -- b737 a320 airliner
   GPL-2.0 compatible.
 - JSBSim is LGPL-2.1. The 777 flight model is adapted from JSBSim's 787-8. The others are JSBSim's own 737, A320 and C172P.
 - The runway data comes from OurAirports, which is public domain. Airport layouts and buildings are © OpenStreetMap contributors (ODbL).
-- The prebuilt buildings come from Overture Maps Foundation (overturemaps.org), which includes OpenStreetMap (ODbL), Microsoft Global ML Building Footprints (ODbL) and Google Open Buildings (CC BY 4.0).
+- The prebuilt buildings come from Overture Maps Foundation (overturemaps.org), which includes OpenStreetMap (ODbL), Microsoft Global ML Building Footprints (ODbL) and Google Open Buildings (CC BY 4.0). Estimated heights come from GHS-BUILT-H R2023A, © European Union 1995-2026, CC BY 4.0 (Pesaresi and Politis, 2023).
 - Imagery and terrain are © Esri, Maxar and Earthstar Geographics, free for non-commercial use with attribution.
