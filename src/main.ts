@@ -32,6 +32,7 @@ import { airportLayout, airportDecor, airportTowers, distM } from './airportData
 import type { FlightData } from './cockpit/displays';
 import { airportIndex, type AirportInfo } from './airports';
 import { Sound } from './sound';
+import { LandingReport } from './landing';
 
 const FT = 0.3048;
 
@@ -152,6 +153,7 @@ async function main() {
   const traffic = new TrafficManager(scene, place.airport);
   traffic.enabled = session.traffic ?? true;
   const sound = new Sound(session.volume ?? 0.6);
+  const landing = new LandingReport();
   let gearPos = fdm.get('gear/gear-pos-norm');
   const setTrafficAirport = (icao: string, runway?: string) =>
     runwayEnds(icao).then((ends) => traffic.setAirport(icao, ends, runway ?? longest(ends), { lat: place.lat, lon: place.lon }));
@@ -253,7 +255,7 @@ async function main() {
       persist();
     },
     async placeAt(p) {
-      sound.reset();
+      sound.reset(); landing.reset();
       place = p;
       taxi.set(null); taxiMsg = '';
       pushback.stop(fdm); pushWaiting = 0; services.releaseTug();
@@ -353,6 +355,9 @@ async function main() {
       atc.update(dt);
       const aglFt = fdm.get('position/h-agl-ft') - ac.startAglFt;
       weather.update(dt, fdm.get('position/lat-geod-deg'), fdm.get('position/long-gc-deg'), aglFt, acLights.day);
+      const report = landing.update(dt, [0, 1, 2].some((i) => fdm.get(`gear/unit[${i}]/WOW`) > 0), aglFt,
+        -fdm.get('velocities/h-dot-fps'), fdm.get('accelerations/Nz'), fdm.get('velocities/vc-kts'));
+      if (report) { taxiMsg = report; taxiMsgT = 0; }
       // Autopilot: the pilot taking the stick or throttle disconnects it; otherwise its commands
       // replace the ones the controls just wrote.
       if (ap.engaged && controls.pilotInput) ap.disconnect('AP DISCONNECT');
