@@ -549,7 +549,7 @@ async function main() {
       if (apt !== towerApt && performance.now() > towerRetry) {
         towerApt = apt;
         // A failed query (Overpass is often busy) is retried after 30 s.
-        airportTowers(apt).then((t) => { if (towerApt === apt) towers.setAirport(apt, t); })
+        airportTowers(apt).then((t) => { if (towerApt === apt) { towers.setAirport(apt, t); buildings.setAvoid(t); } })
           .catch(() => { if (towerApt === apt) { towerApt = ''; towerRetry = performance.now() + 30000; } });
       }
       if (apt !== bridgeApt && performance.now() > bridgeRetry) {

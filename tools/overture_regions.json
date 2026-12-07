@@ -1,0 +1,16 @@
+{
+  "release": "2026-11-18.0",
+  "radiusKm": 12,
+  "airports": {
+    "KSFO": 14,
+    "TNCM": 8,
+    "LXGB": 8,
+    "KEWR": 18,
+    "KJFK": 14,
+    "LOWI": 12,
+    "KASE": 10,
+    "EGLC": 14,
+    "EGLL": 14,
+    "KLAX": 14
+  }
+}

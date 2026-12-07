@@ -1,5 +1,8 @@
-// Extruded 3D buildings from OpenStreetMap footprints, loaded in tiles around the camera.
-// Each tile becomes one mesh and one draw call, with windows drawn by the shader.
+// Extruded 3D buildings, loaded in tiles around the camera. Near the airports in
+// tools/overture_regions.json the tiles are prebuilt from Overture Maps (tools/overture_buildings.py),
+// which adds Microsoft's and Google's footprints and real heights for most of them. Elsewhere they
+// come from OpenStreetMap through Overpass. Each tile becomes one mesh and one draw call, with
+// windows drawn by the shader.
 import * as Cesium from 'cesium';
 import { overpass } from './osm';
 
@@ -13,7 +16,7 @@ const DEFAULT_HEIGHT: Record<string, number> = {
   house: 7, detached: 7, residential: 9, semidetached_house: 7, terrace: 8, bungalow: 4, garage: 3, garages: 3, shed: 3,
   roof: 5, carport: 3, apartments: 16, dormitory: 14, hotel: 30, commercial: 10, retail: 7, supermarket: 8, office: 22,
   industrial: 10, warehouse: 11, hangar: 20, terminal: 22, train_station: 14, church: 18, school: 10, hospital: 24,
-  university: 16, parking: 12, stadium: 25,
+  university: 16, parking: 12, stadium: 25, transportation: 18,
 };
 // Muted facade colours; the per-building pick is stable so tiles don't flicker between loads.
 const PALETTE = ['#c9c3b8', '#b9b4aa', '#d6d0c4', '#a8a59e', '#c2b6a3', '#b3aea6', '#d9d5cc', '#9fa3a6'].map((c) => Cesium.Color.fromCssColorString(c));
@@ -35,6 +38,34 @@ function heightOf(tags: Record<string, string>) {
   return { h: Math.min(Math.max(h, 2.5), 550), minH: isNaN(minH) ? 0 : minH };
 }
 
+type Way = { id: number; tags: Record<string, string>; geometry: { lat: number; lon: number }[] };
+
+// Prebuilt Overture tiles: index.json lists them, each <i>_<j>.bin is decoded as in the tool's notes.
+let prebuilt: Promise<{ classes: string[]; tiles: Record<string, number> } | null> | null = null;
+const prebuiltIndex = () => prebuilt ??= fetch('/data/buildings/index.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+
+async function loadPrebuilt(i: number, j: number, classes: string[], tlat: number, tlon: number): Promise<Way[]> {
+  const r = await fetch(`/data/buildings/${i}_${j}.bin`);
+  if (!r.ok) throw new Error(`tile ${i}_${j}: HTTP ${r.status}`);
+  const v = new DataView(await r.arrayBuffer());
+  const mLon = 111320 * Math.cos(tlat * Math.PI / 180);
+  const out: Way[] = [];
+  for (let o = 0; o < v.byteLength;) {
+    const cls = v.getUint8(o), floors = v.getUint8(o + 1), h = v.getUint16(o + 2, true), minH = v.getUint16(o + 4, true);
+    const seed = v.getUint16(o + 6, true), n = v.getUint16(o + 8, true);
+    o += 10;
+    const geometry = new Array(n);
+    for (let k = 0; k < n; k++, o += 4) geometry[k] = { lon: tlon + v.getInt16(o, true) / 4 / mLon, lat: tlat + v.getInt16(o + 2, true) / 4 / 110540 };
+    // Same tag names as OSM, so heightOf and styleOf treat both sources alike.
+    const tags: Record<string, string> = { building: classes[cls] ?? 'yes' };
+    if (h) tags.height = String(h / 10);
+    if (floors) tags['building:levels'] = String(floors);
+    if (minH) tags.min_height = String(minH / 10);
+    out.push({ id: seed, tags, geometry });
+  }
+  return out;
+}
+
 interface Tile { key: string; lat: number; lon: number; prim?: Cesium.Primitive; loading: boolean; failedAt?: number }
 
 export class Buildings {
@@ -42,6 +73,17 @@ export class Buildings {
   private tiles = new Map<string, Tile>();
   private busy = false;
   count = 0;
+  /** Control tower positions: footprints there are left out, since towers.ts draws its own model. */
+  private avoid: { lat: number; lon: number }[] = [];
+
+  /** Sets the tower positions and reloads any tile already drawn with a tower in it. */
+  setAvoid(points: { lat: number; lon: number }[]) {
+    this.avoid = points;
+    for (const p of points) {
+      const t = this.tiles.get(Math.floor(p.lat / TILE_DEG) + ',' + Math.floor(p.lon / TILE_DEG));
+      if (t?.prim) { this.scene.primitives.remove(t.prim); this.count -= (t.prim as any)._gpCount || 0; this.tiles.delete(t.key); }
+    }
+  }
 
   constructor(private scene: Cesium.Scene) {}
 
@@ -71,30 +113,10 @@ export class Buildings {
     this.tiles.set(t.key, t);
     t.loading = true; this.busy = true;
     try {
-      const s = i * TILE_DEG, w = j * TILE_DEG, n = s + TILE_DEG, e = w + TILE_DEG;
-      const bb = `${s.toFixed(4)},${w.toFixed(4)},${n.toFixed(4)},${e.toFixed(4)}`;
-      // Big terminals are often multipolygon relations, or tagged aeroway=terminal without building=*.
-      const q = `[out:json][timeout:60];(way["building"](${bb});way["aeroway"="terminal"](${bb});` +
-        `relation["building"]["type"="multipolygon"](${bb});relation["aeroway"="terminal"](${bb}););out geom qt;`;
-      const data = await overpass(q, 90);
-      const inTile = (g: { lat: number; lon: number }[]) => {
-        let a = 0, o = 0; for (const p of g) { a += p.lat; o += p.lon; }
-        a /= g.length; o /= g.length;
-        return a >= s && a < n && o >= w && o < e; // each footprint belongs to one tile, so none is drawn twice
-      };
-      const ways: { id: number; tags: Record<string, string>; geometry: { lat: number; lon: number }[] }[] = [];
-      for (const el of data.elements) {
-        const tags = { ...el.tags };
-        // Terminals are often building=yes or building=transportation: give them a terminal's height.
-        if (tags.aeroway === 'terminal' && !(tags.building in DEFAULT_HEIGHT)) tags.building = 'terminal';
-        if (!tags.building || tags.building === 'no') continue;
-        // Control towers get their own model (src/towers.ts).
-        if (/^(control_tower|tower)$/.test(tags.aeroway) || tags['tower:type'] === 'airport_control' || tags.service === 'aircraft_control') continue;
-        if (el.type === 'way' && el.geometry?.length >= 4) { if (inTile(el.geometry)) ways.push({ id: el.id, tags, geometry: el.geometry }); }
-        else if (el.type === 'relation') {
-          for (const ring of outerRings(el.members ?? [])) if (ring.length >= 4 && inTile(ring)) ways.push({ id: el.id + ring.length, tags, geometry: ring });
-        }
-      }
+      const index = await prebuiltIndex();
+      const ways = index?.tiles[t.key] !== undefined
+        ? this.withoutTowers(await loadPrebuilt(i, j, index.classes, t.lat, t.lon))
+        : await this.fromOverpass(i, j);
       if (!this.tiles.has(t.key)) return; // unloaded while fetching
       // Ground height under each footprint, from terrain at a fixed detail level so it costs a few tiles.
       const centroids = ways.map((wy) => {
@@ -130,6 +152,52 @@ export class Buildings {
       t.loading = false; this.busy = false;
     }
   }
+
+  private async fromOverpass(i: number, j: number): Promise<Way[]> {
+    const s = i * TILE_DEG, w = j * TILE_DEG, n = s + TILE_DEG, e = w + TILE_DEG;
+    const bb = `${s.toFixed(4)},${w.toFixed(4)},${n.toFixed(4)},${e.toFixed(4)}`;
+    // Big terminals are often multipolygon relations, or tagged aeroway=terminal without building=*.
+    const q = `[out:json][timeout:60];(way["building"](${bb});way["aeroway"="terminal"](${bb});` +
+      `relation["building"]["type"="multipolygon"](${bb});relation["aeroway"="terminal"](${bb}););out geom qt;`;
+    const data = await overpass(q, 90);
+    const inTile = (g: { lat: number; lon: number }[]) => {
+      let a = 0, o = 0; for (const p of g) { a += p.lat; o += p.lon; }
+      a /= g.length; o /= g.length;
+      return a >= s && a < n && o >= w && o < e; // each footprint belongs to one tile, so none is drawn twice
+    };
+    const ways: Way[] = [];
+    for (const el of data.elements) {
+      const tags = { ...el.tags };
+      // Terminals are often building=yes or building=transportation: give them a terminal's height.
+      if (tags.aeroway === 'terminal' && !(tags.building in DEFAULT_HEIGHT)) tags.building = 'terminal';
+      if (!tags.building || tags.building === 'no') continue;
+      // Control towers get their own model (src/towers.ts).
+      if (/^(control_tower|tower)$/.test(tags.aeroway) || tags['tower:type'] === 'airport_control' || tags.service === 'aircraft_control') continue;
+      if (el.type === 'way' && el.geometry?.length >= 4) { if (inTile(el.geometry)) ways.push({ id: el.id, tags, geometry: el.geometry }); }
+      else if (el.type === 'relation') {
+        for (const ring of outerRings(el.members ?? [])) if (ring.length >= 4 && inTile(ring)) ways.push({ id: el.id + ring.length, tags, geometry: ring });
+      }
+    }
+    return ways;
+  }
+
+  private withoutTowers(ways: Way[]) {
+    if (!this.avoid.length) return ways;
+    return ways.filter((w) => {
+      let a = 0, o = 0; for (const g of w.geometry) { a += g.lat; o += g.lon; }
+      a /= w.geometry.length; o /= w.geometry.length;
+      const mLon = 111320 * Math.cos(a * Math.PI / 180);
+      // Only small footprints: a tower often stands on a terminal, which must stay.
+      const near = this.avoid.some((p) => Math.hypot((p.lat - a) * 110540, (p.lon - o) * mLon) < 40);
+      return !near || w.geometry.length > 40 || footprintM2(w.geometry, mLon) > 2500;
+    });
+  }
+}
+
+function footprintM2(g: { lat: number; lon: number }[], mLon: number) {
+  let s = 0;
+  for (let k = 0, m = g.length - 1; k < g.length; m = k++) s += (g[m].lon * mLon) * (g[k].lat * 110540) - (g[k].lon * mLon) * (g[m].lat * 110540);
+  return Math.abs(s) / 2;
 }
 
 /** Joins a multipolygon's outer member ways end to end into closed rings. */
