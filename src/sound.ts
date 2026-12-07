@@ -37,6 +37,7 @@ export class Sound {
   private windF!: BiquadFilterNode; private windG!: GainNode;
   private rumbleG!: GainNode;
   private motorG!: GainNode;
+  private shakerG!: GainNode; private hornG!: GainNode; private clackG!: GainNode;
   private noise!: AudioBuffer;
   private wasOnGround = true;
   private lastSink = 0;
@@ -106,7 +107,25 @@ export class Sound {
     noise(filter('lowpass', 90, 1, this.rumbleG));
     this.motorG = gain(this.master);
     noise(filter('bandpass', 240, 4, this.motorG));
+    // Warnings. Stick shaker: a 22 Hz square wave, low-passed into a heavy rattle. Stall horn: a
+    // reedy 1.6 kHz tone. Overspeed clacker: the edges of a 9 Hz square wave through a high-pass,
+    // which come out as sharp clicks.
+    this.shakerG = gain(this.master);
+    osc('square', filter('lowpass', 140, 1, this.shakerG)).frequency.value = 22;
+    this.hornG = gain(this.master);
+    osc('sawtooth', filter('bandpass', 1600, 3, this.hornG)).frequency.value = 1600;
+    this.clackG = gain(this.master);
+    osc('square', filter('highpass', 2500, 0.7, this.clackG)).frequency.value = 9;
     if (this.vol === 0) ctx.suspend();
+  }
+
+  /** Sets the warning sounds that should be playing this frame. */
+  warnings(w: { shaker: boolean; horn: boolean; clacker: boolean }) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    this.shakerG.gain.setTargetAtTime(w.shaker ? 0.5 : 0, t, 0.03);
+    this.hornG.gain.setTargetAtTime(w.horn ? 0.12 : 0, t, 0.03);
+    this.clackG.gain.setTargetAtTime(w.clacker ? 0.35 : 0, t, 0.02);
   }
 
   private thump(strength: number) {

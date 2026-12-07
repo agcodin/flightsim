@@ -44,7 +44,7 @@ export class Hud {
         c.speedbrake ? span('SPDBRK', 'warn') : '',
         c.parkingBrake ? span('PARK BRK', 'warn') : '',
         `ENG ${span(eng, engCls)}`,
-      ].filter(Boolean).map((x) => `<u>${x}</u>`).join('<em>·</em>')}</div>`,
+      ].filter(Boolean).map((x) => `<u>${x}</u>`).join('')}</div>`,
       ...(apLine ? [`<div class="h-line good"><i>${/TAXI|PUSH/.test(apLine) ? 'GND' : 'AP'}</i>${apLine}</div>`] : []),
       ...(atcLine ? [`<div class="h-line atc"><i>ATC</i>${atcLine.length > 90 ? atcLine.slice(0, 88) + '…' : atcLine}</div>`] : []),
       ...(eng.includes('OFF') && !apLine ? [`<div class="h-line dim"><i>TIP</i>Press E to start the engines</div>`] : []),

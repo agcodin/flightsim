@@ -33,6 +33,7 @@ import type { FlightData } from './cockpit/displays';
 import { airportIndex, type AirportInfo } from './airports';
 import { Sound } from './sound';
 import { LandingReport } from './landing';
+import { Callouts } from './callouts';
 
 const FT = 0.3048;
 
@@ -155,6 +156,7 @@ async function main() {
   traffic.enabled = session.traffic ?? true;
   const sound = new Sound(session.volume ?? 0.6);
   const landing = new LandingReport();
+  const callouts = new Callouts();
   let mutedVol = 0;
   let gearPos = fdm.get('gear/gear-pos-norm');
   const setTrafficAirport = (icao: string, runway?: string) =>
@@ -257,7 +259,7 @@ async function main() {
       persist();
     },
     async placeAt(p) {
-      sound.reset(); landing.reset();
+      sound.reset(); landing.reset(); callouts.reset();
       place = p;
       taxi.set(null); taxiMsg = '';
       pushback.stop(fdm); pushWaiting = 0; services.releaseTug();
@@ -370,6 +372,12 @@ async function main() {
       const report = landing.update(dt, [0, 1, 2].some((i) => fdm.get(`gear/unit[${i}]/WOW`) > 0), aglFt,
         -fdm.get('velocities/h-dot-fps'), fdm.get('accelerations/Nz'), fdm.get('velocities/vc-kts'));
       if (report) { taxiMsg = report; taxiMsgT = 0; }
+      sound.warnings(callouts.update(dt, {
+        kind: ac.kind, airbus: ac.maker === 'Airbus', raFt: aglFt, vsFpm: fdm.get('velocities/h-dot-fps') * 60,
+        ias: fdm.get('velocities/vc-kts'), vmo: ac.vmo, alphaDeg: fdm.get('aero/alpha-deg'), bankDeg: fdm.get('attitude/phi-deg'),
+        onGround: [0, 1, 2].some((i) => fdm.get(`gear/unit[${i}]/WOW`) > 0), gearDown: fdm.get('gear/gear-pos-norm') > 0.99,
+        throttle: controls.throttle, volume: sound.volume,
+      }));
       // Autopilot: the pilot taking the stick or throttle disconnects it; otherwise its commands
       // replace the ones the controls just wrote.
       if (ap.engaged && controls.pilotInput) ap.disconnect('AP DISCONNECT');
