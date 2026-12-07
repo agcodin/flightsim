@@ -83,6 +83,7 @@ async function main() {
   let cockpit = new Cockpit(scene, ac.id);
   const bindings = new KeyBindings();
   const controls = new Controls(ac, bindings);
+  controls.stickHold = session.stickHold ?? true;
   const engines = new Engines(fdm, ac);
   const weather = new Weather(scene, fdm);
   weather.setMode(session.weather ?? 'live');
@@ -166,7 +167,7 @@ async function main() {
   const persist = () => saveSession({
     aircraft: ac.id, airport: place.airport, runway: place.kind === 'runway' ? place.label : '',
     lights: lights.settings.lights, buildings: buildings.enabled, traffic: traffic.enabled, hourOffset: session.hourOffset, weather: weather.mode,
-    callsign: atc.callsign, atcVoice: atc.voices.enabled, hud: session.hud, volume: sound.volume,
+    callsign: atc.callsign, atcVoice: atc.voices.enabled, hud: session.hud, volume: sound.volume, stickHold: controls.stickHold,
   });
 
   const app: App = {
@@ -294,9 +295,18 @@ async function main() {
       set hud(v) { hudEl.hidden = v === 'off'; hud.full = v === 'full'; session.hud = v; persist(); },
       get weather() { return weather.mode; }, set weather(v) { weather.setMode(v); persist(); },
       get volume() { return sound.volume; }, set volume(v) { sound.volume = v; persist(); },
+      get stickHold() { return controls.stickHold; }, set stickHold(v) { controls.stickHold = v; if (!v) controls.elevator = controls.aileron = 0; persist(); },
     },
   };
   const hudEl = document.getElementById('hud')!;
+  // Stick position: a dot in a box for pitch and roll, and a bar under it for the rudder.
+  const stickEl = document.createElement('div');
+  stickEl.id = 'stick';
+  stickEl.title = 'Stick position (Enter centres it)';
+  stickEl.innerHTML = '<i></i><b></b><u></u>';
+  document.body.append(stickEl);
+  let stickLayoutT = 0;
+  const [stickDot, rudderMark] = [stickEl.querySelector('b')!, stickEl.querySelector('u')!];
   const topbar = new TopBar(app);
 
   controls.onAction = (a) => {
@@ -364,6 +374,8 @@ async function main() {
       // replace the ones the controls just wrote.
       if (ap.engaged && controls.pilotInput) ap.disconnect('AP DISCONNECT');
       if (ap.athr && controls.throttleInput) ap.setAthr(false);
+      // A held stick would jump back in when the autopilot lets go, so it rests centred under the AP.
+      if (ap.engaged) controls.elevator = controls.aileron = 0;
       ilsTuner.update(dt, fdm.get('position/lat-geod-deg'), fdm.get('position/long-gc-deg'), fdm.get('position/h-sl-ft'), fdm.get('attitude/psi-deg'));
       if (ap.ils !== ilsTuner.current && !(ap.engaged && (ap.lat === 'LOC' || ap.vert === 'GS'))) ap.ils = ilsTuner.current;
       // Keep JSBSim's ground at full-detail terrain height. globe.getHeight() reads whatever tile level
@@ -494,6 +506,12 @@ async function main() {
       gearMoving: Math.abs(gp - gearPos) > 1e-4, reverse: controls.reverse, cockpit: cam.mode === 'cockpit', paused,
     });
     gearPos = gp;
+    stickEl.hidden = hudEl.hidden;
+    // Sits just right of the flight data panel, whose width changes with its mode.
+    if (!hudEl.hidden && (stickLayoutT -= dt) <= 0) { stickLayoutT = 0.5; stickEl.style.left = `${hudEl.offsetLeft + hudEl.offsetWidth + 8}px`; }
+    stickDot.style.transform = `translate(${controls.aileron * 22}px, ${-controls.elevator * 22}px)`;
+    rudderMark.style.transform = `translateX(${controls.rudder * 22}px)`;
+    stickEl.classList.toggle('off', Math.abs(controls.elevator) + Math.abs(controls.aileron) > 0.02);
     topbar.frame(dt);
   });
 

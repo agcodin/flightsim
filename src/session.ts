@@ -5,6 +5,8 @@ export interface Session {
   callsign?: string; atcVoice?: boolean; hud?: 'compact' | 'full' | 'off';
   /** Sound volume, 0 to 1. */
   volume?: number;
+  /** Keyboard stick stays where it is left (true) or springs back to neutral. */
+  stickHold?: boolean;
 }
 const KEY = 'flightsim.session';
 export function loadSession(): Session {

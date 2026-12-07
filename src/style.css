@@ -13,7 +13,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-f
 #hud .h-tile b { font: 600 17px/1.2 ui-monospace, Menlo, monospace; }
 #hud .h-tile s { text-decoration: none; font-size: 10.5px; color: #8fa3bd; white-space: nowrap; }
 #hud .h-tile.bad b { color: #ff6b6b; } #hud .h-tile.warn b { color: #ffb347; }
-#hud .h-row { font: 11.5px ui-monospace, Menlo, monospace; }
+#hud .h-row { font: 11.5px ui-monospace, Menlo, monospace; display: flex; flex-wrap: wrap; row-gap: 2px; }
 #hud .h-row u { text-decoration: none; white-space: nowrap; }
 #hud .h-row em { font-style: normal; color: #55657a; margin: 0 5px; }
 #hud .h-line { margin-top: 5px; display: flex; gap: 8px; align-items: baseline; }
@@ -167,3 +167,14 @@ kbd { font: 600 10.5px ui-monospace, Menlo, monospace; color: var(--dim); backgr
 .panel.diagram > .x { right: 98px; }
 .keys-head { padding-right: 34px; }
 #topbar .icon.on { color: #ffbf2e; }
+
+/* Stick position: pitch and roll as a dot in a box, rudder as a mark on a bar below. Push is up, as on a joystick seen from above. */
+#stick { position: absolute; left: 364px; bottom: 26px; width: 52px; height: 64px; pointer-events: auto; }
+#stick::before { content: ''; position: absolute; left: 0; top: 0; width: 50px; height: 50px; border-radius: 8px; background: rgba(0, 0, 0, .3);
+  border: 1px solid rgba(255, 255, 255, .12); box-sizing: border-box; }
+#stick i { position: absolute; left: 25px; top: 6px; width: 1px; height: 38px; background: rgba(255, 255, 255, .15); box-shadow: -19px 19px 0 0 transparent; }
+#stick i::after { content: ''; position: absolute; left: -19px; top: 19px; width: 38px; height: 1px; background: rgba(255, 255, 255, .15); }
+#stick b { position: absolute; left: 21px; top: 21px; width: 8px; height: 8px; border-radius: 50%; background: #e8f0ff; }
+#stick.off b { background: #7dd3ff; box-shadow: 0 0 6px #7dd3ff; }
+#stick::after { content: ''; position: absolute; left: 3px; top: 56px; width: 44px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .25); }
+#stick u { position: absolute; left: 23px; top: 54px; width: 4px; height: 7px; border-radius: 2px; background: #e8f0ff; z-index: 1; }

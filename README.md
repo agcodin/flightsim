@@ -30,6 +30,7 @@ Press H in the sim for the controls.
 - **Landing report:** about a second after touchdown the flight data line shows the sink rate, peak g and speed at touchdown, with a rating from Butter to Very hard.
 - **Pushback:** while parked, a strip at the bottom of the screen has buttons to open or close the doors and to push back with the tail left or right (Y and Shift+Y). You can also ask ATC for pushback.
 - **Models made in Blender:** the gate vehicles, jet bridges and control tower are built by `tools/blender/gse_models.py`, and the 737, A320 and widebody traffic airliners by `tools/blender/airliner.py`, all from scratch with no third-party licence. Each traffic airliner is one mesh, so it costs one draw call. Its body, belly, cheatlines, tail and engines carry marker vertex colours that a shader swaps for the airline's colours.
+- **Keyboard stick:** by default the arrow keys move the stick and it stays where you leave it, as in GeoFS. Enter or Num 5 centres it. A small box beside the flight data shows the stick and rudder position. Settings can switch back to a stick that springs to neutral. The stick rests centred while the autopilot flies, so it doesn't jump when the AP disconnects.
 - **Controls:** every key can be changed in the Controls panel. Click a key, press the new one, and it is saved in the browser. The flight data box has compact, full and off modes in Settings.
 - **Performance:** quality presets (Q) plus dynamic resolution that holds about 60 fps. Overpass responses are cached in the browser for 30 days (buildings for 90).
 

@@ -18,6 +18,11 @@ export class Controls {
   /** Steering or brake keys held this frame (cancels auto-taxi). */
   groundInput = false;
   onAction: (a: string) => void = () => {};
+  /**
+   * Keyboard stick mode. Hold: the arrow keys move the stick at a steady rate and it stays where it
+   * is left (centre it with the centre key). Spring: it returns to neutral when the keys are let go.
+   */
+  stickHold = true;
 
   constructor(public ac: AircraftDef, public bindings: KeyBindings) {
     this.setAircraft(ac);
@@ -50,6 +55,7 @@ export class Controls {
       case 'parkingBrake': this.parkingBrake = !this.parkingBrake; break;
       case 'speedbrake': this.speedbrake = this.speedbrake > 0 ? 0 : 1; break;
       case 'reverse': if (this.ac.kind === 'jet') this.reverse = !this.reverse; break;
+      case 'center': this.elevator = this.aileron = this.rudder = 0; break;
       default: this.onAction(a);
     }
   }
@@ -58,7 +64,8 @@ export class Controls {
 
   update(dt: number, fdm: FDM) {
     const K = this.keys, B = this.bindings, on = (id: string) => B.held(id, K);
-    // Keyboard: ramp toward full deflection while held, spring back when released.
+    // Keyboard: in hold mode a held key moves the stick and releasing it leaves it there; in spring
+    // mode the stick ramps toward a partial deflection and springs back when released.
     const pitchKey = (on('pitchUp') ? -1 : 0) + (on('pitchDown') ? 1 : 0);
     const rollKey = (on('rollRight') ? 1 : 0) + (on('rollLeft') ? -1 : 0);
     const yawKey = (on('yawRight') ? 1 : 0) + (on('yawLeft') ? -1 : 0);
@@ -66,8 +73,13 @@ export class Controls {
     this.pilotInput = !!(pitchKey || rollKey);
     this.groundInput = !!yawKey || on('brakes');
     this.throttleInput = thrUp || thrDn;
-    this.elevator = approach(this.elevator, pitchKey * 0.6, dt * (pitchKey ? 1.2 : 2.5));
-    this.aileron = approach(this.aileron, rollKey * 0.7, dt * (rollKey ? 1.5 : 3));
+    if (this.stickHold) {
+      this.elevator = clamp(this.elevator + pitchKey * dt * 0.5, -1, 1);
+      this.aileron = clamp(this.aileron + rollKey * dt * 0.6, -1, 1);
+    } else {
+      this.elevator = approach(this.elevator, pitchKey * 0.6, dt * (pitchKey ? 1.2 : 2.5));
+      this.aileron = approach(this.aileron, rollKey * 0.7, dt * (rollKey ? 1.5 : 3));
+    }
     this.rudder = approach(this.rudder, yawKey, dt * (yawKey ? 1.5 : 3));
     if (thrUp) this.throttle = clamp(this.throttle + dt * 0.4, 0, 1);
     if (thrDn) this.throttle = clamp(this.throttle - dt * 0.4, 0, 1);

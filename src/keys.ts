@@ -20,6 +20,7 @@ export const ACTIONS: ActionDef[] = [
   { id: 'yawRight', label: 'Rudder and nosewheel right', group: 'Flight', keys: ['KeyX'], hold: true },
   { id: 'throttleUp', label: 'Throttle up', group: 'Flight', keys: ['PageUp', 'Equal', 'NumpadAdd'], hold: true },
   { id: 'throttleDown', label: 'Throttle down', group: 'Flight', keys: ['PageDown', 'Minus', 'NumpadSubtract'], hold: true },
+  { id: 'center', label: 'Centre the stick and rudder', group: 'Flight', keys: ['Numpad5', 'Enter'] },
   { id: 'trimUp', label: 'Pitch trim up', group: 'Flight', keys: ['BracketLeft'], hold: true },
   { id: 'trimDown', label: 'Pitch trim down', group: 'Flight', keys: ['BracketRight'], hold: true },
   { id: 'brakes', label: 'Brakes (hold)', group: 'Flight', keys: ['KeyB', 'Space', 'Period'], hold: true },
