@@ -13,6 +13,7 @@ import { AirportDiagram } from './diagram';
 import type { TaxiRoute, TaxiTarget } from '../taxi';
 import type { Atc } from '../atc';
 import { ACTIONS, keyName, comboOf, type KeyBindings } from '../keys';
+import { CHALLENGES, bestScores, type Challenge, type Score } from '../challenges';
 
 export interface Placement {
   kind: 'runway' | 'gate' | 'air';
@@ -52,15 +53,17 @@ export interface App {
   bindings: KeyBindings;
   saveSession(): void;
   setAircraft(id: string): Promise<void>;
+  /** Starts a landing challenge; resolves to an error message, or null once it is flying. */
+  startChallenge(id: string): Promise<string | null>;
   placeAt(p: Placement): Promise<void>;
   settings: {
     quality: Quality; lights: 'auto' | 'on' | 'off'; buildings: boolean; traffic: boolean; labels: boolean;
     hour: number; camera: 'chase' | 'cockpit'; hud: 'compact' | 'full' | 'off'; weather: 'live' | 'clear';
-    volume: number; stickHold: boolean; turbulence: boolean;
+    volume: number; stickHold: boolean; turbulence: boolean; landingPath: boolean;
   };
 }
 
-type PanelName = 'aircraft' | 'location' | 'map' | 'taxi' | 'atc' | 'autopilot' | 'settings' | 'help';
+type PanelName = 'aircraft' | 'location' | 'challenges' | 'map' | 'taxi' | 'atc' | 'autopilot' | 'settings' | 'help';
 /** Panels that stay open alongside the others. */
 const FLOATING: PanelName[] = ['map', 'taxi', 'atc'];
 
@@ -92,7 +95,7 @@ export class TopBar {
     this.bar = h('nav', { id: 'topbar' });
     const brand = h('div', { class: 'brand' }, h('span', { class: 'logo' }, '✈'), 'FlightSim');
     this.bar.append(brand);
-    const items: [PanelName, string][] = [['aircraft', 'Aircraft'], ['location', 'Location'], ['map', 'Map'], ['taxi', 'Taxi'], ['atc', 'ATC'], ['autopilot', 'Autopilot'], ['settings', 'Settings'], ['help', 'Controls']];
+    const items: [PanelName, string][] = [['aircraft', 'Aircraft'], ['location', 'Location'], ['challenges', 'Challenges'], ['map', 'Map'], ['taxi', 'Taxi'], ['atc', 'ATC'], ['autopilot', 'Autopilot'], ['settings', 'Settings'], ['help', 'Controls']];
     for (const [name, label] of items) {
       const b = h('button', { class: 'tb', onclick: () => this.toggle(name) }, label);
       this.buttons.set(name, b);
@@ -105,6 +108,7 @@ export class TopBar {
     document.body.append(this.bar, this.busy);
     this.panels.set('aircraft', this.aircraftPanel());
     this.panels.set('location', this.locationPanel());
+    this.panels.set('challenges', this.challengesPanel());
     this.panels.set('map', this.mapPanel());
     this.panels.set('taxi', this.taxiPanel());
     this.panels.set('atc', this.atcPanel());
@@ -397,6 +401,51 @@ export class TopBar {
     return el;
   }
 
+  // ---------- Challenges ----------
+  private challengesPanel() {
+    const list = h('div', { class: 'ch-list' });
+    const msg = h('div', { class: 'dim ch-msg' });
+    const draw = () => {
+      const best = bestScores();
+      list.replaceChildren(...CHALLENGES.map((c) => {
+        const acName = this.app.aircraftList.find((a) => a.id === c.aircraft)?.name ?? c.aircraft;
+        const [dir, spd, gst] = c.wind;
+        const fly = h('button', { class: 'ch-fly', onclick: async () => {
+          fly.textContent = 'Loading…'; msg.textContent = '';
+          const err = await this.app.startChallenge(c.id);
+          fly.textContent = 'Fly';
+          if (err) msg.textContent = err; else this.closeAll();
+        } }, 'Fly');
+        return h('div', { class: 'ch' },
+          h('div', { class: 'ch-main' },
+            h('b', {}, c.name),
+            h('div', { class: 'dim' }, `${acName} · ${c.startNm} nm final · wind ${String(dir).padStart(3, '0')}° ${spd}${gst > spd ? 'G' + gst : ''} kt`),
+            h('div', { class: 'ch-blurb' }, c.blurb)),
+          h('div', { class: 'ch-side' }, h('span', { class: 'ch-best' }, best[c.id] != null ? `Best ${best[c.id]}` : 'Not flown'), fly));
+      }));
+    };
+    draw();
+    const panel = h('section', { class: 'panel', id: 'p-challenges' }, h('h3', {}, 'Landing challenges'),
+      h('div', { class: 'dim' }, 'Start on a short final with the gear and flaps out and land by hand. The touchdown is scored out of 1000 for sink rate, touchdown point, centreline and speed. Magenta gates show the glidepath.'),
+      msg, list);
+    panel.addEventListener('open', draw);
+    return panel;
+  }
+
+  /** Card in the middle of the screen with a challenge's score. */
+  showChallengeResult(c: Challenge, score: Score, newBest: boolean, retry: () => void) {
+    document.getElementById('ch-result')?.remove();
+    const close = () => card.remove();
+    const card = h('div', { id: 'ch-result' },
+      h('div', { class: 'chr-head' }, h('span', { class: 'dim' }, c.name), h('b', {}, score.verdict)),
+      h('div', { class: 'chr-total' }, String(score.total), h('small', {}, ' / 1000'), newBest && score.total > 0 ? h('span', { class: 'chr-best' }, 'New best') : ''),
+      h('div', { class: 'chr-parts' }, ...score.parts.map((p) => h('div', { class: 'chr-part' },
+        h('span', {}, p.label), h('span', { class: 'dim' }, p.value),
+        h('span', { class: 'chr-bar' }, h('i', { style: `width:${(p.points / p.max) * 100}%` })), h('b', {}, `${p.points}`)))),
+      h('div', { class: 'chr-btns' }, h('button', { onclick: () => { close(); retry(); } }, 'Try again'), h('button', { onclick: close }, 'Close')));
+    document.body.append(card);
+  }
+
   // ---------- Settings ----------
   private settingsPanel() {
     const s = this.app.settings;
@@ -433,6 +482,7 @@ export class TopBar {
       tog('3D buildings', () => s.buildings, (v) => (s.buildings = v)),
       tog('Traffic', () => s.traffic, (v) => (s.traffic = v)),
       tog('Traffic labels', () => s.labels, (v) => (s.labels = v)),
+      tog('Landing path gates', () => s.landingPath, (v) => (s.landingPath = v)),
       seg('Keyboard stick', [['hold', 'Stays put'], ['spring', 'Springs back']], () => (s.stickHold ? 'hold' : 'spring'), (v) => (s.stickHold = v === 'hold')),
       seg('Flight data', [['compact', 'Compact'], ['full', 'Full'], ['off', 'Off']], () => s.hud, (v) => (s.hud = v)),
       seg('Weather', [['live', 'Live METAR'], ['clear', 'Clear']], () => s.weather, (v) => (s.weather = v)),

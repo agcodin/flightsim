@@ -178,3 +178,30 @@ kbd { font: 600 10.5px ui-monospace, Menlo, monospace; color: var(--dim); backgr
 #stick.off b { background: #7dd3ff; box-shadow: 0 0 6px #7dd3ff; }
 #stick::after { content: ''; position: absolute; left: 3px; top: 56px; width: 44px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .25); }
 #stick u { position: absolute; left: 23px; top: 54px; width: 4px; height: 7px; border-radius: 2px; background: #e8f0ff; z-index: 1; }
+
+/* Landing challenges */
+#p-challenges .ch-msg { color: #ffb347; margin: 6px 0; }
+#p-challenges .ch-list { display: grid; gap: 8px; margin-top: 10px; }
+#p-challenges .ch { display: flex; gap: 10px; padding: 9px 10px; border-radius: 8px; background: rgba(255, 255, 255, .04); border: 1px solid var(--line); }
+#p-challenges .ch-main { flex: 1; display: grid; gap: 2px; font-size: 12.5px; }
+#p-challenges .ch-blurb { font-size: 12px; opacity: .85; }
+#p-challenges .ch-side { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 6px; }
+#p-challenges .ch-best { font-size: 11px; color: var(--dim); white-space: nowrap; }
+#p-challenges .ch-fly { background: var(--acc); color: #04121f; border: 0; border-radius: 6px; padding: 5px 14px; font-weight: 650; }
+#ch-result { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); width: 360px; z-index: 30; padding: 16px 18px;
+  background: rgba(14, 20, 30, .92); border: 1px solid rgba(255, 255, 255, .12); border-radius: 12px; color: #e8f0ff; font: 13px/1.4 -apple-system, system-ui, sans-serif;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .5); }
+#ch-result .dim { color: #8fa3bd; }
+#ch-result .chr-head { display: flex; justify-content: space-between; align-items: baseline; }
+#ch-result .chr-head b { font-size: 15px; }
+#ch-result .chr-total { font: 600 40px/1.1 ui-monospace, Menlo, monospace; margin: 8px 0 10px; display: flex; align-items: baseline; gap: 6px; }
+#ch-result .chr-total small { font-size: 14px; color: #8fa3bd; }
+#ch-result .chr-best { font: 600 11px -apple-system, system-ui, sans-serif; color: #04121f; background: #7dffa0; border-radius: 10px; padding: 2px 8px; margin-left: auto; }
+#ch-result .chr-parts { display: grid; gap: 6px; }
+#ch-result .chr-part { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; font-size: 12px; }
+#ch-result .chr-part .chr-bar { grid-column: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .1); overflow: hidden; align-self: center; }
+#ch-result .chr-part .chr-bar i { display: block; height: 100%; background: #7dd3ff; }
+#ch-result .chr-part b { font-family: ui-monospace, Menlo, monospace; }
+#ch-result .chr-btns { display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end; }
+#ch-result button { font: inherit; color: inherit; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .15); border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+#ch-result button:first-child { background: #7dd3ff; color: #04121f; border: 0; font-weight: 650; }

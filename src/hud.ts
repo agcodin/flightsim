@@ -9,7 +9,7 @@ export class Hud {
   /** Adds weight, fuel, performance and weather lines. */
   full = false;
   constructor(private el: HTMLElement) {}
-  update(ac: AircraftDef, fdm: FDM, c: Controls, eng: string, start: Placement, frames: number[], paused: boolean, q: QualityManager, world: string, wx = '', apLine = '', atcLine = '') {
+  update(ac: AircraftDef, fdm: FDM, c: Controls, eng: string, start: Placement, frames: number[], paused: boolean, q: QualityManager, world: string, wx = '', apLine = '', atcLine = '', simRate = 1) {
     const now = performance.now();
     if (now - this.t < 100) return; // 10 Hz is plenty for text
     this.t = now;
@@ -30,7 +30,7 @@ export class Hud {
     const engCls = eng.includes('OFF') ? 'warn' : eng.includes('RUN') && !/CRANK|START/.test(eng) ? 'good' : 'warn';
     const gearTxt = gear > 0.99 ? 'DOWN' : gear < 0.01 ? 'UP' : 'TRANSIT';
     const rows = [
-      `<div class="h-top"><b>${ac.name}</b><span>${start.airport} ${start.label}</span>${paused ? '<span class="warn">PAUSED</span>' : ''}</div>`,
+      `<div class="h-top"><b>${ac.name}</b><span>${start.airport} ${start.label}</span>${paused ? '<span class="warn">PAUSED</span>' : ''}${simRate > 1 ? `<span class="warn">SIM RATE ${simRate}x</span>` : ''}</div>`,
       `<div class="h-tiles">${[
         tile('IAS', ias.toFixed(0), `GS ${(g('velocities/vg-fps') * 0.5925).toFixed(0)} kt`, stall ? 'bad' : ''),
         tile('ALT', Math.round(alt).toLocaleString('en-US'), aglFt < 2500 ? `AGL ${aglFt.toFixed(0)}` : `M ${g('velocities/mach').toFixed(2)}`),

@@ -8,6 +8,7 @@ export interface Session {
   /** Keyboard stick stays where it is left (true) or springs back to neutral. */
   stickHold?: boolean;
   turbulence?: boolean;
+  landingPath?: boolean;
 }
 const KEY = 'flightsim.session';
 export function loadSession(): Session {

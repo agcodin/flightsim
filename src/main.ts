@@ -35,6 +35,8 @@ import { Sound } from './sound';
 import { LandingReport } from './landing';
 import { Callouts } from './callouts';
 import { Effects } from './effects';
+import { LandingPath } from './landingPath';
+import { CHALLENGES, ChallengeRun, challengeMetar, scoreTouchdown, saveScore } from './challenges';
 
 const FT = 0.3048;
 
@@ -160,7 +162,17 @@ async function main() {
   const landing = new LandingReport();
   const callouts = new Callouts();
   const effects = new Effects(scene);
+  const landingPath = new LandingPath(scene);
+  landingPath.enabled = session.landingPath ?? true;
+  /** The landing challenge being flown, if any. */
+  let run: ChallengeRun | null = null;
+  let startingChallenge = false;
+  const endChallenge = () => { if (!run) return; run = null; weather.force(null); ilsTuner.manual = null; };
   let mutedVol = 0;
+  /** Sim rate (time acceleration), as in MSFS: physics, AI traffic and the clock run this much faster. */
+  let simRate = 1;
+  const RATES = [1, 2, 4, 8];
+  const setRate = (r: number) => { simRate = r; viewer.clock.multiplier = r; taxiMsg = `Sim rate ${r}x`; taxiMsgT = 9; };
   let gearPos = fdm.get('gear/gear-pos-norm');
   const setTrafficAirport = (icao: string, runway?: string) =>
     runwayEnds(icao).then((ends) => traffic.setAirport(icao, ends, runway ?? longest(ends), { lat: place.lat, lon: place.lon }));
@@ -172,7 +184,7 @@ async function main() {
   const persist = () => saveSession({
     aircraft: ac.id, airport: place.airport, runway: place.kind === 'runway' ? place.label : '',
     lights: lights.settings.lights, buildings: buildings.enabled, traffic: traffic.enabled, hourOffset: session.hourOffset, weather: weather.mode,
-    callsign: atc.callsign, atcVoice: atc.voices.enabled, hud: session.hud, volume: sound.volume, stickHold: controls.stickHold, turbulence: weather.turbulence,
+    callsign: atc.callsign, atcVoice: atc.voices.enabled, hud: session.hud, volume: sound.volume, stickHold: controls.stickHold, turbulence: weather.turbulence, landingPath: landingPath.enabled,
   });
 
   const app: App = {
@@ -261,8 +273,60 @@ async function main() {
       paused = false;
       persist();
     },
+    async startChallenge(id) {
+      const c = CHALLENGES.find((x) => x.id === id);
+      if (!c) return 'Unknown challenge.';
+      const rwy = (await runwayEnds(c.airport)).find((r) => r.ident === c.runway);
+      if (!rwy) return `No runway ${c.runway} at ${c.airport} in the database.`;
+      startingChallenge = true;
+      try {
+        endChallenge();
+        await app.setAircraft(c.aircraft);
+        const kts = ac.vref + (ac.kind === 'piston' ? 10 : 5);
+        // Start far enough out that the autopilot can fly the glidepath for SETTLE seconds and hand
+        // over at the challenge distance.
+        const SETTLE = 25;
+        const startM = c.startNm * 1852 + SETTLE * kts * 0.5144;
+        const b = (rwy.heading + 180) * Math.PI / 180, R = 6371000;
+        const lat = rwy.lat + startM * Math.cos(b) / R * 180 / Math.PI;
+        const lon = rwy.lon + startM * Math.sin(b) / (R * Math.cos(rwy.lat * Math.PI / 180)) * 180 / Math.PI;
+        const glideFt = rwy.elevFt + (startM + 300) * Math.tan(3 * Math.PI / 180) / 0.3048;
+        const ils = { airport: c.airport, ident: c.runway, lat: rwy.lat, lon: rwy.lon, course: rwy.heading, lengthM: rwy.lengthM, elevFt: rwy.elevFt };
+        weather.force(challengeMetar(c, rwy.lat, rwy.lon, rwy.elevFt * 0.3048));
+        await app.placeAt({ kind: 'air', airport: c.airport, label: `Challenge: ${c.name}`, lat, lon, heading: rwy.heading, altFt: glideFt, kts });
+        ilsTuner.manual = ils; ap.ils = ils;
+        // The wind has to be set before the settle so the autopilot flies the approach in it.
+        weather.update(0, lat, lon, glideFt - rwy.elevFt, acLights.day);
+        ap.engage(true); ap.setAthr(true); ap.spd = kts; ap.armApproach();
+        let thr = 0.5;
+        const flaps = ac.flaps.length - 1;
+        fdm.placeOnApproach(lat, lon, rwy.heading, glideFt, kts, groundM, ac.flaps[flaps].norm, SETTLE, (tdt) => {
+          const t = ap.update(tdt, fdm.get('position/h-agl-ft') - ac.startAglFt);
+          if (t !== null) { thr = t; for (let e = 0; e < ac.engines; e++) fdm.set(`fcs/throttle-cmd-norm[${e}]`, t); }
+        });
+        // The settle leaves the pitch and thrust right but not always the line, so put it on the
+        // centreline at the challenge distance, on the glidepath, wings level, holding its crab.
+        const handM = c.startNm * 1852;
+        const track = Math.atan2(fdm.get('velocities/v-east-fps'), fdm.get('velocities/v-north-fps')) * 180 / Math.PI;
+        const crab = ((fdm.get('attitude/psi-deg') - track + 540) % 360) - 180;
+        fdm.reposition(rwy.lat + handM * Math.cos(b) / R * 180 / Math.PI,
+          rwy.lon + handM * Math.sin(b) / (R * Math.cos(rwy.lat * Math.PI / 180)) * 180 / Math.PI,
+          rwy.elevFt + (handM + 300) * Math.tan(3 * Math.PI / 180) / 0.3048, rwy.heading, Math.max(-15, Math.min(15, crab)));
+        // Hand over: the stick centred with the autopilot's pitch moved into the trim (every model
+        // sums the two), its thrust on the levers, gear down and landing flaps.
+        const pitch = fdm.get('fcs/elevator-cmd-norm') + fdm.get('fcs/pitch-trim-cmd-norm');
+        ap.disconnect(''); ap.setAthr(false);
+        Object.assign(controls, { elevator: 0, aileron: 0, rudder: 0, trim: Math.max(-1, Math.min(1, pitch)), throttle: thr,
+          gearDown: true, flapIndex: flaps, parkingBrake: false, speedbrake: 0, reverse: false });
+        engines.sync(ac);
+        run = new ChallengeRun(c, rwy.lengthM, rwy.widthM || 45, ac.vref);
+        taxiMsg = `${c.name}: you have control`; taxiMsgT = 4;
+        return null;
+      } finally { startingChallenge = false; }
+    },
     async placeAt(p) {
-      sound.reset(); landing.reset(); callouts.reset();
+      sound.reset(); landing.reset(); callouts.reset(); if (simRate !== 1) setRate(1);
+      if (!startingChallenge) endChallenge();
       place = p;
       taxi.set(null); taxiMsg = '';
       pushback.stop(fdm); pushWaiting = 0; services.releaseTug();
@@ -299,6 +363,7 @@ async function main() {
       get hud() { return hudEl.hidden ? 'off' : hud.full ? 'full' : 'compact'; },
       set hud(v) { hudEl.hidden = v === 'off'; hud.full = v === 'full'; session.hud = v; persist(); },
       get weather() { return weather.mode; }, set weather(v) { weather.setMode(v); persist(); },
+      get landingPath() { return landingPath.enabled; }, set landingPath(v) { landingPath.enabled = v; persist(); },
       get turbulence() { return weather.turbulence; }, set turbulence(v) { weather.turbulence = v; persist(); },
       get volume() { return sound.volume; }, set volume(v) { sound.volume = v; persist(); },
       get stickHold() { return controls.stickHold; }, set stickHold(v) { controls.stickHold = v; if (!v) controls.elevator = controls.aileron = 0; persist(); },
@@ -320,6 +385,8 @@ async function main() {
     switch (a) {
       case 'camera': cam.cycle(); break;
       case 'pause': paused = !paused; break;
+      case 'simFaster': setRate(RATES[Math.min(RATES.length - 1, RATES.indexOf(simRate) + 1)]); break;
+      case 'simSlower': setRate(RATES[Math.max(0, RATES.indexOf(simRate) - 1)]); break;
       case 'mute': if (sound.volume) { mutedVol = sound.volume; app.settings.volume = 0; } else app.settings.volume = mutedVol || 0.6; taxiMsg = sound.volume ? 'Sound on' : 'Sound off'; taxiMsgT = 9; break;
       case 'quality': quality.cycle(); break;
       case 'buildings': app.settings.buildings = !buildings.enabled; break;
@@ -376,6 +443,14 @@ async function main() {
       const report = landing.update(dt, [0, 1, 2].some((i) => fdm.get(`gear/unit[${i}]/WOW`) > 0), aglFt,
         -fdm.get('velocities/h-dot-fps'), fdm.get('accelerations/Nz'), fdm.get('velocities/vc-kts'));
       if (report) { taxiMsg = report; taxiMsgT = 0; }
+      if (run) {
+        const d = ap.ils === ilsTuner.manual ? ap.dev : null;
+        const td = d && run.update([1, 2].some((i) => fdm.get(`gear/unit[${i}]/WOW`) > 0), -fdm.get('velocities/h-dot-fps') * 60, d.alongM, d.crossM, fdm.get('velocities/vc-kts'));
+        if (td) {
+          const c = run.c, score = scoreTouchdown(td);
+          topbar.showChallengeResult(c, score, saveScore(c.id, score.total), () => app.startChallenge(c.id));
+        }
+      }
       sound.warnings(callouts.update(dt, {
         kind: ac.kind, airbus: ac.maker === 'Airbus', raFt: aglFt, vsFpm: fdm.get('velocities/h-dot-fps') * 60,
         ias: fdm.get('velocities/vc-kts'), vmo: ac.vmo, alphaDeg: fdm.get('aero/alpha-deg'), bankDeg: fdm.get('attitude/phi-deg'),
@@ -424,7 +499,7 @@ async function main() {
           controls.throttle = thr;
           for (let e = 0; e < ac.engines; e++) fdm.set(`fcs/throttle-cmd-norm[${e}]`, thr);
         }
-      });
+      }, simRate);
       // A diverged solution (seen once after a gate placement) would otherwise leave the sim broken.
       const agl = fdm.get('position/h-agl-ft');
       if (!Number.isFinite(agl) || agl > 2e5 || !Number.isFinite(fdm.get('velocities/vg-fps'))) {
@@ -458,7 +533,7 @@ async function main() {
       enginesOn: ac.kind === 'piston' ? fdm.get('propulsion/engine[0]/engine-rpm') > 400 : fdm.get('propulsion/engine[0]/n1') > 15,
     });
     lights.setSpots(acLights.spots());
-    traffic.update(paused ? 0 : dt, {
+    traffic.update(paused ? 0 : dt * simRate, {
       id: 'player', lat: fdm.get('position/lat-geod-deg'), lon: fdm.get('position/long-gc-deg'),
       alt: fdm.get('position/h-sl-ft') * FT, onGround,
     }, scene.camera.positionWC, acLights.day);
@@ -508,7 +583,7 @@ async function main() {
     frameTimes.push(dt * 1000);
     quality.frame(dt * 1000);
     if (frameTimes.length > 60) frameTimes.shift();
-    hud.update(ac, fdm, controls, engines.label, place, frameTimes, paused, quality, `${traffic.status}   buildings ${buildings.count}`, weather.metar && weather.mode === 'live' ? weather.metar.raw : 'clear skies (weather off)', apSummary(), atcSummary());
+    hud.update(ac, fdm, controls, engines.label, place, frameTimes, paused, quality, `${traffic.status}   buildings ${buildings.count}`, weather.metar && weather.mode === 'live' ? weather.metar.raw : 'clear skies (weather off)', apSummary(), atcSummary(), simRate);
     const gp = fdm.get('gear/gear-pos-norm');
     const avg = (p: string) => { let t = 0; for (let e = 0; e < ac.engines; e++) t += fdm.get(`propulsion/engine[${e}]/${p}`); return t / ac.engines; };
     sound.update(dt, {
@@ -519,6 +594,8 @@ async function main() {
       gearMoving: Math.abs(gp - gearPos) > 1e-4, reverse: controls.reverse, cockpit: cam.mode === 'cockpit', paused,
     });
     gearPos = gp;
+    const dev = ap.dev;
+    landingPath.update(ap.ils, dev?.alongM ?? 0, !!dev?.valid && dev.alongM < 0 && dev.distNm < 12 && Math.abs(dev.locDeg) < 15);
     stickEl.hidden = hudEl.hidden;
     // Sits just right of the flight data panel, whose width changes with its mode.
     if (!hudEl.hidden && (stickLayoutT -= dt) <= 0) { stickLayoutT = 0.5; stickEl.style.left = `${hudEl.offsetLeft + hudEl.offsetWidth + 8}px`; }

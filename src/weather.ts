@@ -79,7 +79,7 @@ export class Weather {
     this.fog.enabled = false;
   }
 
-  private visM() { return this.mode === 'live' && this.metar ? this.metar.visM : 30000; }
+  private visM() { return this.isLive && this.metar ? this.metar.visM : 30000; }
   /** Fog is lit like the sky: light grey by day, near black at night. */
   private fogColor() {
     const b = 0.06 + 0.68 * this.day;
@@ -89,7 +89,7 @@ export class Weather {
   /** Wind the aircraft feels at a height above ground, in knots and direction it blows from. */
   windAt(aglFt: number) {
     const m = this.metar;
-    if (this.mode !== 'live' || !m || m.wspd <= 0) return { dir: 0, kt: 0 };
+    if (!this.isLive || !m || m.wspd <= 0) return { dir: 0, kt: 0 };
     // Log profile near the ground (METAR wind is measured at 10 m), then a gentle increase and a
     // clockwise veer up to 3000 ft, where it reaches about 1.8x the surface wind.
     const h = Math.max(1, aglFt * 0.3048);
@@ -106,9 +106,9 @@ export class Weather {
     this.camAgl = cc.height - (this.metar?.elevM ?? 0);
     const now = performance.now();
     const moved = Math.hypot(lat - this.fetchedLat, (lon - this.fetchedLon) * Math.cos(lat * Math.PI / 180)) > 0.5;
-    if (!this.fetching && (now - this.fetchedAt > 10 * 60e3 || moved)) this.fetch(lat, lon);
+    if (!this.forced && !this.fetching && (now - this.fetchedAt > 10 * 60e3 || moved)) this.fetch(lat, lon);
 
-    const m = this.metar, live = this.mode === 'live' && m;
+    const m = this.metar, live = this.isLive && m;
     // Gusts: wander toward a new random target between the mean and the gust speed every few seconds.
     if ((this.gustT -= dt) <= 0) { this.gustT = 2 + Math.random() * 4; this.gustTarget = m && m.wgst > m.wspd ? Math.random() * (m.wgst - m.wspd) : 0; }
     this.gust += (this.gustTarget - this.gust) * Math.min(1, dt * 0.8);
@@ -168,7 +168,7 @@ export class Weather {
     for (const p of this.decks) this.scene.primitives.remove(p);
     this.decks = [];
     const m = this.metar;
-    if (this.mode !== 'live' || !m) return;
+    if (!this.isLive || !m) return;
     const ground = m.elevM;
     // Seeded by position so the same place shows the same clouds; must stay positive for the generator.
     let seed = (Math.abs(Math.floor(lat * 100) * 7919 + Math.floor(lon * 100) * 104729) % 2147483646) + 1;
@@ -198,4 +198,14 @@ export class Weather {
   }
 
   setMode(mode: 'live' | 'clear') { this.mode = mode; this.cloudCenter = null; }
+
+  /** Weather set by a landing challenge, applied whatever the mode; null goes back to live METARs. */
+  private forced: Metar | null = null;
+  private get isLive() { return this.mode === 'live' || !!this.forced; }
+  force(m: Metar | null) {
+    this.forced = m;
+    this.cloudCenter = null;
+    if (m) { this.metar = m; this.status = `challenge ${m.wdir ?? 'VRB'}°/${m.wspd}${m.wgst ? 'G' + m.wgst : ''} kt`; }
+    else this.fetchedAt = -1e9; // fetch the real METAR again
+  }
 }

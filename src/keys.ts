@@ -57,6 +57,8 @@ export const ACTIONS: ActionDef[] = [
   { id: 'traffic', label: 'Traffic on or off', group: 'View and sim', keys: ['KeyI'] },
   { id: 'labels', label: 'Traffic labels on or off', group: 'View and sim', keys: ['KeyK'] },
   { id: 'mute', label: 'Sound on or off', group: 'View and sim', keys: ['KeyS'] },
+  { id: 'simFaster', label: 'Sim rate faster (1x, 2x, 4x, 8x)', group: 'View and sim', keys: ['Quote'] },
+  { id: 'simSlower', label: 'Sim rate slower', group: 'View and sim', keys: ['Semicolon'] },
   { id: 'pause', label: 'Pause', group: 'View and sim', keys: ['KeyP'] },
   { id: 'reset', label: 'Reset to the start position', group: 'View and sim', keys: ['Shift+KeyR'] },
   { id: 'help', label: 'Key list overlay', group: 'View and sim', keys: ['KeyH'] },
