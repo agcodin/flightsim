@@ -25,7 +25,10 @@ Press H in the sim for the controls.
 - **Autopilot and ILS:** every runway in the database has an ILS. The autopilot flies heading, altitude, vertical speed, LOC and G/S, with autothrottle and autoland through flare and rollout.
 - **ATC:** ground, tower, departure and approach controllers speak their clearances (Web Speech). They pick the runway from the METAR wind, issue taxi routes, give vectors to the ILS, clear you to land and send you to a gate. Open the panel with the backtick key and answer with 1 to 6.
 - **Airport diagram:** press J for a diagram of the airport you are at, drawn from OSM, with taxiway names, hold lines, terminals and stands. Click a gate or a runway end and a route is drawn on the map and on the ground. Press U to let the aircraft taxi itself along it.
-- **Ground services:** terminals come from OSM, jet bridges swing out to dock with parked aircraft, and a tug, fuel truck, belt loader and baggage carts drive up at the gate. Ask ATC for pushback and the tug pushes you onto the taxilane.
+- **Ground services:** terminals come from OSM, jet bridges swing out to dock with parked aircraft, and a tug, fuel truck, belt loader and baggage carts drive up at the gate. AI aircraft get a tug when they push back. Control towers mapped in OSM are drawn at their real height.
+- **Pushback:** while parked, a strip at the bottom of the screen has buttons to open or close the doors and to push back with the tail left or right (Y and Shift+Y). You can also ask ATC for pushback.
+- **Models made in Blender:** the gate vehicles, jet bridges and control tower are built by `tools/blender/gse_models.py` from scratch, so they carry no third-party licence.
+- **Controls:** every key can be changed in the Controls panel. Click a key, press the new one, and it is saved in the browser. The flight data box has compact, full and off modes in Settings.
 - **Performance:** quality presets (Q) plus dynamic resolution that holds about 60 fps. Overpass responses are cached in the browser for 30 days (buildings for 90).
 
 The ADS-B and weather APIs don't send CORS headers, so `vite.config.ts` proxies them under `/api/*`. A production deploy needs the same proxy.
@@ -44,7 +47,8 @@ Open the app with `?profile` to record a 20-second JS profile into `window.__pro
 - `src/traffic/` holds the traffic code. `live.ts` handles ADS-B, `ai.ts` the AI ground and air traffic, and `renderer.ts` draws the models, lights and labels.
 - `src/autopilot.ts` has the autopilot and autoland. `src/atc.ts` runs the controllers.
 - `src/taxi.ts` plans taxi routes and drives auto taxi, `src/taxiLine.ts` draws the route on the ground, and `src/ui/diagram.ts` is the airport diagram.
-- `src/pushback.ts` drives the pushback. `src/jetbridges.ts` and `src/services.ts` hold the jet bridges and the gate vehicles.
+- `src/pushback.ts` drives the pushback. `src/jetbridges.ts`, `src/services.ts` and `src/towers.ts` hold the jet bridges, the gate vehicles and the control towers.
+- `src/keys.ts` lists every key action and stores the player's bindings.
 - `src/quality.ts` has the quality presets and dynamic resolution. `src/aircraftLights.ts` has the exterior lights and beams.
 - `src/lighting/airportLights.js` holds the airport lights, taxiway signs and street lights, ported from GeoFS Plus.
 - `public/fdm/` holds the JSBSim files. `public/models/<id>/` holds each aircraft's `model.gltf` and `cockpit.gltf`.
@@ -70,6 +74,12 @@ blender -b -P tools/decimate.py -- public/models/<id>/model.gltf public/models/t
 
 `tools/fetch_cockpits.sh` fetches and converts all four cockpits. The exteriors come from the same repos: 777
 `franck-vmd/Boeing-777-Flightgear`, 737 `YV3399/737-800YV`, A320 `legoboyvdlp/A320-family` and C172 `c172p-team/c172p`.
+
+Gate vehicles, jet bridges and the control tower (Blender 4.2 or newer):
+
+```bash
+blender -b --factory-startup -P tools/blender/gse_models.py
+```
 
 ## Credits and licences
 
