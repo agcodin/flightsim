@@ -24,6 +24,8 @@ export interface AircraftDef {
   flaps: { label: string; norm: number }[];
   /** Speeds in knots, shown in the aircraft picker and used by the HUD stall cue. */
   vr: number; vref: number;
+  /** Autoland flare gain, tuned with tools/aptest.ts (default 1). */
+  flareGain?: number;
   credit: string;
 }
 
@@ -63,7 +65,7 @@ export const AIRCRAFT: AircraftDef[] = [
       { kind: 'landing', at: [1.0, -3.2, -0.8], dir: [1, -0.02, -0.035], range: 600, half: 11 },
       { kind: 'taxi', at: [15.5, 0, -1.9], dir: [1, 0, -0.09], range: 140, half: 24 },
     ],
-    flaps: jetFlaps([0, 1, 2, 5, 10, 15, 25, 30, 40], 40), vr: 145, vref: 140,
+    flaps: jetFlaps([0, 1, 2, 5, 10, 15, 25, 30, 40], 40), vr: 145, vref: 140, flareGain: 2,
     credit: 'Model: FlightGear 737-800YV (GPL-2.0). Flight model: JSBSim 737.',
   },
   {
@@ -99,7 +101,7 @@ export const AIRCRAFT: AircraftDef[] = [
       { kind: 'taxi', at: [0.45, 2.6, 0.4], dir: [1, 0, -0.09], range: 90, half: 26 },
     ],
     flaps: [{ label: '0', norm: 0 }, { label: '10', norm: 1 / 3 }, { label: '20', norm: 2 / 3 }, { label: '30', norm: 1 }],
-    vr: 55, vref: 65,
+    vr: 55, vref: 65, flareGain: 2,
     credit: 'Model: FlightGear c172p-team (GPL-2.0). Flight model: JSBSim c172p.',
   },
 ];

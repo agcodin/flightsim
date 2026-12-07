@@ -37,7 +37,7 @@ s('propulsion/starter_cmd', 0);
 console.log('flaps', g('fcs/flap-pos-norm').toFixed(2));
 const to180 = (+windKt) ? (course + 180 + 30) : 0; // wind from 30° right of the nose of the runway
 const ap = new Autopilot({ get: g, set: s });
-ap.setKind(ac.kind); ap.ils = ils;
+ap.setKind(ac.kind, ac.flareGain); ap.ils = ils;
 ap.engage(true); ap.hdg = Math.round(course - 30 * Math.sign(+offNm || 1)); ap.alt = +altFt; ap.setAthr(true); ap.spd = ac.vref + 5; ap.armApproach();
 let lastLat = '', lastVert = '';
 for (let t = 0; t < 900; t += 1 / 30) {

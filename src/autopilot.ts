@@ -33,7 +33,9 @@ export class Autopilot {
 
   constructor(private sim: SimIO) {}
 
-  setKind(kind: 'jet' | 'piston') { this.kind = kind; }
+  /** Extra sink-rate loop gain in the flare; each airframe needs its own (see AircraftDef.flareGain). */
+  private flareGain = 1;
+  setKind(kind: 'jet' | 'piston', flareGain = 1) { this.kind = kind; this.flareGain = flareGain; }
 
   engage(on = !this.engaged) {
     const s = this.sim;
@@ -150,9 +152,12 @@ export class Autopilot {
       } else if (vsCmd !== null) {
         // Outer loop: vertical speed to pitch attitude (PI). Inner loop: pitch attitude to elevator.
         const err = vsCmd - vs;
-        this.pitchCmd = clamp(this.pitchCmd + err * G.vsI * dt, -10, 15);
+        // Some airframes need a tighter sink-rate loop in the flare: with the thrust at idle the
+        // speed bleeds off, and the normal gains let them settle onto the runway at 400+ fpm.
+        const fl = this.vert === 'FLARE' ? this.flareGain : 1;
+        this.pitchCmd = clamp(this.pitchCmd + err * G.vsI * fl * dt, -10, 15);
         const theta = s.get('attitude/theta-deg');
-        const tgt = clamp(this.pitchCmd + err * G.vsToPitch, -12, 18);
+        const tgt = clamp(this.pitchCmd + err * G.vsToPitch * fl, -12, 18);
         const q = s.get('velocities/q-rad_sec') * 57.3;
         this.pitchI = clamp(this.pitchI + (tgt - theta) * G.pitchI * dt, -0.6, 0.6);
         // JSBSim: positive elevator is nose down.
