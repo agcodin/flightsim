@@ -1,5 +1,6 @@
 // Combines live ADS-B and AI traffic and hands both to the renderer.
 import * as Cesium from 'cesium';
+import { API } from '../asset';
 import { LiveTraffic } from './live';
 import { AITraffic, type RunwayEnd, type OtherAircraft } from './ai';
 import { TrafficRenderer } from './renderer';
@@ -42,10 +43,10 @@ export class TrafficManager {
 
   /** Altimeter from the METAR turns ADS-B pressure altitude into height above sea level. */
   private async refreshMetar() {
-    if (performance.now() < this.metarAt) return;
+    if (!API || performance.now() < this.metarAt) return;
     this.metarAt = performance.now() + 10 * 60000;
     try {
-      const [m] = await fetch(`/api/awc/api/data/metar?ids=${this.airport}&format=json`).then((r) => r.json());
+      const [m] = await fetch(`${API}/awc/api/data/metar?ids=${this.airport}&format=json`).then((r) => r.json());
       if (m?.altim) this.live.qnhFt = (m.altim - 1013.25) * 27.3;
       this.metar = m?.rawOb ?? '';
     } catch { this.metarAt = performance.now() + 60000; }

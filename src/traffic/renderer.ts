@@ -1,18 +1,20 @@
 // Draws traffic: one low-poly model per aircraft (nearest MAX_DRAWN only), nav/beacon/strobe
 // lights from a shared billboard collection, and optional callsign labels.
 import * as Cesium from 'cesium';
+import { asset } from '../asset';
 import type { Traffic } from './types';
 import { liveryShader } from './livery';
 
 const MAX_DRAWN = 80;
 const MAX_RANGE = 45000;
 const LABEL_RANGE = 12000;
+const GROUND_LABEL_RANGE = 600; // parked aircraft stand so close that their labels overlap from further away
 // Traffic models, all normalized to one frame (74.667 m long, nose at x 30.863, wheels 5.74 m down),
 // so placement and scale work the same for every type. The airliners come from tools/blender/airliner.py,
 // the GA model from tools/decimate.py.
 type Shape = 'wide' | 'b737' | 'a320' | 'ga';
 const MODEL_URL: Record<Shape, string> = {
-  wide: '/models/traffic/airliner.glb', b737: '/models/traffic/b737.glb', a320: '/models/traffic/a320.glb', ga: '/models/traffic/ga.glb',
+  wide: asset('models/traffic/airliner.glb'), b737: asset('models/traffic/b737.glb'), a320: asset('models/traffic/a320.glb'), ga: asset('models/traffic/ga.glb'),
 };
 export function shapeFor(type: string, scale: number): Shape {
   const t = type.toUpperCase();
@@ -112,7 +114,7 @@ export class TrafficRenderer {
         b.show = t.opacity > 0.3 && (isBeacon ? flash : i === 3 ? (isStrobe ? now % 1300 < 60 : true) : true);
         b.color = Cesium.Color.WHITE.withAlpha(isBeacon || (i === 3 && isStrobe) ? 1 : steady);
       });
-      dr.label.show = this.showLabels && d < LABEL_RANGE && t.opacity > 0.5;
+      dr.label.show = this.showLabels && d < (t.onGround ? GROUND_LABEL_RANGE : LABEL_RANGE) && t.opacity > 0.5;
       if (dr.label.show) {
         dr.label.position = this.pos;
         const agl = t.onGround ? '' : ` ${Math.round(t.alt / 0.3048 / 100) * 100}ft`;

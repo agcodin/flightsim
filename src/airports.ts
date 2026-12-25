@@ -1,12 +1,14 @@
 // Runway lookup from the OurAirports-derived table in public/data/runways.json.
 
+import { asset } from './asset';
+
 // [leIdent, leLat, leLon, leElevFt, leDispFt, heIdent, heLat, heLon, heElevFt, heDispFt, lengthFt, widthFt]
 type RunwayRow = [string, number, number, number, number, string, number, number, number, number, number, number];
 type Db = Record<string, { name: string; iata?: string; city?: string; rwy: RunwayRow[] }>;
 
 let db: Db | null = null;
 export async function loadRunways() {
-  db ??= await fetch('/data/runways.json').then((r) => r.json());
+  db ??= await fetch(asset('data/runways.json')).then((r) => r.json());
   return db!;
 }
 

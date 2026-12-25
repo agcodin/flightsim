@@ -1,6 +1,7 @@
 // Runs JSBSim (compiled to WebAssembly) at a fixed rate, decoupled from the render loop.
 
 import type { AircraftDef } from './aircraft';
+import { asset } from './asset';
 
 export interface JSBSim {
   delete(): void;
@@ -28,11 +29,11 @@ export class FDM {
   async load(ac: AircraftDef) {
     if (!this.M) {
       const { default: create } = await import('./wasm/jsbsim.mjs');
-      this.M = await create({ locateFile: (f: string) => '/wasm/' + f, print: () => {}, printErr: console.warn });
+      this.M = await create({ locateFile: (f: string) => asset('wasm/' + f), print: () => {}, printErr: console.warn });
     }
     const M = this.M;
     const todo = ac.files.filter((f) => !this.written.has(f));
-    const texts = await Promise.all(todo.map((f) => fetch('/fdm/' + f).then((r) => r.text())));
+    const texts = await Promise.all(todo.map((f) => fetch(asset('fdm/' + f)).then((r) => r.text())));
     todo.forEach((f, i) => {
       M.FS.mkdirTree('/jsb/' + f.slice(0, f.lastIndexOf('/')));
       M.FS.writeFile('/jsb/' + f, texts[i]);

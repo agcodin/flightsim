@@ -7,3 +7,4 @@ export function startAirportLights(o: {
   settings: LightSettings; refresh: () => void; readonly night: number;
   setSpots(list: { pos: Cesium.Cartesian3; dir: Cesium.Cartesian3; range: number; cosHalf: number; color: [number, number, number] }[]): void;
 };
+export function lightQueries(lat: number, lon: number): { airport: string; roads: string };

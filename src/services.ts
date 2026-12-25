@@ -2,6 +2,7 @@
 // hose to the wing, a belt loader at the forward hold and a baggage tractor with carts. Simple
 // models built in Blender that drive in when the doors open and drive away when they close.
 import * as Cesium from 'cesium';
+import { asset } from './asset';
 
 const D2R = Math.PI / 180, R = 6378137;
 type V3 = [number, number, number];
@@ -12,7 +13,7 @@ const cyl = new Cesium.CylinderGeometry({ length: 1, topRadius: 0.5, bottomRadiu
 
 /** Vehicle models (tools/blender/gse_models.py) in a local frame: x forward, y left, z up, metres. */
 interface ModelPart { url: string; at: V3; pitch?: number }
-const M = (name: string, at: V3 = [0, 0, 0]): ModelPart => ({ url: `/models/gse/${name}.glb`, at });
+const M = (name: string, at: V3 = [0, 0, 0]): ModelPart => ({ url: asset(`models/gse/${name}.glb`), at });
 const TUG = [M('tug')], FUEL = [M('fuel_truck')], BELT = [M('belt_loader'), M('belt', [1, 0, 1.6])], TRACTOR = [M('tractor')], CART = [M('cart')];
 
 /** Per aircraft: nose gear ahead of the reference point, fuselage half-width, wing fuel point (fwd, right), forward hold (fwd), hold sill height. */

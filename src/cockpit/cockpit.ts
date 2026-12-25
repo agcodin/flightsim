@@ -1,6 +1,7 @@
 // 3D cockpit: the flight deck model with moving controls, plus our glass displays on its screens.
 // Only loaded and drawn in the cockpit camera.
 import * as Cesium from 'cesium';
+import { asset } from '../asset';
 import { NodeAnimator, type Anim } from '../anim';
 import { drawPFD, drawND, drawEICAS, drawMFD, type FlightData } from './displays';
 
@@ -31,11 +32,11 @@ export class Cockpit {
   /** Loads on first use. Aircraft without a converted cockpit just keep the exterior view. */
   ensure() {
     this.loading ??= (async () => {
-      const r = await fetch(`/models/${this.id}/cockpit.json`);
+      const r = await fetch(asset(`models/${this.id}/cockpit.json`));
       if (!r.ok || !(r.headers.get('content-type') ?? '').includes('json')) return;
       const j = await r.json();
       this.animator = new NodeAnimator(j.animations as Anim[]); this.screens = j.screens;
-      const model = await Cesium.Model.fromGltfAsync({ url: `/models/${this.id}/cockpit.gltf`, scene: this.scene, backFaceCulling: false });
+      const model = await Cesium.Model.fromGltfAsync({ url: asset(`models/${this.id}/cockpit.gltf`), scene: this.scene, backFaceCulling: false });
       model.show = this.visible;
       this.model = this.scene.primitives.add(model);
       this.buildScreens();

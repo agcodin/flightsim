@@ -2,9 +2,23 @@
 // Ported from the GeoFS Plus Safari extension; GeoFS hooks replaced by the options below.
 // @ts-nocheck
 import { overpass } from '../osm';
+
+const FETCH_RADIUS = 8000;     // m around the aircraft
+
+/** Overpass queries for an airport's lights and the lit roads around a position. */
+export function lightQueries(lat, lon) {
+  // Snap the query centre to a ~1 km grid so nearby starts reuse the same cached response.
+  const qlat = Math.round(lat * 100) / 100, qlon = Math.round(lon * 100) / 100;
+  const around = `(around:${FETCH_RADIUS},${qlat.toFixed(2)},${qlon.toFixed(2)})`;
+  return {
+    airport: `[out:json][timeout:30];way["aeroway"~"^(taxiway|runway|apron)$"]${around};out geom;`,
+    // Street lights: lit through roads only (no tunnels, nothing tagged lit=no).
+    roads: `[out:json][timeout:30];way["highway"~"^(motorway|trunk|primary|secondary|tertiary)(_link)?$"]["tunnel"!="yes"]["lit"!="no"]${around};out geom;`,
+  };
+}
+
 export function startAirportLights({ viewer: v, Cesium, getLLA, getGroundElevation, settings = {} }) {
   const S = { signs: true, lights: 'auto', groundLight: true, roads: true, ...settings };
-  const FETCH_RADIUS = 8000;     // m around the aircraft
   const REFETCH_DISTANCE = 5000; // m moved before pulling a new area
   const MAX_FETCH_ALT = 6000;    // m, no point loading airports from cruise
   const R = 6378137;
@@ -92,13 +106,8 @@ export function startAirportLights({ viewer: v, Cesium, getLLA, getGroundElevati
     if (alt > MAX_FETCH_ALT) return;
     if (lastCenter && distM(lat, lon, lastCenter[0], lastCenter[1]) < REFETCH_DISTANCE) return;
     fetching = true;
-    // Snap the query centre to a ~1 km grid so nearby starts reuse the same cached response.
-    const qlat = Math.round(lat * 100) / 100, qlon = Math.round(lon * 100) / 100;
-    const around = `(around:${FETCH_RADIUS},${qlat.toFixed(2)},${qlon.toFixed(2)})`;
-    const q = `[out:json][timeout:30];way["aeroway"~"^(taxiway|runway|apron)$"]${around};out geom;`;
-    // Street lights: lit through roads only (no tunnels, nothing tagged lit=no). Fetched in
-    // parallel; if it fails the airport still builds without them.
-    const rq = `[out:json][timeout:30];way["highway"~"^(motorway|trunk|primary|secondary|tertiary)(_link)?$"]["tunnel"!="yes"]["lit"!="no"]${around};out geom;`;
+    // The roads are fetched in parallel; if they fail the airport still builds without them.
+    const { airport: q, roads: rq } = lightQueries(lat, lon);
     // Airport first: Overpass requests are queued, and the runway lights matter more than streets.
     const airportReq = overpass(q);
     const roadsReq = S.roads ? overpass(rq).catch((e) => { log('road data failed', e); return null; }) : Promise.resolve(null);

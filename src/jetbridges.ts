@@ -2,6 +2,7 @@
 // and AI), and retract when the doors close. Bridges come from OSM aeroway=jet_bridge where mapped,
 // otherwise one is generated from the terminal wall nearest each stand.
 import * as Cesium from 'cesium';
+import { asset } from './asset';
 import type { AirportDecor, Stand } from './airportData';
 
 const D2R = Math.PI / 180, R = 6378137;
@@ -28,7 +29,7 @@ const move = (lat: number, lon: number, b: number, m: number): [number, number] 
 const wrap180 = (d: number) => ((d % 360) + 540) % 360 - 180;
 
 // Parts built in Blender (tools/blender/gse_models.py).
-const PART_URLS = ['jb_tunnel_a', 'jb_tunnel_b', 'jb_rotunda', 'jb_posts', 'jb_bogie', 'jb_cab'].map((n) => `/models/gse/${n}.glb`);
+const PART_URLS = ['jb_tunnel_a', 'jb_tunnel_b', 'jb_rotunda', 'jb_posts', 'jb_bogie', 'jb_cab'].map((n) => asset(`models/gse/${n}.glb`));
 const BOGIE_TOP = 1.2;
 
 export class JetBridges {

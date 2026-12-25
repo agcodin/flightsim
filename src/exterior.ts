@@ -1,6 +1,7 @@
 // Exterior model animation: control surfaces, flaps, slats, spoilers, gear, reversers, doors
 // and spinning fans/wheels, mapped from the sim to each FlightGear model's own properties.
 import * as Cesium from 'cesium';
+import { asset } from './asset';
 import { NodeAnimator, type Anim } from './anim';
 import type { FDM } from './fdm';
 import type { Controls } from './controls';
@@ -22,7 +23,7 @@ export class Exterior {
   state: ExteriorState = { doors: false, cargo: false };
 
   constructor(id: string) {
-    fetch(`/models/${id}/model.json`)
+    fetch(asset(`models/${id}/model.json`))
       .then((r) => (r.ok && (r.headers.get('content-type') ?? '').includes('json') ? r.json() : null))
       .then((j) => {
         if (!j) return;

@@ -1,5 +1,6 @@
 // Real flights from ADS-B (adsb.lol, adsb.fi fallback), dead-reckoned between reports and
 // blended toward each new report so positions never jump.
+import { API } from '../asset';
 import { Traffic, KT, FT, move, toEN, angleDiff, scaleFor, rad, deg } from './types';
 import type { TerrainCache } from './terrainCache';
 
@@ -22,13 +23,14 @@ export class LiveTraffic {
   constructor(private terrain: TerrainCache) {}
 
   async poll(lat: number, lon: number) {
+    if (!API) { this.status = 'no ADS-B proxy'; return; }
     if (this.polling || performance.now() < this.nextPoll) return;
     this.polling = true;
     this.nextPoll = performance.now() + POLL_MS;
     try {
       let list: any[] | null = null;
-      for (const url of [`/api/adsb/v2/point/${lat.toFixed(3)}/${lon.toFixed(3)}/${RADIUS_NM}`,
-                         `/api/adsbfi/api/v2/lat/${lat.toFixed(3)}/lon/${lon.toFixed(3)}/dist/${RADIUS_NM}`]) {
+      for (const url of [`${API}/adsb/v2/point/${lat.toFixed(3)}/${lon.toFixed(3)}/${RADIUS_NM}`,
+                         `${API}/adsbfi/api/v2/lat/${lat.toFixed(3)}/lon/${lon.toFixed(3)}/dist/${RADIUS_NM}`]) {
         try {
           const r = await fetch(url);
           if (!r.ok) continue;

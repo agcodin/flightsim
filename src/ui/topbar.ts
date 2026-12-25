@@ -6,6 +6,7 @@ import type { Metar } from '../weather';
 import type { Autopilot } from '../autopilot';
 import type { IlsTuner } from '../nav';
 import type { Quality } from '../quality';
+import { API } from '../asset';
 import { airportIndex, runwayStart, type AirportInfo } from '../airports';
 import { airportLayout } from '../airportData';
 import { NavMap } from './map';
@@ -465,7 +466,7 @@ export class TopBar {
     };
     hour.value = String(s.hour); showHour();
     const metarLine = h('div', { class: 'set dim metar' });
-    const showMetar = () => { metarLine.textContent = this.app.metar()?.raw ?? 'No METAR yet'; };
+    const showMetar = () => { metarLine.textContent = this.app.metar()?.raw ?? (API ? 'No METAR yet' : 'Live weather and live traffic need the proxy in vite.config.ts, which this site does not have.'); };
     showMetar(); setInterval(showMetar, 5000);
     hour.addEventListener('input', () => { s.hour = +hour.value; showHour(); });
     const vol = h('input', { type: 'range', min: 0, max: 100, step: 5 }) as HTMLInputElement;

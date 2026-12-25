@@ -4,6 +4,7 @@
 // come from OpenStreetMap through Overpass. Each tile becomes one mesh and one draw call, with
 // windows drawn by the shader.
 import * as Cesium from 'cesium';
+import { asset } from './asset';
 import { overpass } from './osm';
 
 const TILE_DEG = 0.025;          // ~2.8 km north-south
@@ -41,11 +42,20 @@ function heightOf(tags: Record<string, string>) {
 type Way = { id: number; tags: Record<string, string>; geometry: { lat: number; lon: number }[] };
 
 // Prebuilt Overture tiles: index.json lists them, each <i>_<j>.bin is decoded as in the tool's notes.
-let prebuilt: Promise<{ classes: string[]; tiles: Record<string, number> } | null> | null = null;
-const prebuiltIndex = () => prebuilt ??= fetch('/data/buildings/index.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+// data/demo is the part in git (tools/demo_data.ts), data/buildings the full set each clone builds.
+type TileIndex = { classes: string[]; tiles: Record<string, number> };
+const indexes = new Map<string, Promise<TileIndex | null>>();
+async function findPrebuilt(key: string) {
+  for (const dir of ['data/demo/buildings', 'data/buildings']) {
+    if (!indexes.has(dir)) indexes.set(dir, fetch(asset(`${dir}/index.json`)).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+    const index = await indexes.get(dir)!;
+    if (index?.tiles[key] !== undefined) return { dir, classes: index.classes, empty: !index.tiles[key] };
+  }
+  return null;
+}
 
-async function loadPrebuilt(i: number, j: number, classes: string[], tlat: number, tlon: number): Promise<Way[]> {
-  const r = await fetch(`/data/buildings/${i}_${j}.bin`);
+async function loadPrebuilt(dir: string, i: number, j: number, classes: string[], tlat: number, tlon: number): Promise<Way[]> {
+  const r = await fetch(asset(`${dir}/${i}_${j}.bin`));
   if (!r.ok) throw new Error(`tile ${i}_${j}: HTTP ${r.status}`);
   const v = new DataView(await r.arrayBuffer());
   const mLon = 111320 * Math.cos(tlat * Math.PI / 180);
@@ -66,7 +76,9 @@ async function loadPrebuilt(i: number, j: number, classes: string[], tlat: numbe
   return out;
 }
 
-interface Tile { key: string; lat: number; lon: number; prim?: Cesium.Primitive; loading: boolean; failedAt?: number }
+interface Tile { key: string; lat: number; lon: number; prim?: Cesium.Primitive; loading: boolean; failedAt?: number;
+  /** Nothing to draw here. Without this the tile would stay the nearest unloaded one and block the rest. */
+  empty?: boolean }
 
 export class Buildings {
   enabled = true;
@@ -102,7 +114,7 @@ export class Buildings {
     for (let i = i0 - span; i <= i0 + span; i++) for (let j = j0 - span; j <= j0 + span; j++) {
       const key = i + ',' + j;
       const t = this.tiles.get(key) ?? { key, lat: (i + 0.5) * TILE_DEG, lon: (j + 0.5) * TILE_DEG, loading: false };
-      if (t.prim || t.loading || (t.failedAt && performance.now() - t.failedAt < 60000)) continue;
+      if (t.prim || t.loading || t.empty || (t.failedAt && performance.now() - t.failedAt < 60000)) continue;
       const d = dist(t);
       if (d < LOAD_RADIUS && d < bestD) { best = t; bestD = d; }
     }
@@ -113,9 +125,10 @@ export class Buildings {
     this.tiles.set(t.key, t);
     t.loading = true; this.busy = true;
     try {
-      const index = await prebuiltIndex();
-      const ways = index?.tiles[t.key] !== undefined
-        ? this.withoutTowers(await loadPrebuilt(i, j, index.classes, t.lat, t.lon))
+      const src = await findPrebuilt(t.key);
+      if (src?.empty) { t.empty = true; return; }
+      const ways = src
+        ? this.withoutTowers(await loadPrebuilt(src.dir, i, j, src.classes, t.lat, t.lon))
         : await this.fromOverpass(i, j);
       if (!this.tiles.has(t.key)) return; // unloaded while fetching
       // Ground height under each footprint, from terrain at a fixed detail level so it costs a few tiles.
@@ -136,7 +149,8 @@ export class Buildings {
         const { h, minH } = heightOf(wy.tags);
         if (mesh.building(pts, base, minH, h, PALETTE[wy.id % PALETTE.length], styleOf(wy.tags, h), (wy.id % 997) * 7.31)) built++;
       });
-      if (!built || !this.tiles.has(t.key)) return;
+      if (!built) { t.empty = true; return; }
+      if (!this.tiles.has(t.key)) return;
       const prim = new Cesium.Primitive({
         geometryInstances: new Cesium.GeometryInstance({ geometry: mesh.geometry() }),
         appearance: buildingAppearance(), modelMatrix: frame,

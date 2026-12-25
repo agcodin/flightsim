@@ -1,6 +1,7 @@
 // Live weather from the nearest METAR: wind (with gusts and a height profile), temperature and
 // pressure go into JSBSim; visibility becomes distance fog and cloud layers are drawn around the aircraft.
 import * as Cesium from 'cesium';
+import { API } from './asset';
 import type { FDM } from './fdm';
 
 export interface CloudLayer { cover: 'FEW' | 'SCT' | 'BKN' | 'OVC' | 'OVX'; baseFt: number }
@@ -35,7 +36,7 @@ export class Weather {
   /** Severity index in use: 0 none, 1 light to 4 moderate-severe. */
   severity = 0;
   metar: Metar | null = null;
-  status = 'weather: waiting';
+  status = API ? 'weather: waiting' : 'weather: no proxy';
   private fetchedAt = -1e9; private fetchedLat = 0; private fetchedLon = 0; private fetching = false;
   private gust = 0; private gustTarget = 0; private gustT = 0;
   private clouds: Cesium.CloudCollection;
@@ -106,7 +107,7 @@ export class Weather {
     this.camAgl = cc.height - (this.metar?.elevM ?? 0);
     const now = performance.now();
     const moved = Math.hypot(lat - this.fetchedLat, (lon - this.fetchedLon) * Math.cos(lat * Math.PI / 180)) > 0.5;
-    if (!this.forced && !this.fetching && (now - this.fetchedAt > 10 * 60e3 || moved)) this.fetch(lat, lon);
+    if (API && !this.forced && !this.fetching && (now - this.fetchedAt > 10 * 60e3 || moved)) this.fetch(lat, lon);
 
     const m = this.metar, live = this.isLive && m;
     // Gusts: wander toward a new random target between the mean and the gust speed every few seconds.
@@ -146,7 +147,7 @@ export class Weather {
     this.fetchedLat = lat; this.fetchedLon = lon;
     try {
       const d = 1.2;
-      const list: any[] = await fetch(`/api/awc/api/data/metar?bbox=${(lat - d).toFixed(2)},${(lon - d).toFixed(2)},${(lat + d).toFixed(2)},${(lon + d).toFixed(2)}&format=json`).then((r) => r.json());
+      const list: any[] = await fetch(`${API}/awc/api/data/metar?bbox=${(lat - d).toFixed(2)},${(lon - d).toFixed(2)},${(lat + d).toFixed(2)},${(lon + d).toFixed(2)}&format=json`).then((r) => r.json());
       const near = list.map(parse).filter((x): x is Metar => !!x && !!x.raw)
         .sort((a, b) => Math.hypot(a.lat - lat, a.lon - lon) - Math.hypot(b.lat - lat, b.lon - lon))[0];
       if (near) { this.metar = near; this.cloudCenter = null; }
