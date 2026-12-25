@@ -6,6 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node tools/test.mjs",
     "fdm": ".venv/bin/python tools/make_fdm.py",
     "wasm": "sh wasm/build.sh",
     "testflight": "node tools/testflight.mjs"
@@ -17,6 +19,7 @@
   "devDependencies": {
     "@types/leaflet": "^1.9.23",
     "sirv": "^3.0.2",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vite": "^8.4.1"
   }

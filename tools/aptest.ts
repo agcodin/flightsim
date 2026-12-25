@@ -1,4 +1,5 @@
 // Headless autopilot test: intercept the localizer, capture the glideslope and autoland.
+// Exits with 1 unless it lands on the runway at under 400 fpm and stops near the centreline.
 // usage: npx tsx tools/aptest.ts [model] [airport] [runway] [offsetNm] [startNm] [altFt] [windKt]
 import fs from 'node:fs';
 import { loadSim } from './jsbsim-node.mjs';
@@ -43,7 +44,7 @@ const ap = new Autopilot({ get: g, set: s });
 const landing = new LandingReport();
 ap.setKind(ac.kind, ac.flare); ap.ils = ils;
 ap.engage(true); ap.hdg = Math.round(course - 30 * Math.sign(+offNm || 1)); ap.alt = +altFt; ap.setAthr(true); ap.spd = ac.vref + 5; ap.armApproach();
-let lastLat = '', lastVert = '';
+let lastLat = '', lastVert = '', touchdownFpm = Infinity, touchdownM = NaN;
 for (let t = 0; t < 900; t += 1 / 30) {
   if (+windKt) { const dir = (course - 30 * Math.sign(+offNm || 1) + 360) % 360, to = (dir + 180) * Math.PI / 180; s('atmosphere/wind-north-fps', +windKt * 1.688 * Math.cos(to)); s('atmosphere/wind-east-fps', +windKt * 1.688 * Math.sin(to)); }
   void to180;
@@ -54,6 +55,7 @@ for (let t = 0; t < 900; t += 1 / 30) {
   for (let k = 0; k < 4; k++) {
     sim.step(1);
     const r = landing.update(1 / 120, [0, 1, 2].some((i) => g(`gear/unit[${i}]/WOW`) > 0), g('position/h-agl-ft') - ac.startAglFt, -g('velocities/h-dot-fps'), g('accelerations/Nz'), g('velocities/vc-kts'));
+    if (r) { touchdownFpm = Number(/(\d+) fpm/.exec(r)![1]); touchdownM = ap.dev!.alongM; }
     if (r) console.log(`${r}, ${ap.dev!.alongM.toFixed(0)} m past the threshold`);
   }
   const d = ap.dev!;
@@ -64,3 +66,7 @@ for (let t = 0; t < 900; t += 1 / 30) {
   }
   if (!ap.engaged) { console.log('AP off:', ap.message, 'along', d.alongM.toFixed(0), 'cross', d.crossM.toFixed(1), 'touchdown vs', (g('velocities/h-dot-fps') * 60).toFixed(0)); break; }
 }
+const crossM = Math.abs(ap.dev!.crossM);
+const ok = ap.message === 'AUTOLAND COMPLETE' && touchdownFpm < 400 && touchdownM > 0 && touchdownM < ils.lengthM / 2 && crossM < 15;
+console.log(`${ok ? 'PASS' : 'FAIL'}  ${touchdownFpm} fpm, ${touchdownM.toFixed(0)} m past the threshold, stopped ${crossM.toFixed(1)} m off the centreline`);
+process.exit(ok ? 0 : 1);

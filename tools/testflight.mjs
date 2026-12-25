@@ -1,5 +1,6 @@
 // Scripted takeoff and climb, printing a log so the FDM can be tuned without a browser.
 import { loadSim } from './jsbsim-node.mjs';
+// Exits with 1 unless it is climbing with its wings level at the end.
 // usage: node tools/testflight.mjs [model] [startAglFt] [rotateKias] [engines]
 const [model = '777-300ER', hagl = '15.6', vr = '160', nEng = '2'] = process.argv.slice(2);
 const sim = await loadSim(model);
@@ -32,3 +33,7 @@ for (let t = 0; t <= 150; t += 0.5) {
   if (g('position/h-agl-ft') > 300) s('gear/gear-cmd-norm', 0);
   if (!sim.step(60)) { console.log('sim terminated'); break; }
 }
+const agl = g('position/h-agl-ft'), fpm = g('velocities/h-dot-fps') * 60, roll = g('attitude/phi-deg');
+const ok = agl > 1500 && fpm > 300 && Math.abs(roll) < 5;
+console.log(`${ok ? 'PASS' : 'FAIL'}  ${agl.toFixed(0)} ft and climbing at ${fpm.toFixed(0)} fpm after 150 s, roll ${roll.toFixed(1)} deg`);
+process.exit(ok ? 0 : 1);

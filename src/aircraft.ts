@@ -69,7 +69,7 @@ export const AIRCRAFT: AircraftDef[] = [
       { kind: 'landing', at: [1.0, -3.2, -0.8], dir: [1, -0.02, -0.035], range: 600, half: 11 },
       { kind: 'taxi', at: [15.5, 0, -1.9], dir: [1, 0, -0.09], range: 140, half: 24 },
     ],
-    flaps: jetFlaps([0, 1, 2, 5, 10, 15, 25, 30, 40], 40), vr: 145, vref: 140, vmo: 340, flare: { p: 2, i: 2, kd: 0 },
+    flaps: jetFlaps([0, 1, 2, 5, 10, 15, 25, 30, 40], 40), vr: 145, vref: 140, vmo: 340, flare: { p: 3, i: 2, kd: 0.02 },
     credit: 'Model: FlightGear 737-800YV (GPL-2.0). Flight model: JSBSim 737.',
   },
   {
