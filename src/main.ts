@@ -38,6 +38,9 @@ import { LandingReport } from './landing';
 import { Callouts } from './callouts';
 import { Effects } from './effects';
 import { LandingPath } from './landingPath';
+import { OpenTerrain } from './terrain';
+import { OpenImagery, OSM_CREDIT, SENTINEL_CREDIT, TERRAIN_CREDIT, USGS_CREDIT } from './imagery';
+import { Pavement } from './pavement';
 import { AUTOLAND, CHALLENGES, ChallengeRun, challengeMetar, scoreTouchdown, saveScore } from './challenges';
 
 const FT = 0.3048;
@@ -49,16 +52,13 @@ export async function main(progress: (step: string) => void): Promise<App> {
   let ac: AircraftDef = aircraftById(session.aircraft);
   const fdm = new FDM();
   progress('Loading the globe and the flight model…');
-  // Neither needs the viewer, so they download while Cesium connects to the terrain server.
+  // Neither needs the viewer, so they download while Cesium starts.
   const fdmLoad = fdm.load(ac);
   const startAt = runwayStart(session.airport, session.runway).catch(() => runwayStart('KEWR', '22R'));
   fdmLoad.catch(() => {}); startAt.catch(() => {}); // reported where they are awaited
   const viewer = new Cesium.Viewer('globe', {
-    baseLayer: Cesium.ImageryLayer.fromProviderAsync(
-      Cesium.ArcGisMapServerImageryProvider.fromUrl(
-        'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer', { enablePickFeatures: false })),
-    terrainProvider: await Cesium.ArcGISTiledElevationTerrainProvider.fromUrl(
-      'https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer'),
+    baseLayer: new Cesium.ImageryLayer(new OpenImagery()),
+    terrainProvider: new OpenTerrain(),
     animation: false, timeline: false, baseLayerPicker: false, geocoder: false, homeButton: false,
     sceneModePicker: false, navigationHelpButton: false, fullscreenButton: false, infoBox: false,
     selectionIndicator: false, shouldAnimate: true, msaaSamples: 4,
@@ -72,12 +72,16 @@ export async function main(progress: (step: string) => void): Promise<App> {
   scene.globe.preloadSiblings = true;
   scene.fog.enabled = true;
   scene.screenSpaceCameraController.enableInputs = false;
-  // The providers' own credits sit behind a link, so the ones the data licences ask for are always on screen.
-  viewer.creditDisplay.addStaticCredit(new Cesium.Credit('Imagery and terrain © Esri, Maxar, Earthstar Geographics · Airports and buildings © OpenStreetMap contributors, Overture Maps', true));
+  viewer.creditDisplay.addStaticCredit(new Cesium.Credit(`${USGS_CREDIT} · ${SENTINEL_CREDIT} · ${TERRAIN_CREDIT} · Airports and buildings ${OSM_CREDIT}, Overture Maps`, true));
+  // The flight data sits above the credits however many lines they take.
+  new ResizeObserver(([e]) => document.documentElement.style.setProperty('--credits', `${e.contentRect.height}px`)).observe(viewer.bottomContainer);
+  const pavement = new Pavement(viewer.imageryLayers);
 
   const terrainAt = async (lat: number, lon: number) => {
     const [c] = await Cesium.sampleTerrainMostDetailed(scene.terrainProvider, [Cesium.Cartographic.fromDegrees(lon, lat)]);
-    return c.height ?? 0;
+    // A failed tile must not read as sea level, which would drop the ground from under the aircraft.
+    if (c.height === undefined) throw new Error('no terrain data');
+    return c.height;
   };
 
   const rs = await startAt;
@@ -290,6 +294,7 @@ export async function main(progress: (step: string) => void): Promise<App> {
       startingChallenge = true;
       try {
         endChallenge();
+        ap.disconnect(''); // or it would still be rolling out from the last landing
         await app.setAircraft(c.aircraft);
         const kts = ac.vref + (ac.kind === 'piston' ? 10 : 5);
         // Start far enough out that the autopilot can fly the glidepath for SETTLE seconds and hand
@@ -351,7 +356,7 @@ export async function main(progress: (step: string) => void): Promise<App> {
         controls.setAircraft(ac);
         Object.assign(controls, { gearDown: false, parkingBrake: false, throttle: ac.kind === 'piston' ? 0.75 : 0.6, flapIndex: 0 });
       } else {
-        groundM = await terrainAt(p.lat, p.lon);
+        groundM = await terrainAt(p.lat, p.lon).catch(() => 0); // corrected by the next good sample
         fdm.placeOnGround(p.lat, p.lon, p.heading, groundM);
         controls.setAircraft(ac);
         // At a gate the aircraft is cold and dark with its doors open, ready for boarding.
@@ -578,6 +583,7 @@ export async function main(progress: (step: string) => void): Promise<App> {
       buildings.update(cc, cc.height - groundM);
     }
     taxiLine.update(dt, taxi);
+    pavement.update(dt, fdm.get('position/lat-geod-deg'), fdm.get('position/long-gc-deg'), app.currentAirport());
     bridges.update(paused ? 0 : dt, scene.camera.positionCartographic, docks());
     {
       const gs = fdm.get('velocities/vg-fps');

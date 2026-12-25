@@ -2,6 +2,7 @@
 // OpenStreetMap, with the aircraft and its taxi route. Click a stand or a runway end to plan a
 // route there.
 import L from 'leaflet';
+import { OSM_CREDIT, satelliteTiles } from '../imagery';
 import { airportLayout, airportDecor, type AirportLayout, type Stand } from '../airportData';
 import { loadRunways, runwayEnds } from '../airports';
 import type { App } from './topbar';
@@ -38,13 +39,14 @@ export class AirportDiagram {
     this.routeBox.append(this.routeText, this.nextText, this.autoBtn, this.button('Clear', () => this.app.taxiTo(null)));
     this.routeBox.hidden = true;
     this.info.append(this.hint, this.routeBox);
-    this.map = L.map(holder, { zoomSnap: 0.25, attributionControl: false, preferCanvas: true, zoomControl: true }).setView([0, 0], 15);
-    const sat = L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, opacity: 0.45 });
+    this.map = L.map(holder, { zoomSnap: 0.25, preferCanvas: true, zoomControl: true }).setView([0, 0], 15);
+    const sat = satelliteTiles({ maxZoom: 19, opacity: 0.45 });
+    this.map.attributionControl.addAttribution(OSM_CREDIT);
     const satBtn = L.Control.extend({
       onAdd: () => {
         const b = L.DomUtil.create('button', 'map-btn');
         b.textContent = 'Satellite';
-        b.onclick = (e) => { e.stopPropagation(); if (this.map.hasLayer(sat)) sat.remove(); else sat.addTo(this.map).bringToBack(); b.classList.toggle('on', this.map.hasLayer(sat)); };
+        b.onclick = (e) => { e.stopPropagation(); if (this.map.hasLayer(sat)) sat.remove(); else sat.addTo(this.map); b.classList.toggle('on', this.map.hasLayer(sat)); };
         return b;
       },
     });

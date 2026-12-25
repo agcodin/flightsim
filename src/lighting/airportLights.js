@@ -56,10 +56,10 @@ export function startAirportLights({ viewer: v, Cesium, getLLA, getGroundElevati
   function frame() {
     frameNo++;
     if (frameNo % 20 === 1) night = nightFactor();
-    // Dim the satellite imagery with the sun so night looks like night.
-    const base = viewer.imageryLayers.get(0);
-    if (base) {
-      const mix = (day, dark) => day + (dark - day) * night;
+    // Dim the satellite imagery and painted runways with the sun so night looks like night.
+    const mix = (day, dark) => day + (dark - day) * night;
+    for (let i = 0; i < viewer.imageryLayers.length; i++) {
+      const base = viewer.imageryLayers.get(i);
       base.brightness = mix(1, 0.2);
       base.contrast = mix(1, 1.05);
       base.saturation = mix(1, 0.4);

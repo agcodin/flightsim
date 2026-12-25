@@ -34,7 +34,7 @@ async function load() {
     app = await main(say);
   } catch (e: any) {
     console.error(e);
-    say(`The simulator could not start (${e.message ?? e}). It needs access to Esri's map servers, so check the connection and reload.`);
+    say(`The simulator could not start (${e.message ?? e}). It needs its terrain server, so check the connection and reload.`);
     return;
   }
   const { aircraft, placement } = app;

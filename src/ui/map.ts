@@ -2,6 +2,7 @@
 // the location panel, right-click anywhere to fly from there.
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { streetTiles } from '../imagery';
 import type { App, Placement } from './topbar';
 import { airportIndex, type AirportInfo } from '../airports';
 
@@ -21,12 +22,7 @@ export class NavMap {
   constructor(el: HTMLElement, private app: App, private onAirport: (a: AirportInfo) => void, private onPlace: (p: Placement) => void) {
     const p = app.position();
     this.map = L.map(el, { zoomControl: true, attributionControl: true, worldCopyJump: true }).setView([p.lat, p.lon], 11);
-    const esri = 'https://services.arcgisonline.com/ArcGIS/rest/services/';
-    L.tileLayer(esri + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: 'Esri, HERE, Garmin, © OpenStreetMap contributors' }).addTo(this.map);
-    L.tileLayer(esri + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 }).addTo(this.map);
-    // Satellite view once zoomed in on an airport, where the dark base has no detail.
-    const sat = L.tileLayer(esri + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, minZoom: 14, opacity: 0.85 });
-    sat.addTo(this.map);
+    streetTiles().addTo(this.map);
     this.airportLayer.addTo(this.map);
     this.trafficLayer.addTo(this.map);
     this.player = L.marker([p.lat, p.lon], { icon: L.divIcon({ className: 'mk', html: '', iconSize: [30, 30] }), zIndexOffset: 1000 }).addTo(this.map);
