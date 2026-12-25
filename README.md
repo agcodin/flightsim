@@ -1,14 +1,33 @@
 # FlightSim
 
-A browser flight sim. JSBSim runs the physics (compiled to WebAssembly, stepped at 120 Hz) and CesiumJS draws
-the globe with Esri imagery and terrain. You can fly a Boeing 777-300ER, a 737-800, an A320 or a Cessna 172P from any
-runway, gate or air start, with a 3D cockpit for each of them.
+A flight simulator that runs in the browser. [Fly it here](https://agcodin.github.io/flightsim/) on a computer with a keyboard, with nothing to install.
+
+[![A Boeing 737-800 crossing the shoreline on an automatic approach to runway 28R at San Francisco](docs/autoland.jpg)](https://agcodin.github.io/flightsim/)
+
+JSBSim, an open source flight dynamics model written in C++, is compiled to WebAssembly and stepped at 120 Hz. CesiumJS
+draws the globe with Esri imagery and terrain. You can fly a Boeing 777-300ER, a 737-800, an A320 or a Cessna 172P from any
+runway, gate or air start, with a 3D cockpit for each of them. The start screen also has an automatic landing to watch.
+
+![The 737-800 flight deck on the same approach, with the flight and navigation displays drawn by the simulator](docs/cockpit.jpg)
+
+*Imagery and terrain © Esri, Maxar, Earthstar Geographics. Airports and buildings © OpenStreetMap contributors and Overture Maps.*
+
+## The hard parts
+
+- The physics runs in fixed 1/120 s steps whatever the frame rate, and the autopilot runs at least every fourth step, so a slow computer flies the same aircraft as a fast one. The C++ side is a small wrapper in `wasm/jsbsim_wrapper.cpp`.
+- The autopilot captures the localizer and glideslope, flares, lands and brakes on the centreline. The same TypeScript controller runs in Node against the same WebAssembly file, so `npm test` flies 15 takeoffs and automatic landings without a browser. GitHub Actions runs them before every deploy.
+- The ground under the wheels is sampled from the most detailed terrain tile twice a second. The height Cesium has on screen can be hundreds of metres off while tiles load, and an aircraft standing on it would jump.
+- Each tile of buildings becomes one mesh and one draw call, with the windows drawn in the shader. A tile can hold thousands of buildings.
+- AI traffic and the taxi planner find their routes with A* on a graph built from OpenStreetMap's taxiways.
+- The cockpits are FlightGear models. A converter in `tools/` reads their XML animations and turns them into glTF nodes that the simulator moves.
 
 ## Run
 
 ```bash
 npm install
 npm run dev        # http://localhost:5190
+npm test           # headless flight tests, no network needed
+npm run build      # static site in dist/, works from any path
 ```
 
 Press H in the sim for the controls.
@@ -22,7 +41,7 @@ Press H in the sim for the controls.
 - **3D buildings:** footprints are built into one mesh per tile, with gabled roofs on houses. The shader draws windows, which light up at night. Around the airports in `tools/overture_regions.json` the buildings come from prebuilt Overture Maps tiles. Overture merges OSM with Microsoft's and Google's machine-learning footprints and carries a real height for most buildings (measured, mapped or estimated). Towers split into parts keep their setbacks. Footprints with no height, floor count or type take the average building height of their ~90 m cell from the EU's GHSL built-height grid, so suburbs come out low and city centres tall. Everywhere else the buildings come live from OSM, and buildings with no height get one from their floor count or their type.
 - **Live traffic:** ADS-B from adsb.lol (adsb.fi as a fallback). Positions are dead-reckoned between reports and blended so they never jump. Altitudes are corrected with the METAR altimeter.
 - **AI traffic:** parked aircraft at OSM stands, pushback, taxi along the OSM taxiway graph, takeoff, arrivals that exit and taxi to a free gate. Traffic is drawn with a 777, 737, A320 or GA model picked by type, painted in the livery of the airline in its callsign (about 60 airlines in `src/traffic/livery.ts`, with a house livery for the rest). Cabin windows glow at night.
-- **Autopilot and ILS:** every runway in the database has an ILS. The autopilot flies heading, altitude, vertical speed, LOC and G/S, with autothrottle and autoland through flare and rollout. Each airframe has its own flare gains in `src/aircraft.ts`, tuned with `tools/aptest.ts`, which prints the landing report. All four touch down at about 70 to 250 fpm, in calm air and in a 15 kt crosswind. The A320's full-flap lift in `public/fdm/aircraft/A320/A320.xml` was raised by about 0.4 (see the comment there), so it flies the approach at about 2.5° nose up as the real aircraft does, instead of 7°.
+- **Autopilot and ILS:** every runway in the database has an ILS. The autopilot flies heading, altitude, vertical speed, LOC and G/S, with autothrottle and autoland through flare and rollout. Each airframe has its own flare gains in `src/aircraft.ts`, tuned with `tools/aptest.ts`, which prints the landing report. In those tests all four touch down at under 250 fpm in calm air and in light turbulence, and so do the three jets in a 15 kt wind 30° off the runway. The C172 drifts too far off the centreline in that wind. The A320's full-flap lift in `public/fdm/aircraft/A320/A320.xml` was raised by about 0.4 (see the comment there), so it flies the approach at about 2.5° nose up as the real aircraft does, instead of 7°.
 - **ATC:** ground, tower, departure and approach controllers speak their clearances (Web Speech). They pick the runway from the METAR wind, issue taxi routes, give vectors to the ILS, clear you to land and send you to a gate. Open the panel with the backtick key and answer with 1 to 6.
 - **Airport diagram:** press J for a diagram of the airport you are at, drawn from OSM, with taxiway names, hold lines, terminals and stands. Click a gate or a runway end and a route is drawn on the map and on the ground. Press U to let the aircraft taxi itself along it.
 - **Ground services:** terminals come from OSM, jet bridges swing out to dock with parked aircraft, and a tug, fuel truck, belt loader and baggage carts drive up at the gate. AI aircraft get a tug when they push back. Control towers mapped in OSM are drawn at their real height.
@@ -38,14 +57,20 @@ Press H in the sim for the controls.
 - **Landing path:** with an ILS tuned, magenta boxes hang down the 3° glidepath every half mile out to 8 nm, following the MSFS landing path assist. They use the same aim point as the autopilot, and boxes you have flown through disappear. Settings can turn them off.
 - **Landing challenges:** the Challenges button lists short finals at San Francisco, St. Maarten, Gibraltar, Newark, Innsbruck, Aspen and London City, each with a set aircraft and wind. The aircraft starts on the glidepath with gear and landing flaps down, trimmed, and you have control. The touchdown is scored out of 1000 for sink rate, touchdown point, centreline and speed, and the best score per challenge is kept in the browser (`src/challenges.ts`).
 - **Controls:** every key can be changed in the Controls panel. Click a key, press the new one, and it is saved in the browser. The flight data box has compact, full and off modes in Settings.
-- **Performance:** quality presets (Q) plus dynamic resolution that holds about 60 fps. Overpass responses are cached in the browser for 30 days (buildings for 90).
+- **Performance:** quality presets (Q) plus dynamic resolution that aims for 60 fps. Overpass responses are cached in the browser for 30 days (buildings for 90).
 
-The ADS-B and weather APIs don't send CORS headers, so `vite.config.ts` proxies them under `/api/*`. A production deploy needs the same proxy.
+## The hosted version
+
+`.github/workflows/pages.yml` typechecks, tests and builds the project, then publishes `dist/` to GitHub Pages. Two things differ from a local run.
+
+- The ADS-B and weather APIs don't send CORS headers, so the dev server proxies them under `/api/*` (see `vite.config.ts`). GitHub Pages can't do that, so the hosted version has AI traffic and clear weather, without live flights or METARs. To host it with live data, run the same proxy somewhere and build with `VITE_API_BASE` set to its address.
+- `public/data/demo/` holds the buildings and OpenStreetMap data around Newark and San Francisco, made by `tools/demo_data.ts`. Everywhere else the hosted version asks the public Overpass servers, which are often slow or busy, so buildings and gates can take a while to appear.
 
 Open the app with `?profile` to record a 20-second JS profile into `window.__prof` (dev server only).
 
 ## Layout
 
+- `src/boot.ts` runs the start screen in `index.html` and loads the simulator behind it.
 - `src/main.ts` sets up the viewer, the aircraft and the frame loop, and maps FlightGear cockpit properties to sim state.
 - `src/aircraft.ts` lists the aircraft (files, eye point, lights, flap detents). `src/fdm.ts` loads JSBSim and steps it at a fixed rate.
 - `src/controls.ts` handles keyboard and gamepad input. `src/camera.ts` has the chase and cockpit cameras. `src/hud.ts` draws the HUD.
@@ -81,13 +106,15 @@ blender -b -P tools/decimate.py -- public/models/c172p/model.gltf public/models/
 .venv/bin/python tools/make_runways.py <runways.csv> <airports.csv> public/data/runways.json
 ```
 
-Prebuilt buildings (needs the DuckDB CLI, `brew install duckdb`, and `.venv/bin/pip install numpy tifffile imagecodecs`). The tiles are not in git, so run this once
-after cloning, or the sim falls back to live OSM everywhere. Each airport takes about 20 to 60 seconds, plus a 10 to 60 MB GHSL tile the first time a region needs it (kept in `vendor/ghsl/`):
+Prebuilt buildings (needs the DuckDB CLI, `brew install duckdb`, and `.venv/bin/pip install numpy tifffile imagecodecs`). Only the tiles
+around Newark and San Francisco are in git, so run this once after cloning, or the sim falls back to live OSM everywhere else. Each airport takes about 20 to 60 seconds, plus a 10 to 60 MB GHSL tile the first time a region needs it (kept in `vendor/ghsl/`):
 
 ```bash
 .venv/bin/python tools/overture_buildings.py              # every airport in tools/overture_regions.json
 .venv/bin/python tools/overture_buildings.py KSFO EGLL    # just these
 ```
+
+`npx tsx tools/demo_data.ts` then copies the tiles for the hosted version and fetches its OSM data.
 
 Add an airport to `tools/overture_regions.json` with its radius in km. Changing `release` there to a newer
 Overture release rebuilds the index from scratch.
@@ -107,7 +134,8 @@ blender -b --factory-startup -P tools/blender/airliner.py -- b737 a320 airliner
 - All four 3D models, exteriors and cockpits, come from FlightGear under GPL-2.0: the 777 by franck-vmd, the 737-800 by
   YV3399, the A320 family by legoboyvdlp and the C172P by the c172p-team. Any public release of this project has to be
   GPL-2.0 compatible.
-- JSBSim is LGPL-2.1. The 777 flight model is adapted from JSBSim's 787-8. The others are JSBSim's own 737, A320 and C172P.
+- This project is released under GPL-2.0 (see `LICENSE`).
+- JSBSim is LGPL-2.1. `vendor/jsbsim` points at the exact commit the WebAssembly file is built from. The 777 flight model is adapted from JSBSim's 787-8. The others are JSBSim's own 737, A320 and C172P.
 - The runway data comes from OurAirports, which is public domain. Airport layouts and buildings are © OpenStreetMap contributors (ODbL).
 - The prebuilt buildings come from Overture Maps Foundation (overturemaps.org), which includes OpenStreetMap (ODbL), Microsoft Global ML Building Footprints (ODbL) and Google Open Buildings (CC BY 4.0). Estimated heights come from GHS-BUILT-H R2023A, © European Union 1995-2026, CC BY 4.0 (Pesaresi and Politis, 2023).
 - Imagery and terrain are © Esri, Maxar and Earthstar Geographics, free for non-commercial use with attribution.
