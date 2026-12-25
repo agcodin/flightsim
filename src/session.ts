@@ -10,9 +10,19 @@ export interface Session {
   turbulence?: boolean;
   landingPath?: boolean;
 }
+
+/**
+ * Hours to add to the clock so that a visitor who never set the time starts in daylight. 12:00 to
+ * 15:30 solar time at Newark is also day at San Francisco, where the start screen's approaches are.
+ */
+export function daylightOffset(lonDeg: number, now = new Date()) {
+  const solar = (now.getUTCHours() + now.getUTCMinutes() / 60 + lonDeg / 15 + 24) % 24;
+  return solar >= 12 && solar <= 15.5 ? 0 : Math.round((14 - solar + 24) % 24) % 24;
+}
+
 const KEY = 'flightsim.session';
 export function loadSession(): Session {
-  const d: Session = { aircraft: '777-300ER', airport: 'KEWR', runway: '22R' };
+  const d: Session = { aircraft: '737-800', airport: 'KEWR', runway: '22R' };
   try {
     const s = { ...d, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
     const q = new URLSearchParams(location.search);

@@ -47,7 +47,8 @@ export class Hud {
       ].filter(Boolean).map((x) => `<u>${x}</u>`).join('')}</div>`,
       ...(apLine ? [`<div class="h-line good"><i>${/TAXI|PUSH/.test(apLine) ? 'GND' : 'AP'}</i>${apLine}</div>`] : []),
       ...(atcLine ? [`<div class="h-line atc"><i>ATC</i>${atcLine.length > 90 ? atcLine.slice(0, 88) + '…' : atcLine}</div>`] : []),
-      ...(eng.includes('OFF') && !apLine ? [`<div class="h-line dim"><i>TIP</i>Press E to start the engines</div>`] : []),
+      ...(eng.includes('OFF') && !apLine ? [`<div class="h-line dim"><i>TIP</i>Press E to start the engines</div>`]
+        : ias < ac.vr + 10 && start.kind === 'runway' && g('gear/unit[1]/WOW') > 0 && !apLine ? [`<div class="h-line dim"><i>TIP</i>${c.parkingBrake ? 'Shift B releases the parking brake. ' : ''}Hold = for full throttle, then hold ↓ at ${ac.vr} kt to lift off</div>`] : []),
     ];
     if (this.full) {
       const kv = (k: string, v: string) => `<div class="h-dbg"><i>${k}</i>${v}</div>`;

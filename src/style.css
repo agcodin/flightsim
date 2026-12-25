@@ -1,11 +1,12 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: -apple-system, system-ui, sans-serif; }
 #globe { position: absolute; inset: 0; }
-.cesium-viewer-bottom, .cesium-widget-credits { font-size: 10px; opacity: .6; }
+.cesium-viewer-bottom, .cesium-widget-credits { font-size: 10px; opacity: .85; }
 #hud { position: absolute; left: 12px; bottom: 26px; color: #e8f0ff; font: 12px/1.4 -apple-system, system-ui, sans-serif; width: 340px;
   background: rgba(8, 12, 20, .66); padding: 10px 12px; border-radius: 12px; pointer-events: none; border: 1px solid rgba(140, 190, 255, .12);
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 #hud .warn { color: #ffb347; } #hud .bad { color: #ff6b6b; } #hud .good { color: #7dffa0; } #hud .dim { color: #8fa3bd; }
 #hud .h-top { display: flex; gap: 8px; align-items: baseline; margin-bottom: 7px; }
+#hud .h-top b { white-space: nowrap; }
 #hud .h-top span { color: #8fa3bd; }
 #hud .h-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 7px; }
 #hud .h-tile { background: rgba(0, 0, 0, .3); border-radius: 7px; padding: 4px 7px; display: grid; }
@@ -23,7 +24,29 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-f
 #hud .h-dbg i { display: inline-block; width: 44px; }
 #help { position: absolute; right: 12px; top: 12px; color: #e8f0ff; font: 12px/1.5 ui-monospace, Menlo, monospace;
   background: rgba(8, 12, 20, .75); padding: 12px 16px; border-radius: 8px; white-space: pre; }
-#loading { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 18px; background: #000; }
+
+/* ---------- Start screen ---------- */
+#start { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; overflow: auto; color: var(--txt); font-size: 14px; line-height: 1.45; }
+#start::before { content: ''; position: fixed; inset: 0; z-index: -1; background: #0a101a url(/poster.jpg) center / cover; transition: opacity .8s; }
+#start.live::before { opacity: 0; }
+#start main { box-sizing: border-box; width: min(494px, calc(100vw - 32px)); margin: 24px 16px 40px; padding: 22px 26px; background: rgba(8, 12, 20, .84); border: 1px solid var(--line); border-radius: 14px;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+#start h1 { margin: 0 0 4px; font-size: 26px; }
+#start p { margin: 0 0 14px; }
+#start-go { display: grid; gap: 8px; }
+#start button { font: inherit; text-align: left; color: var(--txt); background: rgba(255, 255, 255, .06); border: 1px solid var(--line); border-radius: 9px; padding: 9px 13px; cursor: pointer; }
+#start button:hover, #start button:focus-visible, #start button.sel { border-color: var(--acc); }
+#start button.main { background: rgba(89, 195, 255, .2); }
+#start button b, #start button span { display: block; }
+#start button span { color: #b3c3d8; font-size: 12.5px; }
+#start dl { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 6px 12px; margin: 16px 0; font-size: 12.5px; }
+#start dt { color: var(--dim); } #start dd { margin: 0; }
+#start kbd { font: 11px ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; background: rgba(0, 0, 0, .35); }
+#start-status { color: var(--acc); }
+#start footer { margin-top: 12px; font-size: 12.5px; } #start a { color: #b3c3d8; }
+#start small { position: fixed; right: 8px; bottom: 5px; font-size: 10px; color: #fff; text-shadow: 0 0 3px #000; }
+#start.live small { display: none; }
+#start.blocked #start-go, #start.blocked dl { display: none; }
 
 /* ---------- Top bar and panels ---------- */
 :root { --glass: rgba(10, 16, 26, .82); --line: rgba(140, 190, 255, .16); --acc: #59c3ff; --txt: #e8f0ff; --dim: #8fa3bd; }

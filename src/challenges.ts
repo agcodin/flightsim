@@ -25,13 +25,17 @@ export const CHALLENGES: Challenge[] = [
   { id: 'eglc-27', name: 'London City 27', blurb: 'A short runway between the docks of East London.', aircraft: 'c172p', airport: 'EGLC', runway: '27', wind: [230, 14, 22], startNm: 2 },
 ];
 
+/** The start screen's demo: the same approach set-up, but the autopilot keeps flying and lands. */
+export const AUTOLAND: Challenge = { id: 'autoland', name: 'Autoland, San Francisco 28R', blurb: '', aircraft: '737-800', airport: 'KSFO', runway: '28R', wind: [290, 6, 0], startNm: 2 };
+
 /** A METAR-shaped weather override for a challenge's wind. */
 export function challengeMetar(c: Challenge, lat: number, lon: number, elevM: number): Metar {
   const [dir, spd, gst] = c.wind;
   const w = `${String(dir).padStart(3, '0')}${String(spd).padStart(2, '0')}${gst > spd ? 'G' + gst : ''}KT`;
   return {
     station: c.airport, raw: `${c.airport} CHALLENGE ${w} 9999 FEW030 15/08 Q1013`, lat, lon, elevM,
-    wdir: dir, wspd: spd, wgst: gst, visM: 16000, temp: 15, dewp: 8, altimHpa: 1013.25,
+    wdir: dir, wspd: spd, wgst: gst, visM: 30000, // 9999 is "10 km or more", drawn as clear like a METAR's 10+
+    temp: 15, dewp: 8, altimHpa: 1013.25,
     clouds: [{ cover: 'FEW', baseFt: 3000 }], wx: '',
   };
 }

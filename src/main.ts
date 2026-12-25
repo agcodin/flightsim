@@ -1,4 +1,6 @@
 import * as Cesium from 'cesium';
+import 'cesium/Build/Cesium/Widgets/widgets.css';
+import { asset } from './asset';
 import { FDM } from './fdm';
 import { Controls } from './controls';
 import { KeyBindings } from './keys';
@@ -13,7 +15,7 @@ import { AircraftLights } from './aircraftLights';
 import { startAirportLights } from './lighting/airportLights.js';
 import { AIRCRAFT, aircraftById, type AircraftDef } from './aircraft';
 import { TopBar, type App, type Placement } from './ui/topbar';
-import { loadSession, saveSession } from './session';
+import { daylightOffset, loadSession, saveSession } from './session';
 import { Cockpit } from './cockpit/cockpit';
 import { Exterior } from './exterior';
 import { Engines } from './engines';
@@ -36,14 +38,21 @@ import { LandingReport } from './landing';
 import { Callouts } from './callouts';
 import { Effects } from './effects';
 import { LandingPath } from './landingPath';
-import { CHALLENGES, ChallengeRun, challengeMetar, scoreTouchdown, saveScore } from './challenges';
+import { AUTOLAND, CHALLENGES, ChallengeRun, challengeMetar, scoreTouchdown, saveScore } from './challenges';
 
 const FT = 0.3048;
 
-async function main() {
+/** Starts the simulator. `progress` is told what is loading. */
+export async function main(progress: (step: string) => void): Promise<App> {
   maybeProfile();
-  const loading = document.getElementById('loading')!;
   const session = loadSession();
+  let ac: AircraftDef = aircraftById(session.aircraft);
+  const fdm = new FDM();
+  progress('Loading the globe and the flight model…');
+  // Neither needs the viewer, so they download while Cesium connects to the terrain server.
+  const fdmLoad = fdm.load(ac);
+  const startAt = runwayStart(session.airport, session.runway).catch(() => runwayStart('KEWR', '22R'));
+  fdmLoad.catch(() => {}); startAt.catch(() => {}); // reported where they are awaited
   const viewer = new Cesium.Viewer('globe', {
     baseLayer: Cesium.ImageryLayer.fromProviderAsync(
       Cesium.ArcGisMapServerImageryProvider.fromUrl(
@@ -63,24 +72,24 @@ async function main() {
   scene.globe.preloadSiblings = true;
   scene.fog.enabled = true;
   scene.screenSpaceCameraController.enableInputs = false;
-  (viewer.cesiumWidget.creditContainer as HTMLElement).style.display = 'block';
-  if (session.hourOffset) viewer.clock.currentTime = Cesium.JulianDate.addHours(viewer.clock.currentTime, session.hourOffset, new Cesium.JulianDate());
+  // The providers' own credits sit behind a link, so the ones the data licences ask for are always on screen.
+  viewer.creditDisplay.addStaticCredit(new Cesium.Credit('Imagery and terrain © Esri, Maxar, Earthstar Geographics · Airports and buildings © OpenStreetMap contributors, Overture Maps', true));
 
   const terrainAt = async (lat: number, lon: number) => {
     const [c] = await Cesium.sampleTerrainMostDetailed(scene.terrainProvider, [Cesium.Cartographic.fromDegrees(lon, lat)]);
     return c.height ?? 0;
   };
 
-  let ac: AircraftDef = aircraftById(session.aircraft);
-  const fdm = new FDM();
-  const rs = await runwayStart(session.airport, session.runway).catch(() => runwayStart('KEWR', '22R'));
+  const rs = await startAt;
+  let hourOffset = session.hourOffset ?? daylightOffset(rs.lon);
+  viewer.clock.currentTime = Cesium.JulianDate.addHours(viewer.clock.currentTime, hourOffset, new Cesium.JulianDate());
   let place: Placement = { kind: 'runway', airport: rs.airport, label: rs.runway, lat: rs.lat, lon: rs.lon, heading: rs.heading };
-  await fdm.load(ac);
-  let groundM = await terrainAt(place.lat, place.lon);
+  const loadModel = (a: AircraftDef) => Cesium.Model.fromGltfAsync({ url: asset(`models/${a.id}/model.gltf`), scene, backFaceCulling: false });
+  progress(`Loading the ${ac.name} and the terrain at ${place.airport}…`);
+  const [firstModel, firstGround] = await Promise.all([loadModel(ac), terrainAt(place.lat, place.lon), fdmLoad]);
+  let groundM = firstGround;
   fdm.placeOnGround(place.lat, place.lon, place.heading, groundM);
-
-  const loadModel = (a: AircraftDef) => Cesium.Model.fromGltfAsync({ url: `/models/${a.id}/model.gltf`, scene, backFaceCulling: false });
-  let model = scene.primitives.add(await loadModel(ac)) as Cesium.Model;
+  let model = scene.primitives.add(firstModel) as Cesium.Model;
   let exterior = new Exterior(ac.id);
   const acLights = new AircraftLights(scene, model, viewer.clock, ac);
 
@@ -274,7 +283,7 @@ async function main() {
       persist();
     },
     async startChallenge(id) {
-      const c = CHALLENGES.find((x) => x.id === id);
+      const c = [AUTOLAND, ...CHALLENGES].find((x) => x.id === id);
       if (!c) return 'Unknown challenge.';
       const rwy = (await runwayEnds(c.airport)).find((r) => r.ident === c.runway);
       if (!rwy) return `No runway ${c.runway} at ${c.airport} in the database.`;
@@ -293,7 +302,7 @@ async function main() {
         const glideFt = rwy.elevFt + (startM + 300) * Math.tan(3 * Math.PI / 180) / 0.3048;
         const ils = { airport: c.airport, ident: c.runway, lat: rwy.lat, lon: rwy.lon, course: rwy.heading, lengthM: rwy.lengthM, elevFt: rwy.elevFt };
         weather.force(challengeMetar(c, rwy.lat, rwy.lon, rwy.elevFt * 0.3048));
-        await app.placeAt({ kind: 'air', airport: c.airport, label: `Challenge: ${c.name}`, lat, lon, heading: rwy.heading, altFt: glideFt, kts });
+        await app.placeAt({ kind: 'air', airport: c.airport, label: c === AUTOLAND ? c.name : `Challenge: ${c.name}`, lat, lon, heading: rwy.heading, altFt: glideFt, kts });
         ilsTuner.manual = ils; ap.ils = ils;
         // The wind has to be set before the settle so the autopilot flies the approach in it.
         weather.update(0, lat, lon, glideFt - rwy.elevFt, acLights.day);
@@ -317,13 +326,14 @@ async function main() {
           fdm.get('position/h-sl-ft'), rwy.heading, Math.max(-15, Math.min(15, crab)));
         // Hand over: the stick centred with the autopilot's pitch moved into the trim (every model
         // sums the two), its thrust on the levers, gear down and landing flaps.
-        const pitch = fdm.get('fcs/elevator-cmd-norm') + fdm.get('fcs/pitch-trim-cmd-norm');
-        ap.disconnect(''); ap.setAthr(false);
+        const auto = c === AUTOLAND;
+        const pitch = fdm.get('fcs/pitch-trim-cmd-norm') + (auto ? 0 : fdm.get('fcs/elevator-cmd-norm'));
+        if (!auto) { ap.disconnect(''); ap.setAthr(false); }
         Object.assign(controls, { elevator: 0, aileron: 0, rudder: 0, trim: Math.max(-1, Math.min(1, pitch)), throttle: thr,
           gearDown: true, flapIndex: flaps, parkingBrake: false, speedbrake: 0, reverse: false });
         engines.sync(ac);
         run = new ChallengeRun(c, rwy.lengthM, rwy.widthM || 45, ac.vref);
-        taxiMsg = `${c.name}: you have control`; taxiMsgT = 4;
+        if (!auto) { taxiMsg = `${c.name}: you have control`; taxiMsgT = 4; }
         return null;
       } finally { startingChallenge = false; }
     },
@@ -357,9 +367,9 @@ async function main() {
       get buildings() { return buildings.enabled; }, set buildings(v) { buildings.enabled = v; persist(); },
       get traffic() { return traffic.enabled; }, set traffic(v) { traffic.enabled = v; persist(); },
       get labels() { return traffic.renderer.showLabels; }, set labels(v) { traffic.renderer.showLabels = v; },
-      get hour() { return session.hourOffset ?? 0; },
+      get hour() { return hourOffset; },
       set hour(v) {
-        const d = v - (session.hourOffset ?? 0); session.hourOffset = v;
+        const d = v - hourOffset; hourOffset = session.hourOffset = v;
         viewer.clock.currentTime = Cesium.JulianDate.addHours(viewer.clock.currentTime, d, new Cesium.JulianDate()); persist();
       },
       get camera() { return cam.mode; }, set camera(v) { cam.mode = v; },
@@ -752,13 +762,8 @@ async function main() {
     };
   };
 
-  loading.remove();
   Object.assign(window, { viewer, fdm, controls, cam, Cesium, lights, traffic, buildings, app, bridges });
   // Live getters (Object.assign would copy the values once).
   Object.defineProperties(window, { model: { get: () => model, configurable: true }, cockpit: { get: () => cockpit, configurable: true }, exterior: { get: () => exterior, configurable: true }, weather: { get: () => weather, configurable: true }, engines: { get: () => engines, configurable: true }, ap: { get: () => ap, configurable: true }, ilsTuner: { get: () => ilsTuner, configurable: true } });
+  return app;
 }
-
-main().catch((e) => {
-  console.error(e);
-  document.getElementById('loading')!.textContent = 'Failed to start: ' + e.message;
-});
